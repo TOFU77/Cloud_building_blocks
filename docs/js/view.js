@@ -12,7 +12,7 @@ const WIRE = {
   request: { tip: COLOR.mint, dark: '#0f8f78', mid: '#35d9a4', light: '#b9ffe2', weave: 'braid' },
   data: { tip: COLOR.blue, dark: '#2a49b8', mid: '#639bff', light: '#d3e2ff', weave: 'net' },
 };
-const CABLE = 0.15;
+const CABLE = 0.085;
 const wireMats = {};
 function wireMat(kind, dim) {
   const key = kind + dim;
@@ -276,8 +276,8 @@ export class BoardView {
     }
     const edge = flat(0x02023a, { side: T.DoubleSide }), mat = wireMat(kind, dim), half = CABLE / 2;
     const e = pts.at(-1), p = pts.at(-2), L = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, dx = (e[0] - p[0]) / L, dz = (e[1] - p[1]) / L;
-    const head = Math.min(0.2, L * 0.7);
-    for (const [w, m, h] of [[CABLE + 0.05, edge, 0], [CABLE, mat, 0.003]]) {
+    const head = Math.min(0.15, L * 0.7);
+    for (const [w, m, h] of [[CABLE + 0.035, edge, 0], [CABLE, mat, 0.003]]) {
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / n, uz = (b[1] - a[1]) / n;
         const back = i > 1 ? w / 2 : 0, fore = i < pts.length - 1 ? w / 2 : -head * 0.8;
@@ -292,8 +292,8 @@ export class BoardView {
       m.position.y = y + h;
       g.add(m);
     };
-    tri(head + 0.04, half + 0.1, 0x02023a, 0.006);
-    tri(head, half + 0.05, dim ? 0x4a4a92 : WIRE[kind].tip, 0.008);
+    tri(head + 0.03, half + 0.07, 0x02023a, 0.006);
+    tri(head, half + 0.035, dim ? 0x4a4a92 : WIRE[kind].tip, 0.008);
   }
 
   // 粒を線に沿って流す。終わるか止められるまで待つ
@@ -303,7 +303,7 @@ export class BoardView {
     const pts = rev ? [...p].reverse() : p;
     const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
     const len = seg.reduce((a, b) => a + b, 0);
-    const g = this.layers.fx, beads = [0, 1, 2].map(() => this.rect(g, 0, 0, 0.15, 0.15, color, 0.03));
+    const g = this.layers.fx, beads = [0, 1, 2].map(() => this.rect(g, 0, 0, 0.12, 0.12, color, 0.03));
     const where = (d) => {
       d = Math.max(0, Math.min(len, d));
       for (let i = 0; i < seg.length; i++) {
