@@ -4,6 +4,8 @@ import { list } from './board.js';
 import { check, show } from './check.js';
 import { LATER } from './later.js';
 import { MOVE } from './move.js';
+import { EXTRA } from './extra.js';
+import { levelOf } from './parts.js';
 
 const RUN = {
   '01'(m) {
@@ -88,8 +90,8 @@ const RUN = {
     ];
   },
 };
-for (const [o, x] of Object.entries({ ...LATER, ...MOVE })) RUN[o] = x.run;
-export const PLAYABLE = Object.keys(RUN).sort();
+for (const [o, x] of Object.entries({ ...LATER, ...MOVE, ...EXTRA })) RUN[o] = x.run;
+export const PLAYABLE = Object.keys(RUN).sort((a, b) => levelOf(a) - levelOf(b));
 
 function run(order, state) {
   const m = new Sim(state, order);
@@ -107,7 +109,7 @@ function keep(o, order, state) {
 export function runOrder(order, state) {
   const now = run(order, state);
   // 移行編は、基礎編とは別の机。M01の「まだ店が受け持つ」はM02で役目を終える
-  const past = order[0] === 'M'
+  const past = order[0] === 'E' ? [] : order[0] === 'M'
     ? PLAYABLE.filter((o) => o[0] === 'M' && o > 'M01' && o < order).map((o) => keep(o, order, state))
     : PLAYABLE.filter((o) => o < order).map((o) => run(o, state));
   return { ...now, past, pass: now.pass && past.every((p) => p.pass) };

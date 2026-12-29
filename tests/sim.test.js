@@ -5,6 +5,7 @@ import * as B from '../docs/js/sim/board.js';
 import { runOrder, runLab, costs, PLAYABLE } from '../docs/js/sim/trials.js';
 import { example, startOf, BREAK, labScene, labSolved, shelfFor } from '../docs/js/sim/scenes.js';
 import { SPEC } from '../docs/js/sim/parts.js';
+import { ROLE } from '../docs/js/roles.js';
 import { bill } from '../docs/js/sim/move.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url), 'utf8'));
@@ -151,4 +152,17 @@ test('移行編の故障の症状と月額が、検収手引きと移行台帳�
     assert.deepEqual(bill(g, b.loads, example(g.id)).now, g.after_cost, g.id);
     assert.deepEqual(bill(g, b.loads, startOf(g.id, g.id === 'M01' ? null : example(PLAYABLE[PLAYABLE.indexOf(g.id) - 1]))).now, g.before_cost, g.id);
   }
+});
+
+test('応用編の故障の症状が検収手引きと一致する', () => {
+  const got = (o, i) => { const s = example(o); BREAK[o][i](s); return runOrder(o, s).checks.map((c) => c.got).join(); };
+  const want = { EX01: ['開けてしまう', '2回'], EX02: ['1件公開', '昨日の版'], EX03: ['増え続ける', '3点'], EX04: ['1件教えた', '102点'], EX05: ['日がずれる', '二重'], EX06: ['999枚', '1001枚'],
+    EX07: ['3件', '未確認'], EX08: ['0', '2件'], EX09: ['15分で停止', '1つ残る'], EX10: ['新作だけ403', '読めてしまう'], EX11: ['102点', '失敗'], EX12: ['2行', '7・3・0'] };
+  for (const [o, w] of Object.entries(want)) w.forEach((x, i) => assert.ok(got(o, i).includes(x), `${o} ${i}: ${got(o, i)}`));
+});
+
+test('棚の部品は、どの注文でも絵と説明を持つ。注文は35件', () => {
+  const ids = new Set(parts.map((p) => p.id));
+  for (const o of PLAYABLE) for (const p of shelfFor(o)) assert.ok(ids.has(p) && SPEC[p] && ROLE[p], `${o} ${p}`);
+  assert.deepEqual(PLAYABLE, orders.map((o) => o.id));
 });

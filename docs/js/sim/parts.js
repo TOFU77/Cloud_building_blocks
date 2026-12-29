@@ -7,7 +7,7 @@ export const KINDS = {
 };
 
 // 注文の順番。設定の since と比べる
-export const levelOf = (o) => (o[0] === 'M' ? 11 + Number(o.slice(1)) : Number(o));
+export const levelOf = (o) => (o[0] === 'M' ? 11 + Number(o.slice(1)) : o[0] === 'E' ? 100 + Number(o.slice(2)) : Number(o));
 
 const SOFTWARE = ['nginx', 'apache', 'certbot', 'cert', 'cron', 'python', 'node', 'postgres', 'mysql', 'backup',
   'redis', 'rabbit', 'worker', 'logs', 'report', 'prometheus', 'grafana', 'alertmanager', 'fluent', 'container', 'compose', 'actions', 'jenkins'];
@@ -65,11 +65,19 @@ export const SPEC = {
     { key: 'log', label: '記録の受け取り', since: 21, grant: true, options: [['off', '許可しない'], ['on', '許可する']] }] },
   ecr: { in: ['request'], cfg: [
     { key: 'tag', label: '版の指定', since: 22, options: [['latest', 'latest（いちばん新しいもの）'], ['digest', '合格した版の指紋']] }] },
-  ecs: { out: ['request'], cfg: [
+  ecs: { in: ['request'], out: ['request'], cfg: [
     { key: 'swap', label: '入れ替え方', since: 22, options: [['stop', '先に今の版を止める'], ['healthy', '新しい版が元気だと分かってから']] }] },
   fargate: { in: ['request'], accepts: ['container'], machine: true },
   alb: { in: ['request'], out: ['request'] },
   codebuild: { in: ['request'], out: ['request'] },
+  api: { in: ['request'], out: ['request'] },
+  dynamodb: { in: ['request'] },
+  athena: { in: ['request'], out: ['request'] },
+  firewall: { in: ['request'], out: ['request'] },
+  proxy: { in: ['request'], out: ['request'] },
+  bedrock: { in: ['request'] },
+  external_api: { in: ['request'] },
+  local_llm: { out: ['request'], mount: 'pc' },
   linux: { accepts: SOFTWARE, mount: 'machine' },
   nginx: web,
   apache: web,
@@ -133,7 +141,7 @@ export const SPEC = {
     { key: 'photo', label: '写真の探し方', since: 14, options: [['path', '店のディスクの場所で探す'], ['object', '保管庫の番号で探す']] },
     { key: 'cache', label: '一覧の控え', since: 17, options: [['own', 'それぞれの機械のメモリ'], ['each', '共有の控えに、見るたび新しい名前で'], ['shared', '共有の控えに、写真ごとに同じ名前で']] }] },
   compose: { mount: 'linux' },
-  pc: { accepts: ['git'], machine: true },
+  pc: { accepts: ['git', 'local_llm'], machine: true },
   git: { out: ['data'], mount: 'pc' },
   github: { in: ['data'], out: ['request'], accepts: ['actions'], machine: true },
   actions: ci,
@@ -142,7 +150,7 @@ export const SPEC = {
     { key: 'oac', label: 'OAC（配信元への署名）', since: 1, grant: true, options: [['off', 'OFF'], ['on', 'ON']] },
     { key: 'talk', label: '感想の一覧', since: 15, options: [['cache', '写真と同じく60秒控える'], ['pass', '控えずに受付へ届ける']] },
     { key: 'log', label: '見られた記録', since: 15, options: [['off', '残さない'], ['on', '保管庫の別の場所に残す']] }] },
-  s3: { in: ['request'], cfg: [
+  s3: { in: ['request'], out: ['request'], cfg: [
     { key: 'sync', label: '原版の写し方', since: 14, options: [['once', '一度だけ写す'], ['diff', '写したあとに増えた分も写す']] },
     { key: 'public', label: '公開', since: 1, grant: true, options: [['off', 'OFF'], ['on', 'ON']] },
     { key: 'policy', label: '読出しの許可', since: 1, grant: true, options: [
@@ -157,7 +165,7 @@ export const cfgAt = (part, level) => (spec(part).cfg || []).filter((c) => c.sin
 const MOUNT_HINT = {
   ec2: 'EC2に付けます',
   linux: 'Linuxの上に載せます', machine: '機械の上に載せます',
-  pc: '店主のPCに載せます', python: 'Pythonの上に載せます', node: 'Node.jsの上に載せます', runtime: 'PythonかNode.jsの上に載せます',
+  pc: 'PCに載せます', python: 'Pythonの上に載せます', node: 'Node.jsの上に載せます', runtime: 'PythonかNode.jsの上に載せます',
 };
 export const mountHint = (part) => MOUNT_HINT[spec(part).mount] || '盤面に置きます';
 

@@ -26,6 +26,8 @@ def data():
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
     for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
+        if n == "orders":   # 応用編は別の資料にある
+            d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"]
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")
     layout = json.loads((SRC / "layout.json").read_text("utf8"))
     (out / "notice.json").write_text(json.dumps(layout["notice"], ensure_ascii=False, indent=1), "utf8")

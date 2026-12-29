@@ -2,9 +2,11 @@
 import { empty, clone, complete, add, link, list, unlink } from './board.js';
 import { LATER as BASIC } from './later.js';
 import { MOVE, desk } from './move.js';
+import { EXTRA } from './extra.js';
 
-const LATER = { ...BASIC, ...MOVE };
-const chapter = (o) => (o[0] === 'M' ? 'M' : '');
+const LATER = { ...BASIC, ...MOVE, ...EXTRA };
+// 棚は章ごと。応用編は一つの注文ごとに閉じている
+export const chapter = (o) => (o[0] === 'E' ? o : o[0] === 'M' ? 'M' : '');
 
 const one = (s, ...parts) => list(s).find((i) => parts.includes(i.part));
 const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
@@ -37,6 +39,7 @@ export function startOf(order, delivered) {
     return s;
   }
   if (order === 'M01') return desk();
+  if (EXTRA[order]) { const x = empty(); EXTRA[order].start(x); return x; }
   const s = complete(clone(delivered));
   if (order === '03') add(s, 'ca', { pos: free(s, 7, 2), locked: true });
   if (order === '05') add(s, 'disk', { pos: free(s, 6, 5), tag: '別媒体', locked: true });
@@ -46,6 +49,7 @@ export function startOf(order, delivered) {
 
 // 構成例。alt は検収手引きの別解
 export function example(order, alt = false) {
+  if (EXTRA[order]) { const x = startOf(order); EXTRA[order].solve(x, alt); return x; }
   if (chapter(order) === 'M') {
     let s = null;
     for (const o of Object.keys(MOVE).sort().filter((x) => x <= order)) { s = startOf(o, s); MOVE[o].solve(s, alt); }

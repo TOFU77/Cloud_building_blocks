@@ -7,7 +7,7 @@ import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
-import { SHELF, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
+import { SHELF, chapter, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -126,6 +126,8 @@ function focusLinks() {
 const DBS = ['postgres', 'mysql'];
 const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
 function portsOf(i) {
+  if (i.part === 's3' && (D.order !== 'EX03' || D.lab.on)) return [];   // 保管庫が自分から知らせるのは、この注文だけ
+  if (D.order[0] === 'E' && !D.lab.on) return (spec(i.part).out || []).filter((k) => k === 'request');
   // 配信ソフトが別のソフトへ転送するのは、注文04から
   if (['nginx', 'apache'].includes(i.part) && (D.lab.on || D.order < '04')) return ['data'];
   // 受付ロジックが外へ線を出すのは、データベースを使うときだけ
@@ -338,7 +340,7 @@ function drawInspector() {
       el('button', { type: 'button', title: '絵を大きく見る', onclick: () => enlarge(i.id) }, el('img', { src: p.texture, alt: '' })),
       el('div', {}, el('h2', { textContent: p.name }),
         el('p', { className: 'sub', textContent: i.tag || p.group }),
-        ['server', 'ec2'].includes(i.part) && !i.tag && (D.lab.on || D.order < 'M') && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
+        ['server', 'ec2'].includes(i.part) && !i.tag && (D.lab.on || D.order < 'E') && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
       btn('×', () => { deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
     el('p', { className: 'lesson', textContent: ROLE[i.part] || p.lesson }),
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
@@ -400,7 +402,7 @@ function drawShelf() {
   $('shelfBtn').setAttribute('aria-expanded', !box.hidden);
   if (box.hidden) return;
   if (D.lab.on) { box.replaceChildren(el('div', { className: 'goods' }, el('p', { textContent: 'この比較では部品を足しません。盤の部品を押して、設定を変えて試します。' }))); return; }
-  const opened = D.tried[D.order], ids = opened ? shelfFor(D.order) : shelfFor(prevOf(D.order) || '00');
+  const opened = D.tried[D.order], ids = opened ? shelfFor(D.order) : chapter(prevOf(D.order) || 'E') === chapter(D.order) ? shelfFor(prevOf(D.order)) : [];
   const note = !opened && el('p', {}, 'この注文の部品は、一度RUNで試すと並びます。　', btn('先に並べる', () => { D.tried[D.order] = true; save(D); render(); }));
   const groups = [...new Set(ids.map((i) => PARTS.get(i).group))];
   const news = new Set(opened ? SHELF[D.order].map((i) => PARTS.get(i).group) : []);
@@ -539,13 +541,14 @@ async function afterDelivery() {
   dialog(
     el('h2', { textContent: `「${o.title}」を納品した` }),
     el('div', { className: 'ask' }, el('h3', { textContent: 'この教材から、あなたへの問い' }), el('p', { textContent: o.reflection })),
-    a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: '別解' }), el('dd', { textContent: a.alternative }))),
+    a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: /^\d|M05|M07|M12/.test(o.id) ? '別解' : '別解（考え方の紹介。この机の試験では試せません）' }), el('dd', { textContent: a.alternative }))),
     a && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
     a && el('div', { className: 'keys' }, a.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
     el('div', { className: 'row' }, next
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
     btn('この机で続ける', shut, 'line')),
+    next === 'EX01' && el('p', { className: 'sub', textContent: '応用編は、注文ごとに別の机です。どれからでも始められます。' }),
     next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を基準の形に並べ直した机から始まります。' }),
   );
 }
@@ -599,7 +602,7 @@ function orderDialog() {
 function orderList() {
   const item = (o) => {
     if (!PLAYABLE.includes(o.id)) return el('div', {}, `${o.id}　${o.title}`, el('span', { textContent: '準備中' }));
-    const ready = o.id === '01' || D.delivered[prevOf(o.id)];
+    const ready = o.id === '01' || o.id[0] === 'E' || D.delivered[prevOf(o.id)];
     const state = D.delivered[o.id] ? '納品済' : D.boards[o.id] ? '作業中' : ready ? '' : '構成例から始める';
     return el('button', { type: 'button', 'aria-current': !D.lab.on && o.id === D.order, onclick: () => {
       shut();
