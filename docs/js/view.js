@@ -13,6 +13,43 @@ const WIRE = {
   data: { tip: COLOR.blue, dark: '#2a49b8', mid: '#639bff', light: '#d3e2ff', weave: 'net' },
 };
 const CABLE = 0.085;
+// 線を流れるパケット。頼みごとは封筒、返事はひもを掛けた小包、失敗は警告柄の包みにして、色が見分けにくくても区別できる
+const packetMats = {};
+function packetMat(type) {
+  if (packetMats[type]) return packetMats[type];
+  const n = 128, c = document.createElement('canvas'), g = c.getContext('2d');
+  c.width = c.height = n;
+  const [paper, thread, ink] = { request: ['#fff27a', '#e2c93c', '#7a5b00'], response: ['#efe6ff', '#b79cf5', '#5b2fc4'], deny: ['#ff9d70', '#e8622c', '#5a1500'] }[type];
+  g.beginPath(); g.roundRect(4, 4, 120, 120, 14); g.fillStyle = '#02023a'; g.fill();
+  g.beginPath(); g.roundRect(11, 11, 106, 106, 9); g.clip();
+  g.fillStyle = paper; g.fillRect(0, 0, n, n);
+  // 紙や布の織り目
+  g.strokeStyle = thread; g.lineWidth = 2; g.globalAlpha = 0.55;
+  for (let k = -n; k < n * 2; k += 9) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + n, n); g.moveTo(k + n, 0); g.lineTo(k, n); g.stroke(); }
+  g.globalAlpha = 1; g.strokeStyle = ink; g.fillStyle = ink; g.lineJoin = g.lineCap = 'round'; g.lineWidth = 7;
+  const path = (...p) => { g.beginPath(); p.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
+  if (type === 'request') {
+    path([14, 114], [50, 66]); path([114, 114], [78, 66]);
+    g.beginPath(); g.moveTo(11, 14); g.lineTo(64, 76); g.lineTo(117, 14); g.closePath(); g.fillStyle = '#fffbd0'; g.fill(); g.stroke();
+    g.beginPath(); g.arc(64, 72, 13, 0, 7); g.fillStyle = '#ff5f8f'; g.fill(); g.lineWidth = 5; g.stroke();
+  } else if (type === 'response') {
+    g.fillStyle = '#8854f3'; g.fillRect(54, 0, 20, n); g.fillRect(0, 54, n, 20);
+    g.fillStyle = '#cdbcff'; g.fillRect(61, 0, 5, n); g.fillRect(0, 61, n, 5);
+    g.fillStyle = '#63ffba'; g.lineWidth = 5;
+    for (const d of [-1, 1]) { g.beginPath(); g.ellipse(64 + d * 17, 52, 17, 11, d * 0.5, 0, 7); g.fill(); g.stroke(); }
+    g.beginPath(); g.arc(64, 60, 9, 0, 7); g.fill(); g.stroke();
+  } else {
+    g.lineWidth = 13; g.globalAlpha = 0.85;
+    for (let k = -n; k < n * 2; k += 34) path([k, n], [k + n, 0]);
+    g.globalAlpha = 1; g.beginPath(); g.arc(64, 64, 35, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 6; g.stroke();
+    g.lineWidth = 12; path([50, 50], [78, 78]); path([78, 50], [50, 78]);
+  }
+  const t = new T.CanvasTexture(c);
+  t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  const m = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
+  m.userData.keep = true;
+  return (packetMats[type] = m);
+}
 const wireMats = {};
 function wireMat(kind, dim) {
   const key = kind + dim;
@@ -296,14 +333,23 @@ export class BoardView {
     tri(head, half + 0.035, dim ? 0x4a4a92 : WIRE[kind].tip, 0.008);
   }
 
-  // 粒を線に沿って流す。終わるか止められるまで待つ
-  async flow(linkId, { rev, color, bad }, alive) {
+  // パケットを線に沿って流す。終わるか止められるまで待つ
+  async flow(linkId, { rev, bad }, alive) {
     const p = this.paths?.get(linkId);
     if (!p || this.reduced.matches || this.ui.lens !== 'request') return;
-    const pts = rev ? [...p].reverse() : p;
+    let pts = rev ? [...p].reverse() : p;
+    if (pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0) < 0.6) {   // 隣り合う部品では、絵の上まで動かして見せる
+      const l = this.state.links.find((x) => x.id === linkId), [a, b] = [l.from, l.to].map((id) => this.L.pos.get(shown(this.state, this.L, id)));
+      const at = (f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      pts = rev ? [at(0.8), at(0.2)] : [at(0.2), at(0.8)];
+    }
     const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
     const len = seg.reduce((a, b) => a + b, 0);
-    const g = this.layers.fx, beads = [0, 1, 2].map(() => this.rect(g, 0, 0, 0.12, 0.12, color, 0.03));
+    const g = this.layers.fx, SIZE = 0.44;
+    const shadow = this.rect(g, 0, 0, SIZE, SIZE, 0x01012c, 0, 0.5);
+    const packet = new T.Mesh(GEO.quad, packetMat(bad ? 'deny' : rev ? 'response' : 'request'));
+    packet.renderOrder = 2;
+    g.add(packet);
     const where = (d) => {
       d = Math.max(0, Math.min(len, d));
       for (let i = 0; i < seg.length; i++) {
@@ -312,11 +358,14 @@ export class BoardView {
       }
       return pts[0];
     };
-    const dur = Math.min(1100, 320 + len * 130), t0 = performance.now();
+    const dur = Math.min(3200, 640 + len * 260),   // 目で追える速さ。1マスに約0.26秒
+       t0 = performance.now();
     await new Promise((done) => {
       const step = (t) => {
         const f = Math.min(1, (t - t0) / dur);
-        beads.forEach((b, i) => { const [x, z] = where(f * (len + 0.36) - i * 0.18); b.position.set(x, THICK + 0.06, z); });
+        const [x, z0] = where(f * len), z = z0 + (THICK + 0.1) * Math.tan(this.tilt), size = SIZE * Math.min(1, 0.4 + (f * dur) / 200);
+        packet.position.set(x, THICK + 0.1, z); packet.scale.set(size, 1, size);
+        shadow.position.set(x + 0.05, THICK + 0.05, z + 0.07); shadow.scale.set(size, 1, size);
         this.draw();
         if (f < 1 && alive()) requestAnimationFrame(step); else done();
       };

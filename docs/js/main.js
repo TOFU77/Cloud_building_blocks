@@ -1,4 +1,4 @@
-import { BoardView, COLOR } from './view.js';
+import { BoardView } from './view.js';
 import { load, save, fresh } from './store.js';
 import { describe, REQUEST } from './describe.js';
 import { poster } from './share.js';
@@ -427,7 +427,7 @@ async function play(log) {
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
     if (pulse !== ui.pulse || ui.pulseBad !== bad) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
-    for (const l of links) await view.flow(l.id, { rev: e.rev, bad, color: bad ? COLOR.orange : e.rev ? COLOR.white : COLOR.yellow }, alive);
+    for (const l of links) await view.flow(l.id, { rev: e.rev, bad }, alive);
     await wait(links.length ? 120 : 620);
   }
   if (playing === me) playing = null;
