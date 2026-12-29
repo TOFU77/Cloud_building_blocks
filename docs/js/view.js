@@ -224,7 +224,7 @@ export class BoardView {
     const g = this.layers.wire;
     this.clear(g);
     if (this.ui.lens !== 'request') return;
-    for (const e of ends) this.wire(g, this.paths.get(e.id), e.kind, this.ui.focusLinks && !this.ui.focusLinks.has(e.id), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]] });
+    for (const e of ends) this.wire(g, this.paths.get(e.id), e.kind, this.ui.focusLinks && !this.ui.focusLinks.has(e.id), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]], plugged: [e.from, e.to] });
     if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.linkKind, false, { lift: LINK_Y });
   }
   // 二点を結ぶ帯。u を長さ方向にとり、編み目の大きさを一定に保つ
@@ -268,18 +268,31 @@ export class BoardView {
     m.position.y = y; m.renderOrder = 1;
     g.add(m);
   }
-  wire(g, pts, kind, dim, { lift = 0, way = [1, 0] } = {}) {
+  // 両端を部品の縁にぴったり付ける。プラグは金具だけが隠れ、本体は見えたままにする
+  plugIn(pts, [from, to]) {
+    const seat = (e, c, deep) => {
+      const v = [e[0] - c[0], e[1] - c[1]], side = Math.abs(v[0]) > Math.abs(v[1]);   // どの辺から入るか
+      const o = side ? [Math.sign(v[0]), 0] : [0, Math.sign(v[1])];
+      // 斜め上から見ると、上の辺は厚みの分だけ奥へずれて見える
+      const r = TILE / 2 - deep + (o[1] < 0 ? THICK * Math.tan(this.tilt) : 0);
+      return { p: side ? [c[0] + o[0] * r, e[1]] : [e[0], c[1] + o[1] * r], side };
+    };
+    const a = seat(pts[0], from, 0.03), b = seat(pts.at(-1), to, 28 * PX), n = pts.length;
+    const straight = (p, q, side) => Math.abs(side ? p[1] - q[1] : p[0] - q[0]) < 0.001;
+    return [a.p, ...(straight(pts[0], pts[1], a.side) ? [] : [pts[0]]), ...pts.slice(1, -1), ...(straight(pts[n - 2], pts[n - 1], b.side) ? [] : [pts[n - 1]]), b.p];
+  }
+  wire(g, pts, kind, dim, { lift = 0, way = [1, 0], plugged = null } = {}) {
     let y = 0.012 + lift;
     const len = pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
     if (len < 0.2) {   // 隣り合う部品は、継ぎ目の上に短い線を渡す
       const [x, z] = pts[0], dx = Math.sign(Math.round(way[0])) * 0.2, dz = Math.sign(Math.round(way[1])) * 0.2;
       pts = dx ? [[x - dx, z], [x + dx, z]] : [[x, z - dz], [x, z + dz]];
       y = THICK + 0.03;
-    }
+    } else if (plugged) pts = this.plugIn(pts, plugged);
     const dir = (a, b) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / n, (b[1] - a[1]) / n, n]; };
     const [sx, sz, sl] = dir(pts[0], pts[1]), [ex, ez, el] = dir(pts.at(-2), pts.at(-1)), one = pts.length === 2 ? 0.6 : 1;
     // 短い線では、口金とプラグを線の長さに収める
-    const k = Math.min(1, (el * one) / (101 * PX + 0.02)), pw = 101 * PX * k, ph = 92 * PX * k, cw = Math.min(46 * PX, sl * 0.35), e = pts.at(-1), a = pts[0];
+    const k = Math.min(1, (el * one) / (101 * PX + 0.02)), pw = 101 * PX * k, ph = 92 * PX * k, cw = Math.min(46 * PX, sl * (sl < 0.2 ? 0.9 : 0.35)), e = pts.at(-1), a = pts[0];
     const body = [...pts];
     body[body.length - 1] = [e[0] - ex * pw * 0.9, e[1] - ez * pw * 0.9];
     this.ribbon(g, body, `${kind}-body`, dim, y);
@@ -405,12 +418,12 @@ export class BoardView {
   }
   setTop(on) {
     const to = on ? 0 : TILT, from = this.tilt, t0 = performance.now();
-    if (this.reduced.matches) { this.tilt = to; this.move(); return; }
+    if (this.reduced.matches) { this.tilt = to; this.move(); this.route(); return; }
     const step = (t) => {
       const f = Math.min(1, (t - t0) / 220);
       this.tilt = from + (to - from) * f;
       this.move();
-      if (f < 1) requestAnimationFrame(step);
+      if (f < 1) requestAnimationFrame(step); else this.route();
     };
     requestAnimationFrame(step);
   }
