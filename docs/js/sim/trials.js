@@ -12,7 +12,7 @@ const RUN = {
     return [
       check('写真が届く（200）', p.status === 200 && p.body === '富士山', show(p), p.fail),
       check('非公開メモは読めない', p.status === 200 && n.status !== 200, n.status === 200 ? 'メモも200' : p.status === 200 ? show(n) : '写真が先',
-        n.status === 200 ? { symptom: '店主のメモまで読めてしまう', where: '公開している範囲', part: '配信ソフトの「公開する場所」', id: soft?.id } : p.fail),
+        n.status === 200 ? { symptom: '別の端末から、店主の非公開メモまで読めてしまう', where: '公開している範囲', part: '配信ソフトの「公開する場所」', id: soft?.id } : p.fail),
     ];
   },
   '02'(m) {
@@ -45,7 +45,7 @@ const RUN = {
     const l = m.fetch('/api/comments');
     const n = Array.isArray(l.body) ? l.body.length : null;
     const app = m.part('app')[0];
-    const soft = { symptom: '空欄の感想まで並んでしまう', where: '受付ロジックの確認', part: 'App Logic の「空欄の感想」', id: app?.id };
+    const soft = { symptom: 'お客さんが空欄のまま送った感想まで、一覧に並んでしまう', where: '受付ロジックの確認', part: 'App Logic の「空欄の感想」', id: app?.id };
     return [
       check('感想1件だけが並ぶ', n === 1 && l.body[0] === '雪がきれい', n === null ? show(l) : `一覧${n}件`, a.fail || l.fail || soft),
       check('空欄は受付が断る（4xx）', b.byApp && b.status === 422, show(b), b.fail || soft),

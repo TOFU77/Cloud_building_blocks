@@ -13,7 +13,7 @@ function lines(g, text, width) {
   return [...out, line];
 }
 
-export async function poster({ board, title, message, parts, wires, checks }) {
+export async function poster({ board, title, message, from, parts, wires, checks }) {
   const c = document.createElement('canvas'), g = c.getContext('2d');
   const rows = [];
   const add = (text, { size = 22, color = '#fff', x = 0, gap = 10, before = 0 } = {}) => {
@@ -21,7 +21,7 @@ export async function poster({ board, title, message, parts, wires, checks }) {
     lines(g, text, W - PAD * 2 - x).forEach((t, i) => rows.push({ t, size, color, x: PAD + x + (i ? size : 0), h: size + gap, before: i ? 0 : before }));
   };
   const head = (t) => add(t, { size: 24, color: '#63ffba', before: 22 });
-  head('この机の注文'); add(`${title}　「${message}」`);
+  head('この机の注文'); add(title); add(`${from}から、この机で仕組みを組む人への手紙：「${message}」`);
   head('部品（字下げは、上の部品の中で動いているもの）');
   parts.forEach((p) => add(`${p.depth ? '└ ' : '■ '}${p.text}`, { x: p.depth * 36 }));
   head('線（矢印は、頼む側から頼まれる側へ）');

@@ -483,7 +483,7 @@ async function afterDelivery() {
   const a = ANSWERS?.find((x) => x.id === o.id);
   dialog(
     el('h2', { textContent: `「${o.title}」を納品した` }),
-    el('p', { className: 'letter', textContent: o.reflection }),
+    el('div', { className: 'ask' }, el('h3', { textContent: 'この教材から、あなたへの問い' }), el('p', { textContent: o.reflection })),
     a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: '別解' }), el('dd', { textContent: a.alternative }))),
     a && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
     a && el('div', { className: 'keys' }, a.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
@@ -520,14 +520,16 @@ function goLab(v) {
 }
 
 // ---- 注文の手紙 ----
+// 依頼主から、作業台の前の人へ。宛名と差出人を必ず付ける
+const letter = (text, client, sender) => el('div', { className: 'letter' }, el('p', { className: 'to', textContent: 'システム係のあなたへ' }), el('p', { textContent: text }), el('footer', { textContent: `${client}　${sender}より` }));
 function orderDialog() {
   if (D.lab.on) { labIntro(true); return; }
   const o = orderOf(D.order);
   dialog(
     el('h2', { textContent: `注文${o.id}　${o.title}` }),
-    el('div', { className: 'letter' }, el('p', { textContent: o.message }), el('footer', { textContent: o.client })),
-    el('h3', { textContent: '試験' }), el('p', { textContent: o.trial }),
-    el('h3', { textContent: '検収条件' }), el('ul', { className: 'crit' }, o.criteria.map((c) => el('li', { textContent: c }))),
+    letter(o.message, o.client, o.sender),
+    el('h3', { textContent: 'RUNを押すと教材が行う試験' }), el('p', { textContent: o.trial }),
+    el('h3', { textContent: `${o.sender}に引き渡せる条件` }), el('ul', { className: 'crit' }, o.criteria.map((c) => el('li', { textContent: c }))),
     el('div', { className: 'row' }, btn('作業台へ', shut, 'go'),
       D.delivered[o.id] && btn('納品後の記録', () => { shut(); afterDelivery(); }, 'line'),
       btn('この注文を最初からやり直す', () => {
@@ -578,7 +580,7 @@ function copyright() {
 function labIntro() {
   dialog(
     el('h2', { textContent: LAB.title }),
-    el('div', { className: 'letter' }, el('p', { textContent: LAB.message }), el('footer', { textContent: '町の写真館' })),
+    letter(LAB.message, '町の写真館', '店主'),
     el('p', { textContent: '3案をそれぞれRUNで試すと、比較表が埋まります。C案は設定が足りず、そのままでは写真が届きません。' }),
     el('div', { className: 'row' }, VARIANTS.map((v) => btn(`${v}　${LAB_NAME[v]}`, () => { shut(); D.lab.variant = v; D.lab.on = true; enter(); }, v === D.lab.variant ? 'go' : 'line'))),
     el('h3', { textContent: '注文の一覧' }), orderList(), copyright());
@@ -617,6 +619,7 @@ async function makePoster() {
     board, ...describe(S, { names: PARTS, order: D.lab.on ? 1 : +D.order }),
     title: D.lab.on ? `${LAB.title}　${D.lab.variant}案 ${LAB_NAME[D.lab.variant]}` : `注文${o.id} ${o.title}`,
     message: D.lab.on ? LAB.message : o.message,
+    from: D.lab.on ? '町の写真館の店主' : `${o.client}の${o.sender}`,
     checks: result && !stale ? result.checks.map((c) => `${c.ok ? '○' : '×'} ${c.label}（結果：${c.got}）`) : [],
   });
 }
