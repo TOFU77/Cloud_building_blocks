@@ -213,7 +213,7 @@ export class Sim {
       this.bad('転送したいが、受付の相手がつながっていない', { at: soft.id });
       return this.fail(502, '入口は応答するが、奥へ進めない', '配信ソフトから受付への線', `${label(soft)} から Uvicorn か Node.js へ、通信の線`, soft.id);
     }
-    this.say('受付へ転送', { via: [up.link.id], kind: 'request' });
+    this.say('受付へ転送', { via: [up.link.id], kind: 'request', fwd: true });
     const r = this.runtime(up.to, req);
     this.say(`${r.status}　${r.note || ''}`, { via: [up.link.id], rev: true, kind: r.status < 400 ? 'response' : 'deny', ok: r.status < 400, soft: r.expected });
     return r;

@@ -7,87 +7,22 @@ export const COLOR = {
   navy: 0x000871, deep: 0x04034d, violet: 0x8854f3, blue: 0x639bff, mint: 0x63ffba,
   orange: 0xff8c5c, pink: 0xff79ae, yellow: 0xfff982, white: 0xffffff, cyan: 0x5fe8ff,
 };
-// 線は編んだ被覆のケーブル。通信は斜めの編み目、物は縦横の網目にして、色が見分けにくくても区別できる
-const WIRE = {
-  request: { tip: COLOR.mint, dark: '#0f8f78', mid: '#35d9a4', light: '#b9ffe2', weave: 'braid' },
-  data: { tip: COLOR.blue, dark: '#2a49b8', mid: '#639bff', light: '#d3e2ff', weave: 'net' },
-};
-const CABLE = 0.085;
-// 線を流れるパケット。頼みごとは封筒、返事はひもを掛けた小包、失敗は警告柄の包みにして、色が見分けにくくても区別できる
-const packetMats = {};
-function packetMat(type) {
-  if (packetMats[type]) return packetMats[type];
-  const n = 128, c = document.createElement('canvas'), g = c.getContext('2d');
-  c.width = c.height = n;
-  const [paper, thread, ink] = { request: ['#fff27a', '#e2c93c', '#7a5b00'], response: ['#efe6ff', '#b79cf5', '#5b2fc4'], deny: ['#ff9d70', '#e8622c', '#5a1500'] }[type];
-  g.beginPath(); g.roundRect(4, 4, 120, 120, 14); g.fillStyle = '#02023a'; g.fill();
-  g.beginPath(); g.roundRect(11, 11, 106, 106, 9); g.clip();
-  g.fillStyle = paper; g.fillRect(0, 0, n, n);
-  // 紙や布の織り目
-  g.strokeStyle = thread; g.lineWidth = 2; g.globalAlpha = 0.55;
-  for (let k = -n; k < n * 2; k += 9) { g.beginPath(); g.moveTo(k, 0); g.lineTo(k + n, n); g.moveTo(k + n, 0); g.lineTo(k, n); g.stroke(); }
-  g.globalAlpha = 1; g.strokeStyle = ink; g.fillStyle = ink; g.lineJoin = g.lineCap = 'round'; g.lineWidth = 7;
-  const path = (...p) => { g.beginPath(); p.forEach(([x, y], k) => (k ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-  if (type === 'request') {
-    path([14, 114], [50, 66]); path([114, 114], [78, 66]);
-    g.beginPath(); g.moveTo(11, 14); g.lineTo(64, 76); g.lineTo(117, 14); g.closePath(); g.fillStyle = '#fffbd0'; g.fill(); g.stroke();
-    g.beginPath(); g.arc(64, 72, 13, 0, 7); g.fillStyle = '#ff5f8f'; g.fill(); g.lineWidth = 5; g.stroke();
-  } else if (type === 'response') {
-    g.fillStyle = '#8854f3'; g.fillRect(54, 0, 20, n); g.fillRect(0, 54, n, 20);
-    g.fillStyle = '#cdbcff'; g.fillRect(61, 0, 5, n); g.fillRect(0, 61, n, 5);
-    g.fillStyle = '#63ffba'; g.lineWidth = 5;
-    for (const d of [-1, 1]) { g.beginPath(); g.ellipse(64 + d * 17, 52, 17, 11, d * 0.5, 0, 7); g.fill(); g.stroke(); }
-    g.beginPath(); g.arc(64, 60, 9, 0, 7); g.fill(); g.stroke();
-  } else {
-    g.lineWidth = 13; g.globalAlpha = 0.85;
-    for (let k = -n; k < n * 2; k += 34) path([k, n], [k + n, 0]);
-    g.globalAlpha = 1; g.beginPath(); g.arc(64, 64, 35, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 6; g.stroke();
-    g.lineWidth = 12; path([50, 50], [78, 78]); path([78, 50], [50, 78]);
-  }
-  const t = new T.CanvasTexture(c);
+// 線は clement8 の絵を使う。通信はミントの管、物は青い編み線。先端のプラグが、頼まれる側に挿さる
+const CABLE = 0.12, PX = CABLE / 39;   // 素材1pxの、盤の上での長さ
+const TIP = { request: COLOR.mint, data: COLOR.blue };
+const kit = {};
+let onKit = () => {};
+function kitMat(name, dim = false) {
+  const key = name + dim;
+  if (kit[key]) return kit[key];
+  const t = new T.TextureLoader().load(`assets/kit/${name}.webp`, () => onKit());
   t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  const m = new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false });
+  if (name.endsWith('body')) t.wrapS = T.RepeatWrapping;
+  const m = new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, transparent: true, depthWrite: false, color: dim ? 0x55559a : 0xffffff });
   m.userData.keep = true;
-  return (packetMats[type] = m);
+  return (kit[key] = m);
 }
-const wireMats = {};
-function wireMat(kind, dim) {
-  const key = kind + dim;
-  if (wireMats[key]) return wireMats[key];
-  const k = WIRE[kind], n = 64, c = document.createElement('canvas');
-  c.width = c.height = n;
-  const g = c.getContext('2d');
-  g.fillStyle = k.dark; g.fillRect(0, 0, n, n);
-  const strand = (color, width, dir) => {
-    g.strokeStyle = color; g.lineWidth = width;
-    for (let i = -n; i <= n * 2; i += n / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + dir * n, n); g.stroke(); }
-  };
-  if (k.weave === 'braid') {
-    strand(k.mid, 13, 1); strand(k.dark, 19, -1); strand(k.mid, 13, -1);
-    strand(k.light, 4, -1);
-    // 上下が入れ替わって見えるように、交点の半分だけ反対向きの糸を上に出す
-    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
-      g.save(); g.beginPath(); g.rect(x * 32 + (y ? 0 : 16) - 8, y * 32 + 8, 16, 16); g.clip();
-      strand(k.dark, 19, 1); strand(k.mid, 13, 1); strand(k.light, 4, 1); g.restore();
-    }
-  } else {
-    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
-      const up = (x + y) % 2;
-      g.fillStyle = up ? k.mid : k.light;
-      g.fillRect(x * 16 + (up ? 1 : 4), y * 16 + (up ? 4 : 1), up ? 14 : 8, up ? 8 : 14);
-    }
-  }
-  // 両端を暗くして、丸い断面に見せる
-  const shade = g.createLinearGradient(0, 0, 0, n);
-  shade.addColorStop(0, 'rgba(2,2,58,.75)'); shade.addColorStop(0.3, 'rgba(2,2,58,0)');
-  shade.addColorStop(0.7, 'rgba(2,2,58,0)'); shade.addColorStop(1, 'rgba(2,2,58,.75)');
-  g.fillStyle = shade; g.fillRect(0, 0, n, n);
-  const t = new T.CanvasTexture(c);
-  t.wrapS = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  const m = new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, color: dim ? 0x55559a : 0xffffff });
-  m.userData.keep = true;
-  return (wireMats[key] = m);
-}
+const PACKETS = ['blank', 'stamp', 'ok-hit', 'ok', 'ng-hit', 'ng', 'fwd-hit', 'fwd'];
 const TILT = (24 * Math.PI) / 180, TILE = 0.92, FACE = 0.86, THICK = 0.2, LIFT = 0.55, LINK_Y = 0.4;
 const flat = (color, o = {}) => new T.MeshBasicMaterial({ color, ...o });
 
@@ -131,6 +66,8 @@ export class BoardView {
     this.cam = new T.OrthographicCamera(-1, 1, 1, -1, 1, 200);
     this.cam.up.set(0, 0, -1);
     this.loader = new T.TextureLoader();
+    onKit = () => this.draw();
+    PACKETS.forEach((n) => kitMat(`packet-${n}`));
     this.maps = new Map();
     this.layers = { wire: new T.Group(), tile: new T.Group(), mark: new T.Group(), fx: new T.Group() };
     this.ground();
@@ -190,7 +127,7 @@ export class BoardView {
   update(state, ui) {
     this.state = state;
     this.ui = ui;
-    this.L = arrange(state, this.memo);
+    this.L = arrange(state, this.memo, this.pull);
     const keep = new Set(this.L.pos.keys());
     for (const [id, t] of this.tiles) if (!keep.has(id) || t.userData.part !== state.inst[id].part) {
       this.layers.tile.remove(t); t.getObjectByName('face').material.dispose(); this.tiles.delete(id);
@@ -291,50 +228,80 @@ export class BoardView {
     if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.linkKind, false, { lift: LINK_Y });
   }
   // 二点を結ぶ帯。u を長さ方向にとり、編み目の大きさを一定に保つ
-  strip(g, a, b, w, mat, y) {
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len < 0.001) return;
-    const nx = (-(b[1] - a[1]) / len) * (w / 2), nz = ((b[0] - a[0]) / len) * (w / 2), u = len / CABLE;
-    const q = new T.BufferGeometry();
-    q.setAttribute('position', new T.Float32BufferAttribute([a[0] - nx, 0, a[1] - nz, b[0] - nx, 0, b[1] - nz, b[0] + nx, 0, b[1] + nz, a[0] + nx, 0, a[1] + nz], 3));
-    q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, u, 0, u, 1, 0, 1], 2));
+  sprite(g, name, dim, c, ux, uz, w, h, y) {
+    const q = new T.BufferGeometry(), x = (a, b) => [c[0] + ux * a * w / 2 - uz * b * h / 2, 0, c[1] + uz * a * w / 2 + ux * b * h / 2];
+    q.setAttribute('position', new T.Float32BufferAttribute([...x(-1, 1), ...x(1, 1), ...x(1, -1), ...x(-1, -1)], 3));
+    q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1], 2));
     q.setIndex([0, 1, 2, 0, 2, 3]);
-    const m = new T.Mesh(q, mat);
-    m.position.y = y;
+    const m = new T.Mesh(q, kitMat(name, dim));
+    m.position.y = y; m.renderOrder = 1.2;
+    g.add(m);
+  }
+  // 折れ線に沿った一本の帯。角は丸め、模様を途切れさせない
+  ribbon(g, pts, name, dim, y) {
+    const line = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const [a, b, c] = [pts[i - 1], pts[i], pts[i + 1]], la = Math.hypot(b[0] - a[0], b[1] - a[1]), lc = Math.hypot(c[0] - b[0], c[1] - b[1]);
+      const r = Math.min(0.13, la / 2, lc / 2);
+      if (r < 0.01) continue;
+      const p = [b[0] - (b[0] - a[0]) / la * r, b[1] - (b[1] - a[1]) / la * r], q = [b[0] + (c[0] - b[0]) / lc * r, b[1] + (c[1] - b[1]) / lc * r];
+      for (let k = 0; k <= 6; k++) { const t = k / 6, u = 1 - t; line.push([0, 1].map((n) => u * u * p[n] + 2 * u * t * b[n] + t * t * q[n])); }
+    }
+    line.push(pts.at(-1));
+    const path = line.filter((q, i) => !i || Math.hypot(q[0] - line[i - 1][0], q[1] - line[i - 1][1]) > 0.001);
+    if (path.length < 2) return;
+    const pos = [], uv = [], idx = [];
+    let d = 0;
+    path.forEach((q, i) => {
+      const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const nx = -(b[1] - a[1]) / n * CABLE / 2, nz = (b[0] - a[0]) / n * CABLE / 2;
+      if (i) d += Math.hypot(q[0] - path[i - 1][0], q[1] - path[i - 1][1]);
+      pos.push(q[0] + nx, 0, q[1] + nz, q[0] - nx, 0, q[1] - nz);
+      uv.push(d / (96 * PX), 0, d / (96 * PX), 1);
+      if (i) idx.push(i * 2 - 2, i * 2, i * 2 + 1, i * 2 - 2, i * 2 + 1, i * 2 - 1);
+    });
+    const q = new T.BufferGeometry();
+    q.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
+    q.setIndex(idx);
+    const m = new T.Mesh(q, kitMat(name, dim));
+    m.position.y = y; m.renderOrder = 1;
     g.add(m);
   }
   wire(g, pts, kind, dim, { lift = 0, way = [1, 0] } = {}) {
     let y = 0.012 + lift;
-    const len = pts.slice(1).reduce((n, p, i) => n + Math.abs(p[0] - pts[i][0]) + Math.abs(p[1] - pts[i][1]), 0);
+    const len = pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
     if (len < 0.2) {   // 隣り合う部品は、継ぎ目の上に短い線を渡す
-      const [x, z] = pts[0], dx = Math.sign(Math.round(way[0])) * 0.12, dz = Math.sign(Math.round(way[1])) * 0.12;
+      const [x, z] = pts[0], dx = Math.sign(Math.round(way[0])) * 0.2, dz = Math.sign(Math.round(way[1])) * 0.2;
       pts = dx ? [[x - dx, z], [x + dx, z]] : [[x, z - dz], [x, z + dz]];
       y = THICK + 0.03;
     }
-    const edge = flat(0x02023a, { side: T.DoubleSide }), mat = wireMat(kind, dim), half = CABLE / 2;
-    const e = pts.at(-1), p = pts.at(-2), L = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, dx = (e[0] - p[0]) / L, dz = (e[1] - p[1]) / L;
-    const head = Math.min(0.15, L * 0.7);
-    for (const [w, m, h] of [[CABLE + 0.035, edge, 0], [CABLE, mat, 0.003]]) {
-      for (let i = 1; i < pts.length; i++) {
-        const a = pts[i - 1], b = pts[i], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / n, uz = (b[1] - a[1]) / n;
-        const back = i > 1 ? w / 2 : 0, fore = i < pts.length - 1 ? w / 2 : -head * 0.8;
-        this.strip(g, [a[0] - ux * back, a[1] - uz * back], [b[0] + ux * fore, b[1] + uz * fore], w, m, y + h + i * 0.0002);
-      }
-    }
-    // 差込口の形をした矢印
-    const tri = (len, wide, color, h) => {
-      const q = new T.BufferGeometry(), bx = e[0] - dx * len, bz = e[1] - dz * len;
-      q.setAttribute('position', new T.Float32BufferAttribute([e[0], 0, e[1], bx - dz * wide, 0, bz + dx * wide, bx + dz * wide, 0, bz - dx * wide], 3));
-      const m = new T.Mesh(q, flat(color, { side: T.DoubleSide }));
-      m.position.y = y + h;
+    const dir = (a, b) => { const n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / n, (b[1] - a[1]) / n, n]; };
+    const [sx, sz, sl] = dir(pts[0], pts[1]), [ex, ez, el] = dir(pts.at(-2), pts.at(-1)), one = pts.length === 2 ? 0.6 : 1;
+    // 短い線では、口金とプラグを線の長さに収める
+    const k = Math.min(1, (el * one) / (101 * PX + 0.02)), pw = 101 * PX * k, ph = 92 * PX * k, cw = Math.min(46 * PX, sl * 0.35), e = pts.at(-1), a = pts[0];
+    const body = [...pts];
+    body[body.length - 1] = [e[0] - ex * pw * 0.9, e[1] - ez * pw * 0.9];
+    this.ribbon(g, body, `${kind}-body`, dim, y);
+    this.sprite(g, `${kind}-cap`, dim, [a[0] + sx * cw / 2, a[1] + sz * cw / 2], sx, sz, cw, 54 * PX, y + 0.003);
+    this.sprite(g, `${kind}-plug`, dim, [e[0] - ex * pw / 2, e[1] - ez * pw / 2], ex, ez, pw, ph, y + 0.004);
+    // 長い線には、向きの矢印も添える
+    const best = body.slice(1).map((q, i) => [...dir(body[i], q), body[i], q]).sort((p, q) => q[2] - p[2])[0];
+    if (best[2] < 0.8) return;
+    const [ux, uz, , p, q] = best, c = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const tri = (r, color, h) => {
+      const t = new T.BufferGeometry();
+      t.setAttribute('position', new T.Float32BufferAttribute([c[0] + ux * r, 0, c[1] + uz * r, c[0] - ux * r * 0.7 - uz * r, 0, c[1] - uz * r * 0.7 + ux * r, c[0] - ux * r * 0.7 + uz * r, 0, c[1] - uz * r * 0.7 - ux * r], 3));
+      const m = new T.Mesh(t, flat(color, { side: T.DoubleSide, transparent: true, depthWrite: false }));
+      m.position.y = y + h; m.renderOrder = 1 + h * 100;
       g.add(m);
     };
-    tri(head + 0.03, half + 0.07, 0x02023a, 0.006);
-    tri(head, half + 0.035, dim ? 0x4a4a92 : WIRE[kind].tip, 0.008);
+    tri(0.15, 0x02023a, 0.005);
+    tri(0.095, dim ? 0x4a4a92 : TIP[kind], 0.006);
   }
 
-  // パケットを線に沿って流す。終わるか止められるまで待つ
-  async flow(linkId, { rev, bad }, alive) {
+  // 書類を線に沿って流す。返事や転送は、送り出す側で判を押してから出る。終わるか止められるまで待つ
+  async flow(linkId, { rev, ok, fwd, bad }, alive) {
     const p = this.paths?.get(linkId);
     if (!p || this.reduced.matches || this.ui.lens !== 'request') return;
     let pts = rev ? [...p].reverse() : p;
@@ -345,11 +312,20 @@ export class BoardView {
     }
     const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
     const len = seg.reduce((a, b) => a + b, 0);
-    const g = this.layers.fx, SIZE = 0.44;
-    const shadow = this.rect(g, 0, 0, SIZE, SIZE, 0x01012c, 0, 0.5);
-    const packet = new T.Mesh(GEO.quad, packetMat(bad ? 'deny' : rev ? 'response' : 'request'));
-    packet.renderOrder = 2;
+    const g = this.layers.fx, SIZE = 0.66, lean = (THICK + 0.1) * Math.tan(this.tilt);
+    const packet = new T.Mesh(GEO.quad, kitMat('packet-blank'));
+    packet.renderOrder = 3; packet.scale.set(SIZE, 1, SIZE);
     g.add(packet);
+    const put = ([x, z]) => packet.position.set(x, THICK + 0.1, z + lean);
+    const show = async (name, ms) => {
+      if (!alive()) return;
+      packet.material = kitMat(`packet-${name}`); this.draw();
+      for (const t = performance.now(); alive() && performance.now() - t < ms;) await new Promise((r) => setTimeout(r, 30));
+    };
+    const stamp = async (m) => { await show('blank', 120); await show('stamp', 200); await show(`${m}-hit`, 180); await show(m, 0); };
+    put(pts[0]);
+    const mark = rev ? (ok ? 'ok' : 'ng') : fwd ? 'fwd' : null;
+    if (mark) await stamp(mark);
     const where = (d) => {
       d = Math.max(0, Math.min(len, d));
       for (let i = 0; i < seg.length; i++) {
@@ -363,20 +339,14 @@ export class BoardView {
     await new Promise((done) => {
       const step = (t) => {
         const f = Math.min(1, (t - t0) / dur);
-        const [x, z0] = where(f * len), z = z0 + (THICK + 0.1) * Math.tan(this.tilt), size = SIZE * Math.min(1, 0.4 + (f * dur) / 200);
-        packet.position.set(x, THICK + 0.1, z); packet.scale.set(size, 1, size);
-        shadow.position.set(x + 0.05, THICK + 0.05, z + 0.07); shadow.scale.set(size, 1, size);
+        put(where(f * len));
         this.draw();
         if (f < 1 && alive()) requestAnimationFrame(step); else done();
       };
       requestAnimationFrame(step);
     });
-    if (bad && alive()) {
-      const [x, z] = pts.at(-1);
-      this.cross(g, x, z, THICK + 0.08);
-      this.draw();
-      await new Promise((r) => setTimeout(r, 350));
-    }
+    if (bad && !rev) await stamp('ng');
+    if (bad) await show('ng', 450);
     this.clear(g);
     this.draw();
   }
@@ -593,7 +563,23 @@ export class BoardView {
       this.dragTo(this.drag.last);
     }, 30);
   }
+  // 広げた中身の箱を、マス目に合わせて動かす。ふさがっている所では、いちばん近い空きに収まる
+  offset(t) { const [c, r] = this.state.inst[t.root].pos; return [t.x - c, t.y - r]; }
+  pullTo(e) {
+    const p = this.pull, [x, z] = this.toBoard(...this.local(e)), [c, r] = this.state.inst[p.id].pos;
+    const at = [Math.round(x + p.dx) - c, Math.round(z + p.dz) - r];
+    if (at[0] === p.at[0] && at[1] === p.at[1]) return;
+    p.at = at;
+    this.update(this.state, this.ui);
+  }
   release(cancel) {
+    if (this.pull) {
+      const { id } = this.pull, t = this.L.trays.find((q) => q.root === id), at = this.offset(t);
+      this.pull = null;
+      this.host.classList.remove('grabbing');
+      if (cancel) this.update(this.state, this.ui); else this.hooks.onTray(id, at);
+      return;
+    }
     const d = this.drag;
     if (!d) return;
     this.drag = null;
@@ -637,8 +623,9 @@ export class BoardView {
       }
       const [x, y] = this.local(e);
       const id = this.hit(x, y);
-      press = { x, y, id, c: [...this.center], moved: false, e };
-      if (id) hold = setTimeout(() => { if (press && !press.moved) { stop(); this.hooks.onHold(id); } }, 550);
+      const tray = e.target.closest('.grip')?.dataset.tray || (!id && this.trayAt(...this.toBoard(x, y)));
+      press = { x, y, id: e.target.closest('.grip') ? null : id, tray, c: [...this.center], moved: false, e };
+      if (press.id) hold = setTimeout(() => { if (press && !press.moved) { stop(); this.hooks.onHold(id); } }, 550);
     });
     el.addEventListener('pointermove', (e) => {
       if (live.has(e.pointerId)) live.set(e.pointerId, this.local(e));
@@ -648,6 +635,7 @@ export class BoardView {
         return;
       }
       if (this.drag?.pointer === e.pointerId) { this.dragTo(e); return; }
+      if (this.pull?.pointer === e.pointerId) { this.pullTo(e); return; }
       if (!press) return;
       const [x, y] = this.local(e), dx = x - press.x, dy = y - press.y;
       if (!press.moved && Math.hypot(dx, dy) < 6) return;
@@ -656,12 +644,18 @@ export class BoardView {
       if (press.id && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
         const id = press.id; press = null;
         this.grab(this.state.inst[id].part, id, e);
+      } else if (press.tray && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
+        const t = this.L.trays.find((q) => q.root === press.tray), [bx, bz] = this.toBoard(press.x, press.y);
+        this.pull = { id: t.root, pointer: e.pointerId, dx: t.x - bx, dz: t.y - bz, at: this.offset(t) };
+        press = null;
+        this.host.classList.add('grabbing');
+        this.pullTo(e);
       } else { this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); }
     });
     const up = (e, cancel) => {
       live.delete(e.pointerId);
       if (live.size < 2) pinch = null;
-      if (this.drag?.pointer === e.pointerId) { this.release(cancel); stop(); return; }
+      if ((this.drag || this.pull)?.pointer === e.pointerId) { this.release(cancel); stop(); return; }
       if (press && !press.moved && !cancel) {
         const [x, z] = this.toBoard(press.x, press.y);
         this.hooks.onTap(press.id, { ...this.target(press.x, press.y, this.carry?.id, this.carry?.part || 'webui'), col: Math.floor(x), row: Math.floor(z) });

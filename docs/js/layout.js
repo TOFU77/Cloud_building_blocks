@@ -6,7 +6,7 @@ const PITCH = 1.5, WIDE = 4;   // 内訳の盆は、線が見えるように1.5�
 
 // 載せた部品を、土台の近くの空いた場所にいつも広げておく。
 // 前に広げた場所（土台からのずれ）が空いていれば、そこから動かさない
-function tray(s, root, others, memo) {
+function tray(s, root, others, memo, pull) {
   const rows = [], bands = [];
   const os = childrenOf(s, root.id);
   const flat = [];
@@ -25,7 +25,7 @@ function tray(s, root, others, memo) {
   const cw = Math.ceil(w), ch = Math.ceil(h);
   const loose = list(s).filter((i) => i.pos);
   const [rc, rr] = root.pos;
-  const last = memo.get(root.id);
+  const last = pull?.id === root.id ? pull.at : root.tray || memo.get(root.id);   // 手で動かした場所（root.tray）を優先する
   let best = null;
   for (let y = 0; y + ch <= ROWS; y++) for (let x = 0; x + cw <= COLS; x++) {
     if (loose.some((i) => i.pos[0] >= x && i.pos[0] < x + cw && i.pos[1] >= y && i.pos[1] < y + ch)) continue;
@@ -44,12 +44,12 @@ function tray(s, root, others, memo) {
   };
 }
 
-export function arrange(s, memo = new Map()) {
+export function arrange(s, memo = new Map(), pull = null) {
   const pos = new Map();
   for (const i of list(s)) if (i.pos) pos.set(i.id, [i.pos[0] + 0.5, i.pos[1] + 0.5]);
   const trays = [];
   for (const root of list(s)) {
-    const t = root.pos && tray(s, root, trays, memo);
+    const t = root.pos && tray(s, root, trays, memo, pull);
     if (!t) continue;
     trays.push(t);
     for (const [id, p] of t.at) pos.set(id, p);

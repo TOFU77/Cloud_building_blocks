@@ -151,6 +151,20 @@ function decorate(L) {
       put(id, ...PORT_AT[kind], b);
     });
   }
+  // 中身の箱の名札。箱の余白と同じく、掴むと箱ごと動く
+  for (const t of L.trays) {
+    const p = L.pos.get(t.root), name = nameOf(S.inst[t.root]);
+    const g = el('span', { className: 'grip', tabIndex: 0, role: 'button', title: '掴んで動かす', 'aria-label': `${name}の中身の箱。矢印キーで動かす`, style: `max-width:${Math.floor(t.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
+    g.dataset.tray = t.root; g.dataset.key = `${t.root}:tray`;
+    g.addEventListener('keydown', (e) => {
+      const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!v || ui.carry || playing) return;
+      e.preventDefault();
+      const [c, r] = S.inst[t.root].pos;
+      onTray(t.root, [t.x - c + v[0], t.y - r + v[1]]);
+    });
+    put(t.root, t.x - 0.08 - p[0], t.y - 0.08 - p[1], g, { y: 0 });
+  }
   if (view?.linkDrag && ui.linkFrom && !ui.snap) {
     const p = L.pos.get(ui.linkFrom), [, end] = view.linkDrag;
     const h = el('button', { type: 'button', className: `port ${ui.linkKind} loose`, title: '線の先を引いて、相手につなぐ', 'aria-label': '線の先' });
@@ -268,6 +282,12 @@ function putDown(part, target, id) {
   if (!r.ok) { render(); return; }
   if (r.host) event(`${PARTS.get(part).label}を${nameOf(S.inst[r.host])}に載せた`);
   select(r.id);
+}
+// 中身の箱を動かす。見た目だけの変更なので、試験の結果はそのまま残す
+function onTray(id, at) {
+  const now = S.inst[id].tray;
+  if (now?.[0] !== at[0] || now?.[1] !== at[1]) { undo.push(B.clone(S)); S.inst[id].tray = at; keep(); }
+  render();
 }
 function onDrop(good, raw) {
   hush();
@@ -427,7 +447,7 @@ async function play(log) {
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
     if (pulse !== ui.pulse || ui.pulseBad !== bad) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
-    for (const l of links) await view.flow(l.id, { rev: e.rev, bad }, alive);
+    for (const l of links) await view.flow(l.id, { rev: e.rev, ok: e.ok, fwd: e.fwd, bad }, alive);
     await wait(links.length ? 120 : 620);
   }
   if (playing === me) playing = null;
@@ -712,7 +732,7 @@ async function boot() {
   FRAME.addEventListener('change', dock);
   view = new BoardView($('board'), {
     overlay: $('overlay'), decorate, onDrop,
-    onTap: tap, onHold: enlarge, canDrag: () => !playing,
+    onTray, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
     onHover: (c, t) => (c.ok ? say(t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
@@ -735,7 +755,7 @@ async function boot() {
     if (e.key === 'F12' && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (!e.repeat) askAI(); return; }
     if ($('dialog').open) return;
     if (e.key === 'Escape') {
-      if (view.drag) view.release(true);
+      if (view.drag || view.pull) view.release(true);
       else if (ui.carry || ui.linkKind) { cancelModes(); render(); }
       else if (!$('history').hidden && !FRAME.matches) showHistory(false);
       else if (ui.selected) { deselect(); render(); }

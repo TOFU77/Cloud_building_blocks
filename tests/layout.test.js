@@ -59,3 +59,16 @@ test('載せた部品はいつも見え、足しても機械を動かしても�
   const b = arrange(s, memo).pos.get(nginx);
   assert.deepEqual([b[0] - a[0], b[1] - a[1]], [10, 6]);
 });
+
+test('中身の箱は手で動かした場所に留まり、ふさがっていれば近くの空きに収まる', () => {
+  const s = example('01'), srv = list(s).find((i) => i.part === 'server');
+  srv.tray = [8, 5];
+  const t = arrange(s).trays[0];
+  assert.deepEqual([t.x - srv.pos[0], t.y - srv.pos[1]], [8, 5]);
+  srv.tray = [0, 0];   // 土台の真上には置けない
+  const u = arrange(s).trays[0];
+  assert.ok(!(srv.pos[0] >= u.x && srv.pos[0] < u.x + u.w && srv.pos[1] >= u.y && srv.pos[1] < u.y + u.h));
+  srv.tray = [99, 99];   // 盤の外には出ない
+  const v = arrange(s).trays[0];
+  assert.ok(v.x + v.w <= 28 && v.y + v.h <= 16);
+});

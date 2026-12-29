@@ -1,6 +1,6 @@
 """ideaboard の設計資料から、公開用の docs/data と docs/assets/faces を作る。
 
-絵は 256px の WebP に変換する。
+絵は 256px の WebP に変換する。配線・パケット・台紙は clement8 から切り出す。
 """
 import json, shutil
 from pathlib import Path
@@ -40,7 +40,28 @@ def faces(parts):
         im.save(out / f"{p['id']}.webp", quality=88, method=6)
 
 
+def kit():
+    """clement8 のタイルから、画面で使う部分だけを切り出す。"""
+    src, out = SRC / "clement8" / "tiles", DOCS / "assets" / "kit"
+    out.mkdir(parents=True, exist_ok=True)
+    tile = lambda n: Image.open(src / f"{n}.png").convert("RGBA")
+    save = lambda im, n: im.save(out / f"{n}.webp", lossless=True, method=6)
+    for row, kind in ((1, "request"), (2, "data")):
+        a = tile(f"wire-{row}1")
+        save(a.crop((78, 117, 174, 156)), f"{kind}-body")   # 繰り返して伸ばす胴
+        save(a.crop((22, 109, 68, 163)), f"{kind}-cap")     # 出どころの口金
+        save(tile(f"wire-{row}4").crop((132, 88, 233, 180)), f"{kind}-plug")
+    for name, n in {"blank": 11, "stamp": 12, "ok-hit": 13, "ok": 14, "ng-hit": 23, "ng": 24, "fwd-hit": 43, "fwd": 44}.items():
+        save(tile(f"packet-{n}").resize((128, 128), Image.LANCZOS), f"packet-{name}")
+    for name, n in {"letter": 11, "ask": 33, "hint": 21, "exp": 42}.items():
+        a = tile(f"panel-{n}")
+        a = a.crop(a.getbbox())
+        save(a.resize((a.width // 2, a.height // 2), Image.LANCZOS), f"panel-{name}")   # 網点が縞にならないよう先に縮める
+    save(tile("panel-14").crop((74, 15, 156, 62)), "clip")
+
+
 if __name__ == "__main__":
     parts = data()
     faces(parts)
+    kit()
     print("parts:", len(parts))

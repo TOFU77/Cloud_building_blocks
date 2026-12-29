@@ -46,5 +46,6 @@ export async function poster({ board, title, message, from, parts, wires, checks
     g.fillText(r.t, r.x, y);
     y += r.h;
   }
-  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('画像を作れない'))), 'image/png'));
+  // toBlob はブラウザの手が空くまで数秒待たされることがあるので、その場で書き出す
+  return (await fetch(c.toDataURL('image/png'))).blob();
 }
