@@ -153,7 +153,9 @@ dialog .close { position: absolute; right: 12px; top: 12px; }
 .orders div span:last-child { color: var(--lav); }
 .big { width: 256px; height: 256px; display: block; margin: 0 auto 12px; border: 3px solid var(--lav); max-width: 100%; }
 .copy { margin-top: 20px; padding-top: 12px; border-top: 1px dashed var(--violet); font-size: 14px; color: var(--lav); line-height: 1.6; }
-.copy p + p { margin-top: 6px; }
+.copy p + p, .credit + p { margin-top: 8px; }
+.credit { display: flex; gap: 14px; align-items: center; }
+.credit img { flex: 0 0 auto; width: 72px; height: 72px; border-radius: 16px; }
 summary { cursor: pointer; margin: 14px 0 8px; }
 .answer dt { color: var(--mint); font-size: 14px; } .answer dd { margin-bottom: 8px; }
 

@@ -510,11 +510,14 @@ function orderList() {
 function noticeBody(title = false) {
   return [title && el('h2', { textContent: NOTICE.badge }), el('p', { className: title ? 'lesson' : '', textContent: NOTICE.body }), el('p', { className: title ? 'sub' : '', textContent: NOTICE.attribution })].filter(Boolean);
 }
-function copyright() {
-  const a = (t, href, rel = 'noopener noreferrer') => el('a', { textContent: t, href, target: '_blank', rel });
-  return el('div', { className: 'copy' },
+const a = (t, href, rel = 'noopener noreferrer') => el('a', { textContent: t, href, target: '_blank', rel });
+function credit() {
+  return el('div', { className: 'credit' }, el('img', { src: 'assets/mascot.png', alt: '作者のマスコット（ロボットの子犬）', width: 72, height: 72 }),
     el('p', {}, '© 2026 福田徹 · ', a('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.ja', 'license noopener noreferrer'),
-      '。オリジナルの文章・図版・データに適用します（第三者の権利とプログラムを除く）。範囲は', a('LICENSE', 'https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE'), 'に記しています。'),
+      '。オリジナルの文章・図版・データに適用します（第三者の権利とプログラムを除く）。範囲は', a('LICENSE', 'https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE'), 'に記しています。'));
+}
+function copyright() {
+  return el('div', { className: 'copy' }, credit(),
     ...noticeBody(),
     el('p', {}, '性能や費用の数値、店や住所は教材のための架空のものです。実際の設計や見積もりには、各サービスの公式資料をご確認ください。内容の正確性や継続的な提供は保証していません。'),
     el('p', {}, '使用しているもの：', a('three.js', 'vendor/LICENSE-three.txt'), '（MIT）。進みぐあいは、この端末のブラウザだけに保存します。'),
@@ -644,7 +647,7 @@ async function boot() {
     onHover: (c, t) => (c.ok ? say(t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
-  $('notice').onclick = () => dialog(...noticeBody(true), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
+  $('notice').onclick = () => dialog(...noticeBody(true), el('div', { className: 'copy' }, credit()), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
   $('ask').onclick = askAI;
   $('run').onclick = run;
   $('undo').onclick = goBack;

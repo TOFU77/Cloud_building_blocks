@@ -40,14 +40,7 @@ def faces(parts):
         im.save(out / f"{p['id']}.webp", quality=88, method=6)
 
 
-def icon():
-    """アプリの印。製品の絵は使わず、閲覧端末の絵から切り出す。"""
-    im = Image.open(SRC / "clement" / "face-webui.png").convert("RGB").crop((28, 0, 228, 200))
-    im.resize((180, 180), Image.LANCZOS).save(DOCS / "assets" / "icon.png", optimize=True)
-
-
 if __name__ == "__main__":
     parts = data()
     faces(parts)
-    icon()
     print("parts:", len(parts))
