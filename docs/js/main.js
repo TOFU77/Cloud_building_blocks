@@ -24,6 +24,7 @@ const btn = (text, onclick, className = 'mini', more = {}) => el('button', { typ
 // 押すボタンの絵。文字と同じ色で描く
 const ICON = {
   plug: 'M3 8h5M8 4v8h3a4 4 0 0 0 0-8zM15 8h-1', cut: 'M4 4l8 8M12 4l-8 8', move: 'M8 1v14M1 8h14M8 1L6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2',
+  dots: 'M3 8h.1M8 8h.1M13 8h.1', left: 'M10 3L5 8l5 5', right: 'M6 3l5 5-5 5', up: 'M3 10l5-5 5 5', down: 'M3 6l5 5 5-5', ok: 'M3 9l3 3 7-8', out: 'M9 3h4v4M13 3L7 9M6 4H3v9h9v-3',
   swap: 'M2 5h11l-3-3M14 11H3l3 3', eye: 'M2 12c0-5 12 1 12-8M2 12l2-2M2 12l2 2', shelf: 'M2 13h12M8 2v7M8 9L5 6M8 9l3-3', bulb: 'M6 13h4M5 9a4 4 0 1 1 6 0c-1 1-1 1-1 2H6c0-1 0-1-1-2z', list: 'M3 4h10M3 8h10M3 12h7', play: 'M4 3l9 5-9 5z', back: 'M3 7h7a3 3 0 0 1 0 6H6M3 7l3-3M3 7l3 3',
 };
 const push = (text, icon, onclick, more = {}) => {
@@ -58,7 +59,7 @@ let S;                    // いまの盤面
 let undo = [];
 let exp = null;           // わざと壊す実験。{ backup, wrong }
 let result = null, stale = false, hint = 0, playing = null, logAt = -1;
-const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null, top: false, fold: false, open: new Set(), path: false, pick: null };
+const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null, top: false, fold: false, open: new Set(), path: false, pick: null, touch: matchMedia('(pointer: coarse)').matches, card: false, pad: null };
 let view, before = null, route = null;   // before: TOPや経路を押す前の視点
 
 const orderOf = (id) => ORDERS.find((o) => o.id === id);
@@ -114,7 +115,7 @@ function enter() {
   save(D); render(); drawHistory();
   recent = [];
   view.reveal([...view.L.pos.keys()]);
-  event(D.lab.on ? `比較 ${D.lab.variant}　${LAB_NAME[D.lab.variant]}` : 'RUNを押すと、今の机のまま試験します');
+  event(D.lab.on ? `比較 ${D.lab.variant}　${LAB_NAME[D.lab.variant]}` : ui.touch ? 'RUNで試験。部品を押すと、できることが横に出ます' : 'RUNを押すと、今の机のまま試験します');
 }
 
 // ---- 描画 ----
@@ -144,6 +145,7 @@ function render() {
   drawInspector();
   drawShelf();
   drawModel();
+  drawMini();
 }
 function focusLinks() {
   if (!ui.selected || playing) return null;
@@ -200,6 +202,13 @@ function decorate(L) {
     }
     if (route && id === (route.stop || route.end)) put(id, 0, p[2] / 2 - (mini ? 0 : 0.02), el('span', { className: `chip mid note${route.stop ? ' bad' : ''}`, textContent: route.note }));
     else if (mini && ui.pulse === id && ui.pulseBad) put(id, 0, 0, el('span', { className: 'chip mid note bad', textContent: '×' }));
+    if (ui.touch) {   // 指では端子を出さず、部品の横の小さいボタンから引く
+      if (ui.linkKind && ui.candidates.has(id)) {
+        const b = el('button', { type: 'button', className: `join ${ui.linkKind}`, textContent: '＋', title: 'ここにつなぐ', 'aria-label': `${nameOf(i)}につなぐ`, onclick: () => finishLink(id) });
+        put(id, p[2] / 2, 0, b);
+      }
+      continue;
+    }
     if (ui.lens !== 'request' || ui.carry || playing || (mini && ui.selected !== id && ui.linkFrom !== id)) continue;
     portsOf(i).forEach((kind) => {
       const linked = S.links.some((l) => l.from === id && l.kind === kind);
@@ -258,7 +267,7 @@ function blockDialog(b) {
 }
 function bundleDialog(ids) {
   dialog(el('h2', { textContent: `束ねた線 ${ids.length}本` }), el('p', { className: 'lesson', textContent: '見やすいように一本にまとめて描いています。線は一本ずつ別々のままです。' }),
-    el('ul', { className: 'wires' }, ids.map((id) => S.links.find((l) => l.id === id)).map((l) => el('li', {}, el('span', { className: `dot ${lineOf(S, l).look}` }), el('span', { textContent: `${fullName(S.inst[l.from])} が ${fullName(S.inst[l.to])}${lineOf(S, l).verb}` }), push('見る', 'list', () => { shut(); select(l.from); })))),
+    el('ul', { className: 'wires' }, ids.map((id) => S.links.find((l) => l.id === id)).map((l) => el('li', {}, el('span', { className: `dot ${lineOf(S, l).look}` }), el('span', { textContent: `${fullName(S.inst[l.from])} が ${fullName(S.inst[l.to])}${lineOf(S, l).verb}` }), push('見る', 'list', () => { shut(); select(l.from, true, true); })))),
     el('div', { className: 'row' }, btn('閉じる', shut, 'go')));
 }
 const eye = () => ({ center: [...view.center], zoom: view.zoom });
@@ -326,12 +335,13 @@ function swapCost(id, part, p) {
 
 // ---- 配線 ----
 function startLink(id, kind) {
-  cancelModes();
+  cancelModes(); ui.card = false;
   const c = B.linkTargets(S, kind, id);
   Object.assign(ui, { linkFrom: id, linkKind: kind, candidates: new Set(c.map((x) => x.id)) });
   if (!wide()) $('inspector').hidden = true;
+  if (ui.touch) ui.selected = id;
   render();
-  say(c.length ? `${nameOf(S.inst[id])}から${KINDS[kind].name}の線。つなぐ相手を選ぶ（空いた所で取消）` : 'つなげる相手がまだ盤にありません', !c.length);
+  if (!ui.touch) say(c.length ? `${nameOf(S.inst[id])}から${KINDS[kind].name}の線。つなぐ相手を選ぶ（空いた所で取消）` : 'つなげる相手がまだ盤にありません', !c.length);
 }
 function finishLink(id) {
   const { linkFrom: from, linkKind: kind } = ui;
@@ -343,6 +353,7 @@ function finishLink(id) {
   cancelModes();
   change((s) => B.link(s, kind, from, to.id));
   event(`${nameOf(S.inst[from])}と${nameOf(to)}をつないだ`);
+  if (ui.touch) bringIn([from, to.id]);
   return true;
 }
 // 端子からでも、途中で離した線の先からでも引ける
@@ -385,41 +396,47 @@ function portDrag(b, id, kind) {
 
 // ---- 選ぶ・置く ----
 function cancelModes() {
-  Object.assign(ui, { linkKind: null, linkFrom: null, candidates: null, snap: null });
+  Object.assign(ui, { linkKind: null, linkFrom: null, candidates: null, snap: null, pad: null });
   view.linkDrag = null;
   if (ui.carry) { ui.carry = null; view.setCarry(null); }
   hush();
 }
-function select(id, focus = true) {
-  ui.selected = id;
+function select(id, focus = true, card = false) {
+  ui.selected = id; ui.card = card; ui.pad = null;
   if (!wide()) closeResult();
   render();
   // 広い画面では、同じ機械の中身も小窓に隠れないように寄せる。結果も開いているときは、盤が縮みすぎるので選んだ部品だけにする
   const near = wide() && $('result').hidden && view.L.trays.find((t) => t.root === id || t.at.has(id));
   if (focus) bringIn(near ? [id, near.root, ...near.at.keys()] : [id]);
 }
-function deselect() { ui.selected = null; $('inspector').hidden = true; }
+function deselect() { ui.selected = null; ui.card = false; ui.pad = null; $('inspector').hidden = true; }
 function bringIn(ids) {
   const r = !$('inspector').hidden, l = !$('result').hidden;
   view.reveal(ids, wide()
     ? { l: l ? 370 : 0, r: r ? 336 : 0, t: 0, b: 0 }
-    : { l: 0, r: 0, t: 0, b: r || l ? view.H * 0.53 : 0 });
+    : { l: 0, r: 0, t: ui.touch ? 14 : 0, b: r || l ? view.H * 0.53 : ui.touch && ui.selected ? 80 : 0 });
 }
 function tap(id, info) {
+  if (ui.pad) { if (info) padTo(info); return; }
   if (ui.carry) { if (info) dropCarry(info.target); return; }
-  if (ui.linkKind) { if (id) finishLink(id); else { cancelModes(); render(); } return; }
+  if (ui.linkKind) { if (id && !(ui.touch && id === ui.linkFrom)) finishLink(id); else { cancelModes(); render(); } return; }
+  if (ui.touch && info?.tray && !ui.fold) { stopPlay(); ui.selected = null; startPad({ id: info.tray, tray: true }); return; }
   if (id) { stopPlay(); select(id); } else if (ui.selected) { deselect(); render(); }
 }
 function startCarry(part, id = null) {
   cancelModes();
   const q = id && S.inst[id].pos && view.L.pos.get(id), now = q && [q[0] - q[2] / 2, q[1] - q[2] / 2];
   const near = [view.center[0], view.center[1] - (wide() ? 0.5 : 1)];
-  const c = now ? { col: now[0], row: now[1] } : view.spot(part, near.map(Math.floor));
+  // 指では、載せられる相手がいれば、はじめからその上に出す
+  const on = ui.touch && !id && spec(part).mount && [...view.L.box].find(([r]) => S.inst[r].pos && B.canPlace(S, part, { on: r }).ok);
+  const c = now ? { col: now[0], row: now[1] } : on ? { col: Math.floor(on[1][0]), row: Math.floor(on[1][1]) } : view.spot(part, near.map(Math.floor));
   if (!c) return;
   ui.carry = { part, id, target: { col: c.col, row: c.row } };
+  ui.card = false;
   if (!wide()) $('inspector').hidden = true;
   render();
   view.setCarry(ui.carry);
+  if (ui.touch) { if (on) bringIn([on[0]]); if (id) { ui.selected = id; hush(); } drawMini(); }
 }
 function dropCarry(target) {
   if (!target) return;
@@ -445,6 +462,78 @@ function putDown(part, target, id) {
   if (!r.ok) { render(); return; }
   if (r.host) event(`${PARTS.get(part).label}を${nameOf(S.inst[r.host])}に載せた`);
   select(r.id);
+}
+// ---- 指のための小さいボタン。部品の横に出し、押すだけで進める ----
+function startPad(pad) {
+  cancelModes();
+  ui.pad = pad; ui.card = false;
+  render();
+}
+function padMove(v, straight = true) {
+  const { id, key } = ui.pad, pad = ui.pad;
+  if (key) view.nudgeBlock(key, v); else if (!view.nudge(id, v, straight)) say('その向きには、空きがありません', true);
+  ui.pad = pad;
+  drawMini();
+}
+// 押した所が真ん中に来るように動かす
+function padTo({ x, z }) {
+  const p = miniAnchor(), step = ui.pad.tray || ui.pad.key ? 1 : 0.5, v = [Math.round((x - p[0]) / step), Math.round((z - p[1]) / step)];
+  const id = ui.pad.tray ? null : ui.pad.id;
+  if (v[0] || v[1]) padMove(v, false);
+  cancelModes(); ui.selected = id; render();
+}
+const blockOf = (id) => view.L.blocks.find((b) => b.ids.includes(id));
+// ボタンを添える相手の、中心と幅と高さ（マス）
+function miniAnchor() {
+  const { carry, pad } = ui, sq = (p) => p && [p[0], p[1], p[2], p[2]];
+  if (carry) { const n = sizeOf(carry.part); return [carry.target.col + n / 2, carry.target.row + n / 2, n, n]; }
+  if (pad?.key) { const b = view.L.blocks.find((q) => q.key === pad.key); return b && [b.x + b.n / 2, b.y + b.n / 2, b.n, b.n]; }
+  if (pad?.tray) { const t = view.L.trays.find((q) => q.root === pad.id), b = t || view.L.trays.flatMap((q) => q.bands).find((q) => q.id === pad.id); return b && [b.x + b.w / 2, b.y + b.h / 2, b.w, b.h]; }
+  return sq(view.L.pos.get(pad?.id || ui.linkFrom || ui.selected));
+}
+function drawMini() {
+  const box = $('mini'), list = $('pick'), i = ui.selected && S.inst[ui.selected];
+  const on = ui.touch && !playing && (ui.carry || ui.pad || ui.linkKind || (i && !ui.card));
+  box.hidden = !on || !!ui.linkKind; list.hidden = !(on && ui.linkKind);
+  if (!on) return;
+  const off = () => { const id = ui.selected || ui.pad?.id; cancelModes(); if (id && S.inst[id]) ui.selected = id; render(); };
+  // 押すと入り、相手や行き先を押すと切れる。もう一度押しても切れる
+  const toggle = (icon, text, live, fn, more = {}) => push(text, icon, live ? off : fn, { role: 'switch', 'aria-checked': live, ...more });
+  const link = (k, live) => toggle('plug', `${portsOf(S.inst[ui.linkFrom || i.id]).length > 1 ? KINDS[k].name + 'の' : ''}接続先をタップ`, live, () => startLink(i.id, k), { 'data-kind': k });
+  const move = (live, fn) => toggle('move', '移動先をタップ', live, fn);
+  let kids;
+  if (ui.carry && !ui.carry.id) kids = [btn(ui.carry.check?.host ? 'ここに載せる' : 'ここに置く', () => dropCarry(ui.carry.target), 'go'), push('やめる', 'cut', off)];
+  else if (ui.carry) kids = [move(true)];
+  else if (ui.linkKind) kids = [];   // 相手を隠さないよう、入り切りは下の候補の欄に出す
+  else if (ui.pad) {
+    const arrow = (d, name, v) => push('', d, () => padMove(v), { 'aria-label': `${name}へ動かす` }), inner = !ui.pad.key && !ui.pad.tray;
+    kids = [move(true), el('div', { className: 'pad' }, arrow('left', '左', [-1, 0]), arrow('up', '上', [0, -1]), arrow('down', '下', [0, 1]), arrow('right', '右', [1, 0])), inner && push('機械の外へ出す', 'out', () => { const q = S.inst[ui.pad.id]; startCarry(q.part, q.id); })];
+  } else {
+    const b = ui.fold && blockOf(i.id), loose = i.pos && !b;
+    kids = [...(ui.lens === 'request' ? portsOf(i) : []).map((k) => link(k, false)),
+      (loose || b || !ui.fold) && move(false, () => (loose ? startCarry(i.part, i.id) : startPad(b ? { id: i.id, key: b.key } : { id: i.id }))),
+      push('くわしく', 'dots', () => { ui.card = true; render(); bringIn([i.id]); })];
+  }
+  box.replaceChildren(...kids.filter(Boolean));
+  if (ui.linkKind) list.replaceChildren(link(ui.linkKind, true), el('span', { textContent: ui.candidates.size ? `${nameOf(S.inst[ui.linkFrom])}からつなぐ相手。ここでも選べます` : 'つなげる相手が、まだ机にありません' }), ...[...ui.candidates].map((c) => { const b = btn('', () => finishLink(c), 'mini'); b.append(el('span', { className: 'face' }, img(S.inst[c].part)), fullName(S.inst[c])); return b; }));
+  placeMini();
+}
+function placeMini() {
+  const box = $('mini');
+  if (box.hidden) return;
+  const p = miniAnchor();
+  if (!p) { box.hidden = true; return; }
+  const [x, top] = view.toScreen(p[0], p[1] - p[3] / 2), [right, low] = view.toScreen(p[0] + p[2] / 2, p[1] + p[3] / 2), left = 2 * x - right, [w, h] = [box.offsetWidth, box.offsetHeight], mid = (top + low - h) / 2;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), others = [...view.L.pos].filter(([id]) => id !== ui.selected).map(([, q]) => [...view.toScreen(q[0], q[1]), (q[2] * view.cell) / 2]);
+  // 下、上、右、左のうち、ほかの部品にも相手自身にもかからない所を選ぶ
+  let best = null;
+  for (const [ax, ay] of [[x - w / 2, low + 8], [x - w / 2, top - h - 10], [right + 8, mid], [left - w - 8, mid]]) {
+    const q = [clamp(ax, 6, view.W - w - 6), clamp(ay, 6, view.H - h - 6 - ($('pick').hidden ? 0 : $('pick').offsetHeight + 6))];
+    const lap = (l, r, u, d) => Math.max(0, Math.min(q[0] + w, r) - Math.max(q[0], l)) * Math.max(0, Math.min(q[1] + h, d) - Math.max(q[1], u));
+    const cost = lap(left, right, top, low) * 3 + others.reduce((n, [cx, cy, r]) => n + lap(cx - r, cx + r, cy - r, cy + r), 0);
+    if (!best || cost < best.cost) best = { cost, q };
+  }
+  box.style.transform = `translate(${Math.round(best.q[0])}px,${Math.round(best.q[1])}px)`;
 }
 // 箱や中身の並びを変える。押し出された部品も動く。見た目だけの変更なので、試験の結果はそのまま残す
 function onTray(pins, moved) {
@@ -479,7 +568,7 @@ function putAway(id) {
 // ---- 部品の小窓 ----
 function drawInspector() {
   const box = $('inspector'), i = ui.selected && S.inst[ui.selected];
-  if (!i || (ui.linkKind && !wide())) { box.hidden = true; return; }
+  if (!i || (ui.touch && !ui.card) || (ui.linkKind && !wide())) { box.hidden = true; return; }
   const p = PARTS.get(i.part), order = D.lab.on ? 1 : levelOf(D.order), act = document.activeElement?.dataset?.act;
   const host = i.host && S.inst[i.host];
   const m = spec(i.part).mount;
@@ -491,7 +580,7 @@ function drawInspector() {
       el('div', {}, el('h2', { textContent: p.name }),
         el('p', { className: 'sub', textContent: i.tag || p.group }),
         ['server', 'ec2'].includes(i.part) && !i.tag && (D.lab.on || D.order < 'E') && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
-      btn('×', () => { deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
+      btn('×', () => { if (ui.touch) ui.card = false; else deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
     el('p', { className: 'lesson', textContent: ROLE[i.part] || p.lesson }),
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
@@ -557,7 +646,7 @@ function drawShelf() {
   if (box.hidden) return;
   const head = el('div', { className: 'histhead' }, el('h3', { textContent: '部品棚' }), btn('×', () => toggleShelf(false), 'close', { 'aria-label': '部品棚をしまう' }));
   if (D.lab.on) { box.replaceChildren(head, el('p', { textContent: 'この比較では部品を足しません。盤の部品を押して、設定を変えて試します。' })); return; }
-  if (!SHELF[D.order].length) { box.replaceChildren(head, el('p', { textContent: 'この注文では部品を足しません。盤の部品を掴んで、置き場所だけを変えます。' })); return; }
+  if (!SHELF[D.order].length) { box.replaceChildren(head, el('p', { textContent: 'この注文では部品を足しません。盤の部品の置き場所だけを変えます。' })); return; }
   const opened = D.tried[D.order], ids = opened ? shelfFor(D.order) : chapter(prevOf(D.order) || 'E') === chapter(D.order) ? shelfFor(prevOf(D.order)) : [];
   const news = new Set(opened ? SHELF[D.order].map((i) => PARTS.get(i).group) : []);
   // この注文で部品が増えた分類を上に出す
@@ -579,8 +668,8 @@ function drawShelf() {
 function carryable(b, parts, onTake, onPress) {
   let dragged = false;
   b.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
     dragged = false;
+    if (e.button || e.pointerType === 'touch') return;   // 指では、棚の上下の送りだけにする
     let ghost = null, held = false;
     const follow = (m) => {
       const over = m.clientX < $('board').getBoundingClientRect().left || !held;
@@ -650,10 +739,13 @@ function fitShelf() {
 function shelfEdge() {
   const h = $('shelfEdge');
   let from = null;
-  h.addEventListener('pointerdown', (e) => { if (e.button) return; from = { x: e.clientX, w: $('shelf').offsetWidth }; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointerdown', (e) => { if (e.button || e.pointerType === 'touch') return; from = { x: e.clientX, w: $('shelf').offsetWidth }; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', (e) => { if (from) setShelfWidth(from.w + e.clientX - from.x); });
   ['pointerup', 'pointercancel'].forEach((t) => h.addEventListener(t, () => { if (from) { from = null; save(D); } }));
-  h.addEventListener('dblclick', () => { setShelfWidth(null); save(D); });
+  // 指では、押すたびに1列、2列、3列と切り替える
+  h.addEventListener('click', () => { if (!ui.touch) return; const w = $('shelf').offsetWidth, next = w < 150 ? 162 : w < 220 && $('stage').clientWidth * 0.7 > 236 ? 236 : 88; setShelfWidth(next); save(D); });
+  h.addEventListener('dblclick', () => {
+    if (ui.touch) return; setShelfWidth(null); save(D); });
   h.addEventListener('keydown', (e) => {
     const d = { ArrowLeft: -72, ArrowRight: 72 }[e.key];   // 一つ分ずつ
     if (!d) return;
@@ -759,7 +851,7 @@ function drawResult() {
     const steps = [['起きていること', fail.symptom], ['調べる場所', fail.where], ['関係する部品', fail.part]];
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
     body.push(el('div', { className: 'row' },
-      hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id)),
+      hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id, true, true)),
       !D.lab.on && SHELF[D.order].length > 0 && $('shelf').hidden && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
       late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
       $('history').hidden && push('履歴を読む', 'list', () => keepHistory(true))));
@@ -1052,12 +1144,16 @@ async function boot() {
   FRAME.addEventListener('change', dock);
   $('shelf').hidden = !(D.shelfOpen ?? innerWidth >= 1280);
   view = new BoardView($('board'), {
-    overlay: $('overlay'), decorate, onDrop,
+    overlay: $('overlay'), decorate, onDrop, onLayout: () => { if (view) placeMini(); },
     onTray, onFold, onBlock: blockDialog, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
     onHover: (c, t, follow) => (view.drag?.last && !$('shelf').hidden && view.local(view.drag.last)[0] < 0 ? say(view.drag.id ? '離すと棚に戻す' : '机の上まで運ぶ') : c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : !c.ok && t?.on && view.drag && !view.drag.id && swapsFor(S.inst[t.on]).includes(view.drag.part) ? say(`離すと、${nameOf(S.inst[t.on])}からの置換を確かめる`) : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
+  // 指かマウスかは、触れるたびに見分ける。両方使える端末のため
+  const hand = (touch) => { ui.touch = touch; document.body.classList.toggle('touch', touch); };
+  hand(ui.touch);
+  addEventListener('pointerdown', (e) => { const t = e.pointerType === 'touch'; if (t !== ui.touch) { hand(t); if (!t) ui.pad = null; } }, true);
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
   $('ask').onclick = askAI;
   $('run').onclick = run;

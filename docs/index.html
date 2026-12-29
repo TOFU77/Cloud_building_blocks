@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=a6ed75c3">
-<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=c149346e", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/layout.js": "./js/layout.js?v=81137714", "./js/roles.js": "./js/roles.js?v=6762421e", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/board.js": "./js/sim/board.js?v=71eb60c5", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=12847f11", "./js/sim/extra.js": "./js/sim/extra.js?v=67bb54e1", "./js/sim/flow.js": "./js/sim/flow.js?v=8e4b07b4", "./js/sim/later.js": "./js/sim/later.js?v=a1a69f2e", "./js/sim/move.js": "./js/sim/move.js?v=52b32adc", "./js/sim/parts.js": "./js/sim/parts.js?v=9c9ea248", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/presets.js": "./js/sim/presets.js?v=87165b31", "./js/sim/scenes.js": "./js/sim/scenes.js?v=2b8d23ab", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=0853259d", "./js/sim/wires.js": "./js/sim/wires.js?v=b74f4f97", "./js/store.js": "./js/store.js?v=7df5a26d", "./js/view.js": "./js/view.js?v=0a81b96e"}}</script>
+<link rel="stylesheet" href="css/style.css?v=914ae4fb">
+<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=c149346e", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/layout.js": "./js/layout.js?v=81137714", "./js/roles.js": "./js/roles.js?v=6762421e", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/board.js": "./js/sim/board.js?v=71eb60c5", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=12847f11", "./js/sim/extra.js": "./js/sim/extra.js?v=67bb54e1", "./js/sim/flow.js": "./js/sim/flow.js?v=8e4b07b4", "./js/sim/later.js": "./js/sim/later.js?v=a1a69f2e", "./js/sim/move.js": "./js/sim/move.js?v=52b32adc", "./js/sim/parts.js": "./js/sim/parts.js?v=9c9ea248", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/presets.js": "./js/sim/presets.js?v=87165b31", "./js/sim/scenes.js": "./js/sim/scenes.js?v=2b8d23ab", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=0853259d", "./js/sim/wires.js": "./js/sim/wires.js?v=b74f4f97", "./js/store.js": "./js/store.js?v=7df5a26d", "./js/view.js": "./js/view.js?v=fb3afd05"}}</script>
 </head>
 <body>
 <header class="bar top">
@@ -34,6 +34,8 @@
   <aside id="inspector" class="card no-board" aria-label="部品の説明" hidden></aside>
   <aside id="result" class="card no-board" aria-label="試験の結果" hidden></aside>
   <div id="model" class="no-board" hidden></div>
+  <div id="pick" class="no-board" hidden></div>
+  <div id="mini" class="no-board" role="toolbar" aria-label="この部品でできること" hidden></div>
 </main>
 <button id="ticker" aria-controls="history" title="イベント履歴を開く"></button>
 <section id="history" class="card" aria-label="イベント履歴"><p>研究・分析用に、回路と故障と試験結果の<a href="open-data/">データ（JSON・CSV）</a>を配布しています。</p></section>
@@ -53,6 +55,6 @@
 </footer>
 <dialog id="dialog"></dialog>
 <noscript>この教材はJavaScriptで動きます。</noscript>
-<script type="module" src="js/main.js?v=40225364"></script>
+<script type="module" src="js/main.js?v=20f62db5"></script>
 </body>
 </html>

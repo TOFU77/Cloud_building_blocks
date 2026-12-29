@@ -551,6 +551,18 @@ export class BoardView {
     for (const [id, p] of this.L.pos) if (over(p, x, z, 0.03)) return id;
     return null;
   }
+  // 指は太いので、少し外れても近くの部品を選ぶ
+  // 線の相手を選んでいるときは、つなげる部品だけから選ぶ
+  nearHit(px, py, only = null) {
+    const [x, z] = this.toBoard(px, py, THICK);
+    let best = null, d = (only ? 20 : 16) / this.cell;
+    for (const [id, p] of this.L.pos) {
+      if (only && !only.has(id)) continue;
+      const n = Math.max(Math.abs(p[0] - x), Math.abs(p[1] - z)) - p[2] / 2;
+      if (n < d) { d = n; best = id; }
+    }
+    return best;
+  }
   // 引いている線の先。つなげる部品が近ければ、そこに吸い付く
   aim(px, py, from, candidates, port) {
     const touch = this.hit(px, py), [x, z] = this.toBoard(px, py, THICK);
@@ -701,13 +713,29 @@ export class BoardView {
     return [fix ? this.pins(t) : { [id]: this.offset(id) }, this.L.moved];
   }
   // 矢印キーで動かす
-  nudge(id, v) {
+  nudge(id, v, straight = false) {   // v はその物の歩幅で何歩か。straight なら、横へそれずに進める所だけ
     const h = this.held(id), at = this.offset(id);
-    this.pull = { ...h, id, at: [at[0] + v[0] * h.step, at[1] + v[1] * h.step] };
-    this.update(this.state, this.ui);
+    // straight では、すぐ隣がふさがっていれば、同じ向きの先にある空きを探す。どこも無ければ動かさない
+    for (let k = 0; ; k++) {
+      if (k > 12) { this.pull = null; this.update(this.state, this.ui); return false; }
+      this.pull = { ...h, id, at: [at[0] + (v[0] + Math.sign(v[0]) * k) * h.step, at[1] + (v[1] + Math.sign(v[1]) * k) * h.step] };
+      this.update(this.state, this.ui);
+      const to = this.offset(id);
+      if (!straight || ((to[0] - at[0]) * v[0] + (to[1] - at[1]) * v[1] > 0 && (v[0] ? to[1] === at[1] : to[0] === at[0]))) break;
+    }
     const now = this.settled(this.pull);
     this.pull = null;
     this.hooks.onTray(...now);
+    return true;
+  }
+  // 畳んだ盤の台座を動かす
+  nudgeBlock(key, v) {
+    const at = this.L.spots[key];
+    this.slide = { key, at: [at[0] + v[0], at[1] + v[1]], fix: { ...this.L.spots } };
+    this.update(this.state, this.ui);
+    const spots = this.L.spots;
+    this.slide = null;
+    this.hooks.onFold(spots);
   }
   offset(id) { const h = this.held(id); return [h.x - h.ox, h.y - h.oy]; }
   boxAt(x, z) {
@@ -791,9 +819,11 @@ export class BoardView {
         return;
       }
       const [x, y] = this.local(e);
-      const id = this.hit(x, y);
+      const finger = e.pointerType === 'touch';   // 指のドラッグは机を動かすだけ。部品はタップと小さいボタンで扱う
+      const only = finger && this.ui.linkKind ? this.ui.candidates : null, on = this.hit(x, y);
+      const id = (finger && !this.carry && !only?.has(on) && (only || !on) && this.nearHit(x, y, only)) || on || null;
       const tray = e.target.closest('.grip')?.dataset.tray || (!id && this.boxAt(...this.toBoard(x, y)));
-      press = { x, y, id: e.target.closest('.grip') ? null : id, tray, c: [...this.center], moved: false, e };
+      press = { x, y, id: e.target.closest('.grip') ? null : id, tray, c: [...this.center], moved: false, e, finger, grip: !!e.target.closest('.grip') };
       if (press.id) hold = setTimeout(() => { if (press && !press.moved) { stop(); this.hooks.onHold(id); } }, 550);
       press.block = this.blockAt(...this.toBoard(x, y));
       if (!press.id && press.block) { press.id = press.block.root; hold = setTimeout(() => { if (press && !press.moved) { const b = press.block; stop(); this.hooks.onBlock(b); } }, 550); }
@@ -815,6 +845,7 @@ export class BoardView {
       clearTimeout(hold);
       const key = this.ui.fold && (press.block?.key || (press.id && this.state.inst[press.id].pos ? press.id : null));
       if (this.ui.fold && !key) { press.id = press.tray = null; }   // 開いた機械の中身は、詳しい盤で並べる
+      if (press.finger) { this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); return; }
       if (key && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
         const at = this.L.spots[key], [bx, bz] = this.toBoard(press.x, press.y);
         this.slide = { key, at, fix: { ...this.L.spots }, pointer: e.pointerId, dx: at[0] - bx, dz: at[1] - bz };
@@ -838,12 +869,14 @@ export class BoardView {
       if ((this.drag || this.pull || this.slide)?.pointer === e.pointerId) { this.release(cancel); stop(); return; }
       if (press && !press.moved && !cancel) {
         const [x, z] = this.toBoard(press.x, press.y);
-        this.hooks.onTap(press.id, { ...this.target(press.x, press.y, this.carry?.id, this.carry?.part || 'webui'), col: Math.floor(x), row: Math.floor(z) });
+        this.hooks.onTap(press.id, { ...this.target(press.x, press.y, this.carry?.id, this.carry?.part || 'webui'), col: Math.floor(x), row: Math.floor(z), x, z, tray: press.grip ? press.tray : null, block: press.block });
       }
       stop();
     };
     el.addEventListener('pointerup', (e) => up(e, false));
     el.addEventListener('pointercancel', (e) => up(e, true));
+    // 盤を押した指を離すと、その下に小さいボタンが出ることがある。同じタップがボタンまで押さないようにする
+    el.addEventListener('touchend', (e) => { if (e.cancelable && !e.target.closest('button,a,.no-board')) e.preventDefault(); }, { passive: false });
     el.addEventListener('wheel', (e) => {
       if (e.target.closest('.no-board')) return;
       e.preventDefault();
