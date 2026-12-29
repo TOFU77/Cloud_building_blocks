@@ -1,8 +1,11 @@
 // 注文の始まりの盤面、構成例、わざと壊す実験
-import { empty, clone, complete, add, link, list, unlink } from './board.js';
+import { empty, clone, complete, add, area, freeCell, hits, link, list, unlink } from './board.js';
+import { arrange } from '../layout.js';
+import { sizeOf } from './parts.js';
 import { LATER as BASIC } from './later.js';
 import { MOVE, desk } from './move.js';
 import { EXTRA } from './extra.js';
+import { flow } from './flow.js';
 
 const LATER = { ...BASIC, ...MOVE, ...EXTRA };
 // 棚は章ごと。応用編は一つの注文ごとに閉じている
@@ -44,6 +47,19 @@ export function startOf(order, delivered) {
   if (order === '03') add(s, 'ca', { pos: free(s, 7, 2), locked: true });
   if (order === '05') add(s, 'disk', { pos: free(s, 7, 5), tag: '別媒体', locked: true });
   LATER[order]?.start?.(s);
+  return aside(s, delivered);
+}
+// 届いた物が、広げてある機械の中身に重ならないように、近くの空きへよける
+function aside(s, old) {
+  const fresh = list(s).filter((i) => i.pos && !old.inst[i.id]);
+  if (!fresh.length) return s;
+  const { trays } = arrange({ ...s, inst: Object.fromEntries(list(s).filter((i) => old.inst[i.id]).map((i) => [i.id, i])) });
+  for (const i of fresh) {
+    const n = sizeOf(i.part), over = (x, y) => trays.some((t) => hits({ x, y, w: n, h: n }, t));
+    if (!over(...i.pos)) continue;
+    const c = freeCell(s, i.pos, over, n, i.id);
+    if (c) i.pos = [c.col, c.row];
+  }
   return s;
 }
 
@@ -53,7 +69,7 @@ export function example(order, alt = false) {
   if (chapter(order) === 'M') {
     let s = null;
     for (const o of Object.keys(MOVE).sort().filter((x) => x <= order)) { s = startOf(o, s); MOVE[o].solve(s, alt); }
-    return s;
+    return flow(s);
   }
   let s = startOf('01');
   const linux = add(s, 'linux', { host: one(s, 'server').id });
@@ -101,6 +117,9 @@ export function example(order, alt = false) {
   }
   return s;
 }
+
+// 構成例を、左から右へ読めるように並べた机。注文12は、その人の机をそのまま並べ直す
+export const model = (order, start) => flow(order === '12' && start ? clone(start) : example(order));
 
 // answers.json の failures と同じ順。合格した盤面に一つだけ故障を入れる
 export const BREAK = {

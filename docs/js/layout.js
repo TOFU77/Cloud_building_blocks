@@ -159,6 +159,15 @@ export function arrange(s, memo = new Map(), pull = null, more = []) {
   }
   return { pos, trays, moved, box: pos, solid: [...pos.values()], blocks: [] };
 }
+// いま広がっている並びを、そのまま置き場所として覚えさせる
+export function pin(s) {
+  for (const t of arrange(s).trays) {
+    const [c, r] = s.inst[t.root].pos;
+    s.inst[t.root].tray = [t.ax - c, t.ay - r];
+    for (const [id, p] of t.spot) s.inst[id].tray = [p.x - p.ox, p.y - p.oy];
+  }
+  return s;
+}
 // 盤が埋まって広げられないときだけ、中身はいちばん下の土台で代表する
 export const shown = (s, L, id) => (L.pos.has(id) ? id : rootOf(s, id).id);
 

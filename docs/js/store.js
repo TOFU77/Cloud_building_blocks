@@ -2,7 +2,7 @@
 const KEY = 'cloud-building-blocks:v4';
 // 改名前の版で遊んだ人の記録も引き継ぐ
 const OLD_KEY = 'aws-novice-blocks:v4';
-const blank = () => ({ order: '01', boards: {}, starts: {}, delivered: {}, tried: {}, places: {}, noFold: false, lab: { on: false, variant: 'A', boards: {}, tested: {}, unit: 5 } });
+const blank = () => ({ order: '01', boards: {}, starts: {}, delivered: {}, tried: {}, places: {}, noFold: false, folds: {}, shelfW: {}, models: {}, byModel: {}, lab: { on: false, variant: 'A', boards: {}, tested: {}, unit: 5 } });
 
 export function load() {
   try {

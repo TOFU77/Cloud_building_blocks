@@ -2,6 +2,7 @@
 // 机は、基礎編の納品物を教材が基準の形に並べ直したもの（移行台帳の「試験用の前提」）から始まる
 import { empty, add, link, list, remove, place } from './board.js';
 import { check, why } from './check.js';
+import { flow } from './flow.js';
 
 const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
 const one = (s, ...parts) => all(s, ...parts)[0];
@@ -37,6 +38,9 @@ function desk() {
   add(s, 'vpc', { pos: [16, 1], tag: '店とつながる', locked: true });
   [[web, name], [web, s.inst[os].host], [c, db], [c, redis], [c, rabbit], [w, rabbit], [cron, rep], [hub, ci], [ci, c], [p, s.inst[os].host], [p, a]].forEach(([x, y]) => link(s, 'request', x, y));
   [[c, img], [c, disk], [c, cert], [c, logs], [db, disk], [w, disk], [rep, logs]].forEach(([x, y]) => link(s, 'data', x, y));
+  // 注文12で教えた並べ方。店の機械を左に寄せ、右半分を、これから来る外の機械のためにあけておく
+  flow(s, { w: 17 });
+  s.inst[img].pos = [24, 2]; one(s, 'vpc').pos = [24, 5];
   return s;
 }
 

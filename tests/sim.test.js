@@ -115,7 +115,7 @@ test('載せる順序と重複', () => {
 test('棚と盤面の部品はすべて定義と絵を持つ', () => {
   const ids = new Set(parts.map((p) => p.id));
   for (const p of [...shelfFor('05'), ...Object.keys(SPEC)]) assert.ok(ids.has(p) && SPEC[p], p);
-  assert.equal(orders.filter((o) => o.chapter === '基礎編').length, 11);
+  assert.equal(orders.filter((o) => o.chapter === '基礎編').length, 12);
   assert.ok(orders.every((o) => answers.some((a) => a.id === o.id)));
 });
 
@@ -161,7 +161,7 @@ test('応用編の故障の症状が検収手引きと一致する', () => {
   for (const [o, w] of Object.entries(want)) w.forEach((x, i) => assert.ok(got(o, i).includes(x), `${o} ${i}: ${got(o, i)}`));
 });
 
-test('棚の部品は、どの注文でも絵と説明を持つ。注文は35件', () => {
+test('棚の部品は、どの注文でも絵と説明を持つ。注文は36件', () => {
   const ids = new Set(parts.map((p) => p.id));
   for (const o of PLAYABLE) for (const p of shelfFor(o)) assert.ok(ids.has(p) && SPEC[p] && ROLE[p], `${o} ${p}`);
   assert.deepEqual(PLAYABLE, orders.map((o) => o.id));

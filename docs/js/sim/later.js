@@ -1,6 +1,9 @@
 // 注文06から。一つの注文を { shelf 棚に並ぶ部品, start 届く物, solve 構成例, run 試験, breaks わざと壊す実験 } にまとめる
-import { add, link, list } from './board.js';
+import { add, freeCell, link, list } from './board.js';
 import { check, show, why } from './check.js';
+import { flow } from './flow.js';
+import { defaults } from './parts.js';
+import { arrange, pin } from '../layout.js';
 
 const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
 const one = (s, ...parts) => all(s, ...parts)[0];
@@ -18,6 +21,19 @@ function free(s, col, row) {
 function machine(s, tag, col, row) {
   const id = add(s, 'server', { pos: free(s, col, row), tag, locked: true });
   add(s, 'linux', { host: id, locked: true });
+}
+
+// 並べ替えの前と後で同じはずのもの。部品・載せ先・設定・線を、置き場所を除いて書き出す
+function makeup(s) {
+  const name = (id) => { const i = s.inst[id], d = defaults(i.part); return [i.part, i.tag || '', ...Object.keys(i.cfg).filter((k) => i.cfg[k] !== d[k]).sort().map((k) => `${k}=${i.cfg[k]}`), i.host ? name(i.host) : ''].join('/'); };
+  return [...Object.keys(s.inst).map(name), ...s.links.map((l) => [l.kind, name(l.from), name(l.to)].join('>'))].sort();
+}
+// 線が右へ進むかどうか。見張りの線は仕事の流れではないので数えない
+function heading(m) {
+  const { pos } = arrange(m.s);
+  return m.s.links.filter((l) => !['prometheus', 'grafana'].includes(m.s.inst[l.from].part) && pos.has(l.from) && pos.has(l.to))
+    .map((l) => ({ l, a: m.s.inst[l.from], b: m.s.inst[l.to], right: pos.get(l.to)[0] - pos.get(l.from)[0] >= 0.5, x: pos.get(l.from)[0] }))
+    .map((q) => ({ ...q, over: m.root(q.a).id !== m.root(q.b).id })).sort((p, q) => p.x - q.x);
 }
 
 export const LATER = {
@@ -371,5 +387,40 @@ export const LATER = {
       ];
     },
     breaks: [set('when', 'any', 'actions', 'jenkins'), set('art', 'rebuild', 'actions', 'jenkins')],
+  },
+
+  // 部品も線も変えず、置き場所だけを直す注文
+  '12': {
+    shelf: [],
+    start(s) { pin(s); s.base = makeup(s); },
+    solve: flow,
+    run(m) {
+      const all = heading(m), over = all.filter((q) => q.over), inner = all.filter((q) => !q.over), back = over.filter((q) => !q.right), bend = inner.filter((q) => !q.right);
+      const name = (i) => (i.tag ? `${m.label(i)}（${i.tag}）` : m.label(i)), way = (q) => `${name(q.a)} から ${name(q.b)}`;
+      const need = Math.ceil(inner.length * 0.7), good = inner.length - bend.length, few = good < need;
+      m.clock = '机の上';
+      m.say('左端から、線に沿って仕事を追う', { at: m.part('webui')[0]?.id });
+      for (const q of over) m.say(`${way(q)}　${q.right ? '右へ進む' : '左へ戻る'}`, { via: [q.l.id], kind: 'request', ok: q.right });
+      m.clock = '枠の中';
+      m.say(`${inner.length}本のうち${good}本が右へ進む`, { at: m.part('server')[0]?.id, ok: !few });
+      for (const q of bend) m.say(`${way(q)}　左か真上・真下へ進む`, { via: [q.l.id], kind: 'request', ok: false, soft: !few });
+      m.clock = '照合';
+      const now = makeup(m.s), base = [...(m.s.base || now)], more = now.filter((x) => { const k = base.indexOf(x); if (k >= 0) base.splice(k, 1); return k < 0; });
+      const same = !more.length && !base.length;
+      m.say(same ? '部品・設定・線は、並べ替える前と同じ' : '並べ替える前と、部品か設定か線が違う', { at: m.part('server')[0]?.id, ok: same });
+      const part = (q) => `${name(q.a)} を左へ、または ${name(q.b)} を右へ`;
+      return [
+        check('機械をまたぐ線が、すべて右へ進む', !back.length, back.length ? `${back.length}本が左へ戻る` : `${over.length}本とも右へ`,
+          back[0] && why('店主が左から読んでも、途中で左へ引き返してしまう', `${way(back[0])} への線`, part(back[0]), back[0].a.id)),
+        check('機械の中の線も、7割は右へ進む', !few, `${inner.length}本のうち${good}本`,
+          bend[0] && why('機械の中で、仕事の順番が読み取れない', `${way(bend[0])} への線`, part(bend[0]), bend[0].a.id)),
+        check('部品・設定・線は、並べ替える前と同じ', same, same ? '同じ' : '違う',
+          why('並べ替えただけのはずが、仕事の中身まで変わった', '並べ替える前の机との違い', '「戻す」で、外した線や変えた設定を元に戻す', m.part('server')[0]?.id)),
+      ];
+    },
+    breaks: [
+      (s) => { const i = tagged(s, '写真入り'); const c = freeCell(s, [0, 13], () => false, 2, i.id); i.pos = [c.col, c.row]; },
+      (s) => { const w = all(s, 'worker')[0]; s.links = s.links.filter((l) => l.from !== w.id || s.inst[l.to].part === 'disk'); },
+    ],
   },
 };

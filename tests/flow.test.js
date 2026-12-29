@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { arrange } from '../docs/js/layout.js';
+import { model, startOf } from '../docs/js/sim/scenes.js';
+import { PLAYABLE, runOrder } from '../docs/js/sim/trials.js';
+import { PRESETS, presetsFor, placePreset } from '../docs/js/sim/presets.js';
+import { shelfFor } from '../docs/js/sim/scenes.js';
+import { clone, list, hits, area, empty } from '../docs/js/sim/board.js';
+import { example } from './helpers.js';
+
+const bare = (s) => JSON.stringify([list(s).map(({ pos, tray, ...i }) => i), s.links]);
+
+test('模範解答は、どの注文でも合格し、納品すれば次の注文へ進める', () => {
+  let prev = null;
+  for (const o of PLAYABLE) {
+    const start = startOf(o, prev && clone(prev)), m = model(o, start);
+    assert.ok(runOrder(o, m).pass, o);
+    if (o !== '12') assert.equal(runOrder(o, start).pass, false, `${o} の始まり`);   // 模範解答の11は、はじめから左から右に並んでいる
+    prev = m;
+  }
+});
+
+test('注文12は、置き場所のほかを何も変えずに、線を右へそろえる', () => {
+  const s = startOf('12', example('11')), m = model('12', s);
+  assert.equal(bare(m), bare(s));
+  assert.deepEqual(runOrder('12', s).checks.map((c) => c.ok), [false, false, true]);
+  const less = clone(m);
+  less.links.pop();
+  assert.equal(runOrder('12', less).checks[2].ok, false);
+  const cfg = clone(m);
+  list(cfg).find((i) => i.part === 'app').cfg.check = 'off';
+  assert.equal(runOrder('12', cfg).checks[2].ok, false);
+});
+
+test('並べ直した机では、部品も枠も重ならない', () => {
+  for (const o of PLAYABLE) {
+    const s = model(o), L = arrange(s);
+    assert.equal(L.pos.size, list(s).length, o);
+    const rs = [...list(s).filter((i) => i.pos).map(area), ...L.trays];
+    rs.forEach((a, k) => rs.slice(k + 1).forEach((b) => assert.ok(!hits(a, b), o)));
+  }
+});
+
+test('組は、中の線だけをつないで、机の部品に重ならずに置ける', () => {
+  assert.deepEqual(presetsFor('M02', shelfFor('M02')), []);
+  assert.deepEqual(presetsFor('M12', shelfFor('M12')).map((p) => p.id), PRESETS.map((p) => p.id));
+  assert.deepEqual(presetsFor('11', shelfFor('11')), []);
+  for (const p of PRESETS) for (const s0 of [empty(), model('M12'), model('M03')]) {
+    const s = clone(s0), old = arrange(s).pos, r = placePreset(s, p, [14, 8]);
+    assert.ok(r.ok);
+    assert.equal(r.ids.length, p.parts.length);
+    assert.equal(s.links.length, s0.links.length + p.lines.length);
+    assert.deepEqual(r.ids.map((id) => s.inst[id].part), p.parts.map(([x]) => x));
+    const L = arrange(s), rs = [...list(s).filter((i) => i.pos).map(area), ...L.trays];
+    for (const [id, q] of old) assert.deepEqual(L.pos.get(id), q, `${p.id} ${id}`);
+    rs.forEach((a, k) => rs.slice(k + 1).forEach((b) => assert.ok(!hits(a, b), p.id)));
+  }
+});

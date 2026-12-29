@@ -6,8 +6,8 @@ export const KINDS = {
   data: { name: '物', verb: 'を読み書きする', phrase: '中身を読み書きする' },
 };
 
-// 注文の順番。設定の since と比べる
-export const levelOf = (o) => (o[0] === 'M' ? 11 + Number(o.slice(1)) : o[0] === 'E' ? 100 + Number(o.slice(2)) : Number(o));
+// 注文の順番。設定の since と比べる。12は並べ替えだけなので、設定は11のまま
+export const levelOf = (o) => (o[0] === 'M' ? 11 + Number(o.slice(1)) : o[0] === 'E' ? 100 + Number(o.slice(2)) : Math.min(11, Number(o)));
 
 const SOFTWARE = ['nginx', 'apache', 'certbot', 'cert', 'cron', 'python', 'node', 'postgres', 'mysql', 'backup',
   'redis', 'rabbit', 'worker', 'logs', 'report', 'prometheus', 'grafana', 'alertmanager', 'fluent', 'container', 'compose', 'actions', 'jenkins'];

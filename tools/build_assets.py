@@ -24,10 +24,14 @@ def data():
         "lesson": "申請した名前を確かめて証明書を出す役。この教材だけで通用する架空の認証局。",
     })
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
+    tidy = json.loads((ROOT / "tools" / "seiton.json").read_text("utf8"))   # 欠番だった12番
     for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
         if n == "orders":   # 応用編は別の資料にある
             d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"]
+            d["orders"].insert([o["id"] for o in d["orders"]].index("11") + 1, tidy["order"])
+        if n == "answers":
+            d["answers"].insert([a["id"] for a in d["answers"]].index("11") + 1, tidy["answer"])
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")
     layout = json.loads((SRC / "layout.json").read_text("utf8"))
     (out / "notice.json").write_text(json.dumps(layout["notice"], ensure_ascii=False, indent=1), "utf8")

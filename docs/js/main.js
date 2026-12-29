@@ -9,7 +9,8 @@ import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
 import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
-import { SHELF, chapter, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
+import { presetsFor, placePreset } from './sim/presets.js';
+import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } from './sim/scenes.js';
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
@@ -55,7 +56,7 @@ const D = load();
 let S;                    // いまの盤面
 let undo = [];
 let exp = null;           // わざと壊す実験。{ backup, wrong }
-let result = null, stale = false, hint = 0, playing = null, shelfTab = null, logAt = -1;
+let result = null, stale = false, hint = 0, playing = null, logAt = -1;
 const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null, top: false, fold: false, open: new Set(), path: false, pick: null };
 let view, before = null, route = null;   // before: TOPや経路を押す前の視点
 
@@ -109,7 +110,6 @@ function enter() {
   view.forget(); ui.spots = null;
   ui.open.clear(); ui.pick = null; before = null;
   if (!late()) ui.path = false;
-  shelfTab = null;
   save(D); render(); drawHistory();
   recent = [];
   view.reveal([...view.L.pos.keys()]);
@@ -142,6 +142,7 @@ function render() {
   $('lens').textContent = `表示：${LENS[ui.lens]}`;
   drawInspector();
   drawShelf();
+  drawModel();
 }
 function focusLinks() {
   if (!ui.selected || playing) return null;
@@ -390,7 +391,7 @@ function cancelModes() {
 }
 function select(id, focus = true) {
   ui.selected = id;
-  if (!wide()) { closeResult(); $('shelf').hidden = true; }
+  if (!wide()) closeResult();
   render();
   // 広い画面では、同じ機械の中身も小窓に隠れないように寄せる。結果も開いているときは、盤が縮みすぎるので選んだ部品だけにする
   const near = wide() && $('result').hidden && view.L.trays.find((t) => t.root === id || t.at.has(id));
@@ -400,8 +401,8 @@ function deselect() { ui.selected = null; $('inspector').hidden = true; }
 function bringIn(ids) {
   const r = !$('inspector').hidden, l = !$('result').hidden;
   view.reveal(ids, wide()
-    ? { l: l ? 370 : 0, r: r ? 336 : 0, t: 0, b: $('shelf').hidden ? 0 : $('shelf').offsetHeight }
-    : { l: 0, r: 0, t: 0, b: r || l ? view.H * 0.53 : $('shelf').hidden ? 0 : $('shelf').offsetHeight });
+    ? { l: l ? 370 : 0, r: r ? 336 : 0, t: 0, b: 0 }
+    : { l: 0, r: 0, t: 0, b: r || l ? view.H * 0.53 : 0 });
 }
 function tap(id, info) {
   if (ui.carry) { if (info) dropCarry(info.target); return; }
@@ -460,7 +461,7 @@ function onFold(spots) { ui.spots = D.places[D.order] = spots; save(D); render()
 function onDrop(good, raw) {
   hush();
   const shelf = $('shelf').getBoundingClientRect(), e = raw.last;
-  const back = !$('shelf').hidden && e && e.clientY > shelf.top && e.clientY < shelf.bottom;
+  const back = !$('shelf').hidden && e && e.clientX < shelf.right;
   if (back) { if (raw.id) putAway(raw.id); else render(); return; }
   if (raw.settled) { onTray(...raw.settled); return; }
   if (!good && !raw.id && raw.target?.on && swapsFor(S.inst[raw.target.on]).includes(raw.part)) { render(); swapDialog(raw.target.on, raw.part); return; }
@@ -547,50 +548,152 @@ function enlarge(id) {
 }
 
 // ---- 部品棚 ----
+const img = (part) => el('img', { src: PARTS.get(part).texture, alt: '' });
 function drawShelf() {
   const box = $('shelf');
   $('shelfBtn').setAttribute('aria-expanded', !box.hidden);
+  $('shelfEdge').hidden = box.hidden;
   if (box.hidden) return;
-  if (D.lab.on) { box.replaceChildren(el('div', { className: 'goods' }, el('p', { textContent: 'この比較では部品を足しません。盤の部品を押して、設定を変えて試します。' }))); return; }
+  const head = el('div', { className: 'histhead' }, el('h3', { textContent: '部品棚' }), btn('×', () => toggleShelf(false), 'close', { 'aria-label': '部品棚をしまう' }));
+  if (D.lab.on) { box.replaceChildren(head, el('p', { textContent: 'この比較では部品を足しません。盤の部品を押して、設定を変えて試します。' })); return; }
+  if (!SHELF[D.order].length) { box.replaceChildren(head, el('p', { textContent: 'この注文では部品を足しません。盤の部品を掴んで、置き場所だけを変えます。' })); return; }
   const opened = D.tried[D.order], ids = opened ? shelfFor(D.order) : chapter(prevOf(D.order) || 'E') === chapter(D.order) ? shelfFor(prevOf(D.order)) : [];
-  const note = !opened && el('p', {}, 'この注文の部品は、一度RUNで試すと並びます。　', btn('先に並べる', () => { D.tried[D.order] = true; save(D); render(); }));
-  const groups = [...new Set(ids.map((i) => PARTS.get(i).group))];
   const news = new Set(opened ? SHELF[D.order].map((i) => PARTS.get(i).group) : []);
-  if (!groups.includes(shelfTab)) shelfTab = groups.find((g) => news.has(g)) || groups[0];
-  const scroll = box.querySelector('.goods')?.scrollLeft || 0;
-  box.replaceChildren(...[
-    groups.length && el('div', { className: 'tabs' }, groups.map((g) => btn(GROUP[g] || g, () => { shelfTab = g; drawShelf(); }, news.has(g) ? 'new' : '', { 'aria-pressed': g === shelfTab }))),
-    el('div', { className: 'goods' }, ids.filter((i) => PARTS.get(i).group === shelfTab).map(good), note),
+  // この注文で部品が増えた分類を上に出す
+  const groups = [...new Set(ids.map((i) => PARTS.get(i).group))].sort((a, b) => news.has(b) - news.has(a)), sets = presetsFor(D.order, ids);
+  const cat = (key, name, count, isNew, body) => {
+    const on = !D.folds[key];
+    return [el('button', { type: 'button', className: 'cat', 'aria-expanded': on, 'data-cat': key, onclick: () => { D.folds[key] = on; save(D); drawShelf(); box.querySelector(`[data-cat="${key}"]`).focus({ preventScroll: true }); } },
+      el('span', { textContent: name }), isNew && el('span', { className: 'new', textContent: '新' }), el('small', { textContent: count })), on && body()];
+  };
+  const scroll = box.scrollTop;
+  box.replaceChildren(...[head,
+    !opened && el('p', {}, 'この注文の部品は、一度RUNで試すと並びます。　', btn('先に並べる', () => { D.tried[D.order] = true; save(D); render(); })),
+    ...groups.flatMap((g) => { const mine = ids.filter((i) => PARTS.get(i).group === g); return cat(g, GROUP[g] || g, mine.length, news.has(g), () => el('div', { className: 'goods' }, mine.map(good))); }),
+    ...(sets.length ? cat('sets', '組で置く', sets.length, false, () => el('div', { className: 'sets' }, el('p', { className: 'sub', textContent: '一つずつ組める人の近道です。設定と外への線は、自分で決めます。' }), sets.map(setCard))) : []),
   ].filter(Boolean));
-  box.querySelector('.goods').scrollLeft = scroll;
-  const tab = box.querySelector('.tabs [aria-pressed=true]'), tabs = tab?.parentElement;
-  if (tab) tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
+  box.scrollTop = scroll;
 }
-function good(part) {
-  const p = PARTS.get(part);
-  const b = el('button', { type: 'button', title: `${p.name}。${mountHint(part)}`, 'aria-label': `${p.name}を取る` }, el('img', { src: p.texture, alt: '' }));
+// 棚の札を掴むと盤まで運べ、押すだけなら次の手順へ進む。棚の上では、運んでいる絵を指に付ける
+function carryable(b, parts, onTake, onPress) {
   let dragged = false;
   b.addEventListener('pointerdown', (e) => {
     if (e.button) return;
     dragged = false;
-    const move = (m) => {
-      if (m.pointerId !== e.pointerId || Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 6) return;
-      end(); dragged = true;
-      b.setPointerCapture(m.pointerId);
-      cancelModes();
-      view.grab(part, null, m);
+    let ghost = null, held = false;
+    const follow = (m) => {
+      const over = m.clientX < $('board').getBoundingClientRect().left || !held;
+      if (over && !ghost) document.body.append((ghost = el('div', { id: 'ghost' }, parts.map(img))));
+      if (ghost) { ghost.hidden = !over; ghost.style.left = `${m.clientX}px`; ghost.style.top = `${m.clientY}px`; }
     };
-    const end = () => ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => removeEventListener(t, i ? end : move));
+    const move = (m) => {
+      if (m.pointerId !== e.pointerId) return;
+      if (dragged) { follow(m); return; }
+      if (Math.hypot(m.clientX - e.clientX, m.clientY - e.clientY) < 6) return;
+      dragged = true;
+      $('board').setPointerCapture(m.pointerId);   // ここから先は盤が指を追う
+      cancelModes();
+      held = onTake(m) !== false;
+      follow(m);
+    };
+    const end = (m) => {
+      if (m.pointerId !== e.pointerId) return;
+      ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => removeEventListener(t, i ? end : move));
+      ghost?.remove();
+      if (dragged && !held && m.type === 'pointerup') onPress(m);
+    };
     ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => addEventListener(t, i ? end : move));
   });
-  b.addEventListener('click', () => { if (!dragged) startCarry(part); dragged = false; });
+  b.addEventListener('click', () => { if (!dragged) onPress(); dragged = false; });
   return b;
+}
+function good(part) {
+  const p = PARTS.get(part);
+  return carryable(el('button', { type: 'button', title: `${p.name}。${mountHint(part)}`, 'aria-label': `${p.name}を取る` }, img(part)), [part], (m) => view.grab(part, null, m), () => startCarry(part));
+}
+// 組は、押せば中身を確かめてから、盤まで運べばその場所に置く
+function setCard(p) {
+  const parts = p.parts.map(([x]) => x);
+  return carryable(el('button', { type: 'button', title: parts.map((x) => PARTS.get(x).label).join('・'), 'aria-label': `組「${p.name}」を取る` }, el('b', { textContent: p.name }), el('span', {}, parts.map(img))), parts, () => { say('離した所の近くに、組ごと置く'); return false; }, (m) => {
+    hush();
+    if (!m) { setDialog(p); return; }
+    const r = $('board').getBoundingClientRect();
+    if (m.clientX > r.left && m.clientX < r.right && m.clientY > r.top && m.clientY < r.bottom) putSet(p, view.toBoard(...view.local(m)));
+  });
+}
+function setDialog(p) {
+  const label = (k) => PARTS.get(p.parts[k][0]).label;
+  dialog(el('h2', { textContent: p.name }),
+    el('ul', { className: 'members' }, p.parts.map(([x, on]) => el('li', {}, img(x), el('div', {}, el('b', { textContent: PARTS.get(x).name }), el('p', { className: 'sub', textContent: (on === undefined ? '' : `${label(on)}に載せる。`) + (ROLE[x] || '') }))))),
+    el('h3', { textContent: '組の中の線' }), el('ul', { className: 'wires' }, p.lines.map(([k, a, b]) => el('li', {}, el('span', { className: `dot ${k}` }), el('span', { textContent: `${label(a)} が ${label(b)}${KINDS[k].verb}` })))),
+    el('p', { className: 'lesson', textContent: '設定ははじめの状態で置きます。設定と、組の外への線は、置いたあとに決めます。' }),
+    el('div', { className: 'row' }, btn('机に置く', () => { shut(); putSet(p, [...view.center]); }, 'go'), btn('やめる', shut, 'line')));
+}
+function putSet(p, near) {
+  const r = change((s) => placePreset(s, p, near, view.detail?.trays || view.L.trays));
+  if (!r.ok) { render(); say(r.why, true); setTimeout(hush, 1800); return; }
+  bringIn(r.ids);
+  event(`組「${p.name}」を置いた。設定と外への線は、これから決める`);
+}
+// 棚の幅。広い画面と狭い画面で別々に覚える。null で初めの幅に戻す
+const shelfKey = () => (wide() ? 'wide' : 'narrow');
+function setShelfWidth(w) {
+  if (w === null) delete D.shelfW[shelfKey()];
+  else D.shelfW[shelfKey()] = Math.round(Math.max(88, Math.min($('stage').clientWidth * (wide() ? 0.5 : 0.7), w)));
+  fitShelf();
+}
+function fitShelf() {
+  const w = D.shelfW[shelfKey()], box = $('shelf');
+  if (w) box.style.setProperty('--set', `${w}px`); else box.style.removeProperty('--set');
+}
+function shelfEdge() {
+  const h = $('shelfEdge');
+  let from = null;
+  h.addEventListener('pointerdown', (e) => { if (e.button) return; from = { x: e.clientX, w: $('shelf').offsetWidth }; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointermove', (e) => { if (from) setShelfWidth(from.w + e.clientX - from.x); });
+  ['pointerup', 'pointercancel'].forEach((t) => h.addEventListener(t, () => { if (from) { from = null; save(D); } }));
+  h.addEventListener('dblclick', () => { setShelfWidth(null); save(D); });
+  h.addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -72, ArrowRight: 72 }[e.key];   // 一つ分ずつ
+    if (!d) return;
+    e.preventDefault();
+    setShelfWidth($('shelf').offsetWidth + d); save(D);
+  });
+  addEventListener('resize', fitShelf);
+  fitShelf();
 }
 function toggleShelf(open = $('shelf').hidden) {
   $('shelf').hidden = !open;
+  D.shelfOpen = open; save(D);
   if (open && !FRAME.matches) showHistory(false);
-  if (!wide()) closeResult();
   drawShelf();
+}
+
+// ---- 模範解答 ----
+// 自分の机はとっておき、机を構成例に入れ替える。納品もできる
+function showModel() {
+  if (exp) endExp();
+  const o = D.order;
+  if (!S.model) D.models[o] = B.clone(S);
+  D.tried[o] = true;
+  change(() => { S = B.complete(model(o, D.starts[o])); S.model = true; });
+  deselect(); view.forget(); ui.spots = null; render();
+  view.zoom = 1; view.reveal([...view.L.pos.keys()]);
+  event('机を模範解答に替えた。RUNで、動くようすを見られる');
+}
+function ownDesk() {
+  if (exp) endExp();
+  change(() => { S = B.complete(B.clone(D.models[D.order])); });
+  deselect(); view.forget(); ui.spots = null; render();
+  view.reveal([...view.L.pos.keys()]);
+  event('自分の机に戻した');
+}
+function drawModel() {
+  const box = $('model');
+  box.hidden = !S.model || !!exp || D.lab.on;
+  if (box.hidden) return;
+  const done = runOrder(D.order, B.clone(S)).pass;
+  box.replaceChildren(el('span', { textContent: done ? '模範解答の机' : '模範解答から変えた机' }), btn('自分の机に戻す', ownDesk), ...(done ? [btn(D.delivered[D.order] ? '納品し直す' : '納品する', deliver, 'go')] : []));
 }
 
 // ---- 試験 ----
@@ -599,15 +702,15 @@ async function run() {
   cancelModes(); closeResult(); deselect();
   result = D.lab.on ? runLab(D.lab.variant, S) : runOrder(D.order, S);
   hint = 0; logAt = -1; stale = false; ui.pick = null;
-  const first = !D.lab.on && !D.tried[D.order];
   if (D.lab.on) D.lab.tested[D.lab.variant] = true; else D.tried[D.order] = true;
   save(D);
   await play(result.log);
   if (!result) return;
-  if (first) shelfTab = null;
   ui.pulse = null;
   render(); drawResult();
+  const was = eye();
   bringIn([...view.L.pos.keys()]);
+  if (view.zoom < 0.5 && was.zoom > view.zoom) look(was);   // 大きな机は、結果をよけるためだけに縮めない
 }
 async function play(log) {
   const me = (playing = { skip: false, stop: false });
@@ -617,7 +720,7 @@ async function play(log) {
   const wait = (ms) => new Promise((r) => { const t0 = performance.now(); const f = () => (alive() && performance.now() - t0 < ms ? setTimeout(f, 40) : r()); f(); });
   for (let k = 0; k < log.length && alive(); k++) {
     const e = log[k];
-    logAt = k; event(e.text, !e.ok && !e.soft, e.clock); drawHistory();
+    logAt = k; event(e.text, !e.ok && !e.soft, e.clock, cast(e)); drawHistory();
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
     if (pulse !== ui.pulse || ui.pulseBad !== bad || ui.path) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
@@ -628,7 +731,7 @@ async function play(log) {
   $('run').textContent = '▶ RUN';
   logAt = log.length - 1;
   if (me.stop) return;
-  for (const e of log.slice(-2)) event(e.text, !e.ok && !e.soft, e.clock);   // とばしたときも、最後の2行をそろえる
+  for (const e of log.slice(-2)) event(e.text, !e.ok && !e.soft, e.clock, cast(e));   // とばしたときも、最後の2行をそろえる
   drawHistory();
 }
 function stopPlay() {
@@ -656,7 +759,7 @@ function drawResult() {
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
     body.push(el('div', { className: 'row' },
       hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id)),
-      !D.lab.on && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
+      !D.lab.on && SHELF[D.order].length > 0 && $('shelf').hidden && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
       late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
       $('history').hidden && push('履歴を読む', 'list', () => keepHistory(true))));
   }
@@ -681,7 +784,11 @@ function moveTable() {
 
 // ---- 納品とそのあと ----
 function deliver() {
-  D.delivered[D.order] = B.clone(S);
+  const done = B.clone(S);
+  if (done.model) D.byModel[D.order] = true; else delete D.byModel[D.order];
+  delete done.model;
+  if (playing) stopPlay();
+  D.delivered[D.order] = done;
   save(D); render(); closeResult();
   afterDelivery();
 }
@@ -698,9 +805,10 @@ async function afterDelivery() {
     el('div', { className: 'row' }, next
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
+    next && D.byModel[o.id] && btn('次も模範解答で見る', () => { shut(); goOrder(next, true); }, 'line'),
     btn('この机で続ける', shut, 'line')),
     next === 'EX01' && el('p', { className: 'sub', textContent: '応用編は、注文ごとに別の机です。どれからでも始められます。' }),
-    next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を基準の形に並べ直した机から始まります。' }),
+    next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を受け持つ部品だけに絞り、左から右へ並べた机から始まります。' }),
   );
 }
 function startExp(i, f) {
@@ -715,14 +823,14 @@ function startExp(i, f) {
 }
 function endExp() {
   if (!exp) return;
-  S = exp.backup; exp = null; undo = []; stale = true;
+  S = exp.backup; if (D.byModel[D.order]) S.model = true; exp = null; undo = []; stale = true;
   closeResult(); keep(); render(); drawHistory();
   event('納品した机に戻した');
 }
 
-function goOrder(o) {
+function goOrder(o, shown = false) {
   D.lab.on = false; D.order = o;
-  enter(); orderDialog();
+  enter(); if (shown) showModel(); orderDialog();
 }
 function goLab(v) {
   D.lab.on = true; D.lab.variant = v;
@@ -738,14 +846,16 @@ function orderDialog() {
   dialog(
     el('h2', { textContent: `注文${o.id}　${o.title}` }),
     letter(o.message, o.client, o.sender),
+    o.advice && el('h3', { textContent: '並べ方のこつ' }), o.advice && el('ol', { className: 'tips' }, o.advice.map((t) => el('li', { textContent: t }))),
     el('h3', { textContent: 'RUNを押すと教材が行う試験' }), el('p', { textContent: o.trial }),
     el('h3', { textContent: `${o.sender}に引き渡せる条件` }), el('ul', { className: 'crit' }, o.criteria.map((c) => el('li', { textContent: c }))),
     el('div', { className: 'row' }, btn('作業台へ', shut, 'go'),
+      S.model ? btn('自分の机に戻す', () => { shut(); ownDesk(); }) : btn('模範解答を見る', () => { shut(); showModel(); }, 'mini', { title: '机を模範解答に入れ替えます。自分の机には、いつでも戻せます' }),
       D.delivered[o.id] && btn('納品後の記録', () => { shut(); afterDelivery(); }, 'line'),
       btn('この注文を最初からやり直す', () => {
         shut();
         if (exp) endExp();
-        change(() => { S = B.complete(B.clone(D.starts[D.order])); }); deselect(); render();
+        change(() => { S = B.complete(B.clone(D.starts[D.order])); }); deselect(); view.forget(); render();
         event('注文の始まりの状態に戻した。「戻す」で取り消せます');
       }, 'line')),
     el('details', {}, el('summary', { textContent: '注文の一覧' }), orderList()));
@@ -753,8 +863,8 @@ function orderDialog() {
 function orderList() {
   const item = (o) => {
     if (!PLAYABLE.includes(o.id)) return el('div', {}, `${o.id}　${o.title}`, el('span', { textContent: '準備中' }));
-    const ready = o.id === '01' || o.id[0] === 'E' || D.delivered[prevOf(o.id)];
-    const state = D.delivered[o.id] ? '納品済' : D.boards[o.id] ? '作業中' : ready ? '' : '構成例から始める';
+    const ready = ['01', 'M01'].includes(o.id) || o.id[0] === 'E' || D.delivered[prevOf(o.id)];
+    const state = D.delivered[o.id] ? (D.byModel[o.id] ? '納品済（模範解答）' : '納品済') : D.boards[o.id] ? '作業中' : ready ? '' : '構成例から始める';
     return el('button', { type: 'button', 'aria-current': !D.lab.on && o.id === D.order, onclick: () => {
       shut();
       if (!ready) D.starts[o.id] ||= startOf(o.id, example(prevOf(o.id)));
@@ -868,13 +978,23 @@ function say(text, bad = false) { const h = $('hover'); h.textContent = text; h.
 function hush() { $('hover').hidden = true; }
 // 画面の狭い端末では、盤のすぐ下に直近の2行を流す
 let recent = [];
-function event(text, bad = false, clock = '') {
-  const e = $('event'); e.textContent = (clock ? `${clock}　` : '') + text; e.className = `event${bad ? ' bad' : ''}`;
+// その出来事に関わった部品を、小さな絵で並べる。通信なら、頼んだ側から頼まれた側へ
+function cast(e) {
+  const ls = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
+  let ids = ls.length ? [ls[0].from, ...ls.map((l) => l.to)] : [e.at];
+  if (e.rev) ids.reverse();
+  ids = ids.filter((id, k) => id && S.inst[id] && id !== ids[k - 1]);
+  return { parts: ids.slice(0, 4).map((id) => S.inst[id].part), names: ids.slice(0, 4).map((id) => nameOf(S.inst[id])), kind: ls[0]?.kind, bad: !e.ok && !e.soft };
+}
+const faces = (c) => c?.parts.length > 0 && el('span', { className: 'who', title: c.names.join(' → '), 'aria-hidden': 'true' }, c.parts.flatMap((p, k) => [k > 0 && el('i', { className: c.bad ? 'bad' : c.kind || '' }), el('span', { className: 'face' }, img(p))]));
+function event(text, bad = false, clock = '', who = null) {
+  const e = $('event'); e.replaceChildren(...[clock ? `${clock}　` : '', faces(who), text].filter(Boolean)); e.className = `event${bad ? ' bad' : ''}`;
   const now = recent.at(-1);
   if (now?.text === text && now.clock === clock) return;
-  recent = [...recent, { text, bad, clock }].slice(-2);
-  $('ticker').replaceChildren(...recent.map((r, i) => el('span', { className: `${r.bad ? 'bad' : ''}${i === recent.length - 1 ? ' new' : ''}` }, el('time', { textContent: r.clock }), r.text)));
+  recent = [...recent, { text, bad, clock, who }].slice(-2);
+  $('ticker').replaceChildren(...recent.map((r, i) => el('span', { className: `${r.bad ? 'bad' : ''}${i === recent.length - 1 ? ' new' : ''}` }, el('time', { textContent: r.clock }), faces(r.who), r.text)));
 }
+const line = (e, onclick) => { const b = btn('', onclick, ''); b.append(...[faces(cast(e)), e.text].filter(Boolean)); return b; };
 function drawHistory() {
   const box = $('history');
   if (box.hidden) return;
@@ -884,7 +1004,7 @@ function drawHistory() {
     btn('×', () => keepHistory(false), 'close', { 'aria-label': '履歴を閉じる' }))),
   log.length && stale ? el('p', { className: 'sub', textContent: '机を変える前の試験の記録です。RUNを押すと、今の机で試し直します。' }) : '',
   log.length ? el('ol', {}, log.map((e, k) => el('li', { className: `${!e.ok && !e.soft ? 'bad' : ''}${k === logAt ? ' now' : ''}` }, el('time', { textContent: e.clock }),
-    btn(e.text, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; if (!stale) ui.pick = k; select(id); if (ui.path && !stale) showPath(); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }),
+    line(e, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; if (!stale) ui.pick = k; select(id); if (ui.path && !stale) showPath(); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }),
   copyright());
   box.querySelector('.now')?.scrollIntoView({ block: 'nearest' });
 }
@@ -892,7 +1012,7 @@ function showHistory(on) {
   $('history').hidden = !on;
   $('event').setAttribute('aria-expanded', on);
   $('hist').setAttribute('aria-pressed', on);
-  if (on && !FRAME.matches) { $('shelf').hidden = true; $('shelfBtn').setAttribute('aria-expanded', 'false'); if (!wide()) { closeResult(); $('inspector').hidden = true; } }
+  if (on && !FRAME.matches) { if (!wide()) { closeResult(); $('inspector').hidden = true; } }
   drawHistory();
 }
 // 右の枠を自分で閉じた人には、次も閉じたままにする
@@ -920,11 +1040,12 @@ async function boot() {
   const dock = () => showHistory(FRAME.matches && !D.historyClosed);
   dock();
   FRAME.addEventListener('change', dock);
+  $('shelf').hidden = !(D.shelfOpen ?? innerWidth >= 1280);
   view = new BoardView($('board'), {
     overlay: $('overlay'), decorate, onDrop,
     onTray, onFold, onBlock: blockDialog, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
-    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : !c.ok && t?.on && view.drag && !view.drag.id && swapsFor(S.inst[t.on]).includes(view.drag.part) ? say(`離すと、${nameOf(S.inst[t.on])}からの置換を確かめる`) : say(c.why, true)),
+    onHover: (c, t, follow) => (view.drag?.last && !$('shelf').hidden && view.local(view.drag.last)[0] < 0 ? say(view.drag.id ? '離すと棚に戻す' : '机の上まで運ぶ') : c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : !c.ok && t?.on && view.drag && !view.drag.id && swapsFor(S.inst[t.on]).includes(view.drag.part) ? say(`離すと、${nameOf(S.inst[t.on])}からの置換を確かめる`) : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
@@ -935,6 +1056,7 @@ async function boot() {
   $('top').onclick = toggleTop;
   $('path').onclick = () => togglePath();
   $('foldSw').onclick = () => { D.noFold = !D.noFold; save(D); ui.open.clear(); render(); if (ui.fold) showAll(); };
+  shelfEdge();
   $('shelfBtn').onclick = () => toggleShelf();
   $('event').onclick = $('hist').onclick = $('ticker').onclick = () => keepHistory($('history').hidden);
   $('lens').onclick = () => { const k = Object.keys(LENS); ui.lens = k[(k.indexOf(ui.lens) + 1) % k.length]; cancelModes(); render(); };
@@ -952,7 +1074,7 @@ async function boot() {
       else if (!$('history').hidden && !FRAME.matches) showHistory(false);
       else if (ui.selected) { deselect(); render(); }
       else if (!$('result').hidden) closeResult();
-      else if (!$('shelf').hidden) toggleShelf(false);
+      else if (!$('shelf').hidden && !FRAME.matches) toggleShelf(false);
     } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); goBack(); }
     else if (ui.carry) {
       const v = ARROW[e.key], t = ui.carry.target;

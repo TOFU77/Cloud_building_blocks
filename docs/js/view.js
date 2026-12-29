@@ -669,6 +669,7 @@ export class BoardView {
     return r.ok && r.host === band ? band : null;
   }
   autopan(px, py) {
+    if (px < 0) return;   // まだ棚の上
     const m = 36, v = [px < m ? -1 : px > this.W - m ? 1 : 0, py < m ? -1 : py > this.H - m ? 1 : 0];
     clearTimeout(this.panTimer);
     if (!(v[0] || v[1]) || px < 0 || py < 0 || px > this.W || py > this.H) return;
