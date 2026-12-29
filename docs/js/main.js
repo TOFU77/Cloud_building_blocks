@@ -899,6 +899,7 @@ function copyright(notice = true) {
   return el('div', { className: 'copy' }, credit(),
     ...(notice ? noticeBody() : []),
     el('p', {}, '性能や費用の数値、店や住所は教材のための架空のものです。実際の設計や見積もりには、各サービスの公式資料をご確認ください。内容の正確性や継続的な提供は保証していません。'),
+    el('p', {}, '研究・分析用に、回路と故障と試験結果の', a('データ（JSON・CSV）', 'open-data/', 'noopener'), 'を配布しています。'),
     el('p', {}, '使用しているもの：', a('three.js', 'vendor/LICENSE-three.txt'), '（MIT）。進みぐあいは、この端末のブラウザだけに保存します。'),
     el('p', {}, btn('進みぐあいをすべて消す', (e) => {
       const b = e.currentTarget;

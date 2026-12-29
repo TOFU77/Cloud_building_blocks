@@ -1,0 +1,80 @@
+﻿part_id,name,category,role,lesson,used_in_orders,mounts_on,accepts_part_ids,sends,receives
+server,Local Server,計算機,店に置いてある機械です。Linuxを載せると、その上でソフトが動きます。,実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。,true,,linux,,request
+pc,Local PC,計算機,机の上のPCです。閉じると、中の仕事も止まります。,実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。,true,,git;local_llm,,
+ups,UPS,計算機,,実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。,false,,,,
+ec2,EC2,計算機,店の外にある機械を、時間で借りたものです。中のLinuxやソフトの世話は、借りた人がします。,実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。,true,,linux;sg,request,request
+linux,Linux,計算機,機械の上で、ソフトに居場所と順番を割り当てます。通信の中継はしません。,実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。,true,machine,nginx;apache;certbot;cert;cron;python;node;postgres;mysql;backup;redis;rabbit;worker;logs;report;prometheus;grafana;alertmanager;fluent;container;compose;actions;jenkins,,
+nginx,NGINX,配信,届いた要求を見て、写真を返すか、別のソフトへ回すかを決めます。,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,true,linux,,request;data,request
+apache,Apache HTTP Server,配信,届いた要求を見て、写真を返すか、別のソフトへ回すかを決めます。NGINXと同じ役目です。,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,true,linux,,request;data,request
+haproxy,HAProxy,配信,,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,false,,,,
+alb,ALB,配信,お客さんの要求を、元気な受付だけに回します。,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,true,,,request,request
+cloudfront,CloudFront,配信,お客さんの近くに写真の写しを置き、続けて見られたら、そこから返します。,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,true,,,request,request
+proxy,Proxy,配信,外への通信をまとめて引き受け、宛先を確かめてから送ります。,静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。,true,,,request,request
+resolver,教材用DNSサーバー,名前と証明書,名前を聞かれたら、住所を答えます。写真そのものは運びません。,名前の案内、証明書の取得・更新、提示を別々に扱う。,true,,,,request
+dns,Route 53,名前と証明書,店の名前の住所を答える、外の案内役です。答えを何秒覚えておいてよいかも伝えます。,名前の案内、証明書の取得・更新、提示を別々に扱う。,true,,,,request
+certbot,Certbot,名前と証明書,期限の前に、認証局から新しい証明書をもらってきます。,名前の案内、証明書の取得・更新、提示を別々に扱う。,true,linux,,request;data,
+cert,TLS証明書,名前と証明書,「この店は本物です」と示す書類です。名前と期限が書いてあります。,名前の案内、証明書の取得・更新、提示を別々に扱う。,true,linux,,,data
+acm,ACM,名前と証明書,CloudFrontやALBで使う証明書を出し、期限の前に自動で新しくします。,名前の案内、証明書の取得・更新、提示を別々に扱う。,true,,,,request
+webui,WebUI,アプリ,お客さんが見ている画面です。住所か名前を頼りに、写真や感想を取りに行きます。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,,,request,
+python,Python,アプリ,Pythonで書いたプログラムを動かす土台です。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,linux,fastapi;uvicorn;app,,
+node,Node.js,アプリ,JavaScriptで書いたプログラムを動かす土台です。自分で要求を待つこともできます。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,linux,express;app,,request
+fastapi,FastAPI,アプリ,Pythonで受付を書くための道具箱です。置いただけでは動きません。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,python,,,
+uvicorn,Uvicorn,アプリ,要求が来るのを待ち、Pythonのプログラムに渡します。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,python,,,request
+express,Express,アプリ,Node.jsで受付を書くための道具箱です。置いただけでは動きません。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,node,,,
+app,受付ロジック,アプリ,感想を受けるか断るか、どこに残すかを決める、この店だけのプログラムです。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,runtime,,request;data,
+api,API Gateway,アプリ,お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,,,request,request
+lambda,Lambda,アプリ,仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。,プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。,true,,report,request,request
+disk,Disk,永続化,電源を切っても消えない置き場所です。自分からは返事をしません。,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,true,,,,data
+ebs,EBS,永続化,借りた機械につなぐディスクです。機械を取り替えても、中身は残ります。,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,true,,,,data
+efs,EFS,永続化,,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,false,,,,
+minio,MinIO,永続化,,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,false,,,,
+s3,S3,永続化,写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,true,,,request,request
+backup,バックアップ,永続化,台帳の中身を写し取り、別の媒体にしまいます。,ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。,true,linux,,data,
+postgres,PostgreSQL,データベース,感想の台帳です。追記と検索を順序よくさばき、ディスクに確定させます。,SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。,true,linux,,data,request;data
+mysql,MySQL,データベース,感想の台帳です。PostgreSQLと同じ役目です。,SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。,true,linux,,data,request;data
+rds,RDS,データベース,感想の台帳を、機械の世話ごと預かります。控えも自動で取ります。,SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。,true,,,,request
+dynamodb,DynamoDB,データベース,番号を言うと、その1件をすぐ返す記録棚です。,SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。,true,,,,request
+redis,Redis,キャッシュ,よく聞かれる答えの写しを、すぐ出せる所に置きます。消えても台帳から作り直せます。,読出しを省く。更新時の無効化はアプリ側でも設計する。,true,linux,,,request
+elasticache,ElastiCache,キャッシュ,どの受付からも同じように使える、写しの置き場所です。,読出しを省く。更新時の無効化はアプリ側でも設計する。,true,,,,request
+rabbit,RabbitMQ,非同期,頼まれた仕事の受付票を、順番に預かります。仕事そのものはしません。,待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。,true,linux,,,request
+queue,SQS,非同期,受付票を、店の外で預かります。店が止まっていても受け取り続けます。,待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。,true,,,request,request
+mq,Amazon MQ,非同期,RabbitMQと同じ話し方が通じる、外の受付箱です。,待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。,true,,,request,request
+worker,Worker,非同期,受付票を1枚ずつ取り、見本を作ります。終わったら、終わったと伝えます。,待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。,true,linux,,request;data,
+cron,cron,定時処理,決まった時刻になったら、仕事を始めさせます。仕事そのものはしません。,起動時刻、処理本体、分析先を分ける。,true,linux,,request,
+schedule,EventBridge Scheduler,定時処理,決まった時刻に、外の仕事を始めさせます。店の時計は要りません。,起動時刻、処理本体、分析先を分ける。,true,,,request,
+report,集計スクリプト,定時処理,ためた記録を数えて、その日の報告を1つ書きます。,起動時刻、処理本体、分析先を分ける。,true,linux,,data;request,request
+athena,Athena,定時処理,保管庫に置いた記録を、必要なときだけ調べて数えます。,起動時刻、処理本体、分析先を分ける。,true,,,request,request
+keycloak,Keycloak,本人確認,,利用者のサインインとAWS操作の権限を分離。,false,,,,
+cognito,Cognito,本人確認,,利用者のサインインとAWS操作の権限を分離。,false,,,,
+iam,IAM,本人確認,だれが、どの保管庫で、何をしてよいかを書いた許可証です。,利用者のサインインとAWS操作の権限を分離。,true,,,request,
+prometheus,Prometheus,運用,決まった間隔で「動いていますか」と尋ね、返事を記録します。,測定、表示、通知、ログ収集、保管を区別。,true,linux,,request,request
+grafana,Grafana,運用,見張り役の記録を、グラフにして見せます。電話はかけません。,測定、表示、通知、ログ収集、保管を区別。,true,linux,,request,
+alertmanager,Alertmanager,運用,見張り役から聞いた異常を、だれに、どう知らせるかを決めて送ります。,測定、表示、通知、ログ収集、保管を区別。,true,linux,,,request
+fluent,Fluent Bit,運用,機械の中の記録を、別の置き場所へ送り続けます。,測定、表示、通知、ログ収集、保管を区別。,true,linux,,data,
+logs,ログ保管庫,運用,いつ、だれが、何を見たかの記録をためておきます。,測定、表示、通知、ログ収集、保管を区別。,true,linux,,,data
+cloudwatch,CloudWatch,運用,店の外から返事を確かめ、記録を預かり、異常を知らせます。,測定、表示、通知、ログ収集、保管を区別。,true,,,request,
+container,Docker,梱包,イメージを取り出して、どの機械でも同じように動かします。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,linux,,request;data,request
+dockerfile,Dockerfile,梱包,イメージの作り方を書いた手順書です。どの部品の、どの版を使うかも書きます。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,,,data,
+image,OCIイメージ,梱包,プログラムと必要な部品を、丸ごと固めた成果物です。中身ごとに指紋が付きます。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,,,,data
+compose,Docker Compose,梱包,何を、どの設定で起動するかを書き残し、毎回同じように起動します。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,linux,,,
+k8s,Kubernetes,梱包,,作り方、成果物、保管場所、起動管理、計算資源を分ける。,false,,,,
+ecr,ECR,梱包,できあがったイメージを、指紋付きで預かります。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,,,,request
+ecs,ECS,梱包,何をいくつ動かすかを決め、新しい版が元気だと分かってから入れ替えます。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,,,request,request
+eks,EKS,梱包,,作り方、成果物、保管場所、起動管理、計算資源を分ける。,false,,,,
+fargate,Fargate,梱包,コンテナを動かす場所を、機械を選ばずに借ります。,作り方、成果物、保管場所、起動管理、計算資源を分ける。,true,,container,,request
+git,Git,開発,原稿の変更を1つずつ記録し、下書きと校了を枝で分けます。,履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。,true,pc,,data,
+github,GitHub,開発,記録した原稿を、店の外からも見られる場所で預かり、届いたことを知らせます。,履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。,true,,actions,request,data
+actions,GitHub Actions,開発,原稿が届いたらテストし、合格した物を公開します。,履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。,true,linux,,request,request
+jenkins,Jenkins,開発,原稿が届いたらテストし、合格した物を公開します。Actionsと同じ役目です。,履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。,true,linux,,request,request
+codebuild,CodeBuild,開発,テストと組み立てを、外の機械で動かします。,履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。,true,,,request,request
+firewall,Corporate Firewall,境界,社内と外の境にある門です。通してよい通信だけを通します。,敷地、通信規則、Webリクエスト検査を別々に表示。,true,,,request,request
+vpc,VPC,境界,借りた機械どうしと、店の機械をつなぐ、外の人には見えない網です。,敷地、通信規則、Webリクエスト検査を別々に表示。,true,,,,request
+sg,Security Group,境界,借りた機械の入口に立ち、だれを通すかを決めます。,敷地、通信規則、Webリクエスト検査を別々に表示。,true,ec2,,,
+waf,WAF,境界,,敷地、通信規則、Webリクエスト検査を別々に表示。,false,,,,
+local_llm,Local LLM,推論,社内の機械だけで文を読み、書き直します。文は外に出ません。,モデル、推論サーバー、外部API、管理基盤を区別。,true,pc,,request,
+ollama,Ollama,推論,,モデル、推論サーバー、外部API、管理基盤を区別。,false,,,,
+vllm,vLLM,推論,,モデル、推論サーバー、外部API、管理基盤を区別。,false,,,,
+external_api,外部AI API,推論,よその会社が開いている窓口です。止まることもあります。,モデル、推論サーバー、外部API、管理基盤を区別。,true,,,,request
+bedrock,Bedrock,推論,文を送ると、要約や翻訳を返す外のサービスです。,モデル、推論サーバー、外部API、管理基盤を区別。,true,,,,request
+sagemaker,SageMaker AI,推論,,モデル、推論サーバー、外部API、管理基盤を区別。,false,,,,
+ca,教材用認証局,名前と証明書,申請した名前を確かめて、証明書に署名します。この教材だけで通じる架空の認証局です。,申請した名前を確かめて証明書を出す役。この教材だけで通用する架空の認証局。,true,,,,request

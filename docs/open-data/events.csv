@@ -1,0 +1,1418 @@
+﻿circuit_id,step,clock,text,outcome,is_reply,edge_ids,node_id
+01-start,1,00:00,GET /fuji.jpg　要求の行き先がない,failed,false,,webui-1
+01-start,2,00:00,GET /memo.txt　要求の行き先がない,failed,false,,webui-1
+01-reference,1,00:00,GET /fuji.jpg,ok,false,w6,
+01-reference,2,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+01-reference,3,00:00,見つかった,ok,true,w7,
+01-reference,4,00:00,200　/fuji.jpg,ok,true,w6,
+01-reference,5,00:00,GET /memo.txt,ok,false,w6,
+01-reference,6,00:00,公開する場所から /memo.txt を探す,ok,false,w7,
+01-reference,7,00:00,その場所には無い,ok,true,w7,
+01-reference,8,00:00,404　/memo.txt,expected,true,w6,
+01-alternative,1,00:00,GET /fuji.jpg,ok,false,w6,
+01-alternative,2,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+01-alternative,3,00:00,見つかった,ok,true,w7,
+01-alternative,4,00:00,200　/fuji.jpg,ok,true,w6,
+01-alternative,5,00:00,GET /memo.txt,ok,false,w6,
+01-alternative,6,00:00,公開する場所から /memo.txt を探す,ok,false,w7,
+01-alternative,7,00:00,その場所には無い,ok,true,w7,
+01-alternative,8,00:00,404　/memo.txt,expected,true,w6,
+01-fault1,1,00:00,GET /fuji.jpg,ok,false,w6,
+01-fault1,2,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+01-fault1,3,00:00,その場所には無い,failed,true,w7,
+01-fault1,4,00:00,404　/fuji.jpg,failed,true,w6,
+01-fault1,5,00:00,GET /memo.txt,ok,false,w6,
+01-fault1,6,00:00,公開する場所から /memo.txt を探す,ok,false,w7,
+01-fault1,7,00:00,その場所には無い,ok,true,w7,
+01-fault1,8,00:00,404　/memo.txt,expected,true,w6,
+01-fault2,1,00:00,GET /fuji.jpg,ok,false,w6,
+01-fault2,2,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+01-fault2,3,00:00,見つかった,ok,true,w7,
+01-fault2,4,00:00,200　/fuji.jpg,ok,true,w6,
+01-fault2,5,00:00,GET /memo.txt,ok,false,w6,
+01-fault2,6,00:00,公開する場所から /memo.txt を探す,ok,false,w7,
+01-fault2,7,00:00,見つかった,ok,true,w7,
+01-fault2,8,00:00,200　/memo.txt,ok,true,w6,
+02-start,1,00:00,gallery.test がどこか、聞く相手がいない,failed,false,,webui-1
+02-start,2,00:00,GET /fuji.jpg,ok,false,w6,
+02-start,3,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-start,4,00:00,見つかった,ok,true,w7,
+02-start,5,00:00,200　/fuji.jpg,ok,true,w6,
+02-reference,1,00:00,gallery.test の住所を尋ねる,ok,false,w9,
+02-reference,2,00:00,回答：192.168.0.10,ok,true,w9,
+02-reference,3,00:00,GET /fuji.jpg,ok,false,w6,
+02-reference,4,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-reference,5,00:00,見つかった,ok,true,w7,
+02-reference,6,00:00,200　/fuji.jpg,ok,true,w6,
+02-reference,7,00:00,GET /fuji.jpg,ok,false,w6,
+02-reference,8,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-reference,9,00:00,見つかった,ok,true,w7,
+02-reference,10,00:00,200　/fuji.jpg,ok,true,w6,
+02-alternative,1,00:00,gallery.test の住所を尋ねる,ok,false,w9,
+02-alternative,2,00:00,gallery.test は shop.test の別名。続けて引く,ok,false,,resolver-8
+02-alternative,3,00:00,回答：192.168.0.10,ok,true,w9,
+02-alternative,4,00:00,GET /fuji.jpg,ok,false,w6,
+02-alternative,5,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-alternative,6,00:00,見つかった,ok,true,w7,
+02-alternative,7,00:00,200　/fuji.jpg,ok,true,w6,
+02-alternative,8,00:00,GET /fuji.jpg,ok,false,w6,
+02-alternative,9,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-alternative,10,00:00,見つかった,ok,true,w7,
+02-alternative,11,00:00,200　/fuji.jpg,ok,true,w6,
+02-fault1,1,00:00,gallery.test の住所を尋ねる,ok,false,w9,
+02-fault1,2,00:00,回答：192.168.0.99,ok,true,w9,
+02-fault1,3,00:00,192.168.0.99 の別の店が返事をした,failed,false,,webui-1
+02-fault1,4,00:00,GET /fuji.jpg,ok,false,w6,
+02-fault1,5,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-fault1,6,00:00,見つかった,ok,true,w7,
+02-fault1,7,00:00,200　/fuji.jpg,ok,true,w6,
+02-fault2,1,00:00,端末に残っていた旧い回答を使用：gallery.test は 192.168.0.99,failed,false,,webui-1
+02-fault2,2,00:00,192.168.0.99 の別の店が返事をした,failed,false,,webui-1
+02-fault2,3,00:00,GET /fuji.jpg,ok,false,w6,
+02-fault2,4,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+02-fault2,5,00:00,見つかった,ok,true,w7,
+02-fault2,6,00:00,200　/fuji.jpg,ok,true,w6,
+03-start,1,1日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-start,2,1日目,回答：192.168.0.10,ok,true,w9,
+03-start,3,1日目,GET /fuji.jpg,ok,false,w6,
+03-start,4,1日目,安全な接続の窓口が開いていない（証明書がない）,failed,false,,nginx-5
+03-start,5,1日目,応答なし　/fuji.jpg,failed,true,w6,
+03-start,6,95日目,旧い証明書の期限を過ぎた日に、もう一度開く,ok,false,,
+03-start,7,95日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-start,8,95日目,回答：192.168.0.10,ok,true,w9,
+03-start,9,95日目,GET /fuji.jpg,ok,false,w6,
+03-start,10,95日目,安全な接続の窓口が開いていない（証明書がない）,failed,false,,nginx-5
+03-start,11,95日目,応答なし　/fuji.jpg,failed,true,w6,
+03-reference,1,1日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-reference,2,1日目,回答：192.168.0.10,ok,true,w9,
+03-reference,3,1日目,GET /fuji.jpg,ok,false,w6,
+03-reference,4,1日目,証明書 第1号を提示。gallery.test、期限内,ok,false,w15,nginx-5
+03-reference,5,1日目,公開する場所から /fuji.jpg を探す,ok,false,w7,
+03-reference,6,1日目,見つかった,ok,true,w7,
+03-reference,7,1日目,200　/fuji.jpg,ok,true,w6,
+03-reference,8,60日目,60日目。認証局に新しい証明書を頼む,ok,false,w13,
+03-reference,9,60日目,第2号を保存,ok,false,w14,
+03-reference,10,60日目,配信ソフトが読み直し、第2号に切り替え,ok,false,,cert-11
+03-reference,11,95日目,旧い証明書の期限を過ぎた日に、もう一度開く,ok,false,,
+03-reference,12,95日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-reference,13,95日目,回答：192.168.0.10,ok,true,w9,
+03-reference,14,95日目,GET /fuji.jpg,ok,false,w6,
+03-reference,15,95日目,証明書 第2号を提示。gallery.test、期限内,ok,false,w15,nginx-5
+03-reference,16,95日目,公開する場所から /fuji.jpg を探す,ok,false,w7,
+03-reference,17,95日目,見つかった,ok,true,w7,
+03-reference,18,95日目,200　/fuji.jpg,ok,true,w6,
+03-alternative,1,1日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-alternative,2,1日目,gallery.test は shop.test の別名。続けて引く,ok,false,,resolver-8
+03-alternative,3,1日目,回答：192.168.0.10,ok,true,w9,
+03-alternative,4,1日目,GET /fuji.jpg,ok,false,w6,
+03-alternative,5,1日目,証明書 第1号を提示。gallery.test、期限内,ok,false,w16,apache-5
+03-alternative,6,1日目,公開する場所から /fuji.jpg を探す,ok,false,w7,
+03-alternative,7,1日目,見つかった,ok,true,w7,
+03-alternative,8,1日目,200　/fuji.jpg,ok,true,w6,
+03-alternative,9,60日目,60日目。認証局に新しい証明書を頼む,ok,false,w14,
+03-alternative,10,60日目,第2号を保存,ok,false,w15,
+03-alternative,11,60日目,配信ソフトが読み直し、第2号に切り替え,ok,false,,cert-11
+03-alternative,12,95日目,旧い証明書の期限を過ぎた日に、もう一度開く,ok,false,,
+03-alternative,13,95日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-alternative,14,95日目,gallery.test は shop.test の別名。続けて引く,ok,false,,resolver-8
+03-alternative,15,95日目,回答：192.168.0.10,ok,true,w9,
+03-alternative,16,95日目,GET /fuji.jpg,ok,false,w6,
+03-alternative,17,95日目,証明書 第2号を提示。gallery.test、期限内,ok,false,w16,apache-5
+03-alternative,18,95日目,公開する場所から /fuji.jpg を探す,ok,false,w7,
+03-alternative,19,95日目,見つかった,ok,true,w7,
+03-alternative,20,95日目,200　/fuji.jpg,ok,true,w6,
+03-fault1,1,1日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-fault1,2,1日目,回答：192.168.0.10,ok,true,w9,
+03-fault1,3,1日目,GET /fuji.jpg,ok,false,w6,
+03-fault1,4,1日目,警告：証明書の名前は「old-shop.test」。開いたのは gallery.test,failed,false,w15,cert-11
+03-fault1,5,1日目,応答なし　/fuji.jpg,failed,true,w6,
+03-fault1,6,60日目,60日目。認証局に新しい証明書を頼む,ok,false,w13,
+03-fault1,7,60日目,第2号を保存,ok,false,w14,
+03-fault1,8,60日目,配信ソフトが読み直し、第2号に切り替え,ok,false,,cert-11
+03-fault1,9,95日目,旧い証明書の期限を過ぎた日に、もう一度開く,ok,false,,
+03-fault1,10,95日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-fault1,11,95日目,回答：192.168.0.10,ok,true,w9,
+03-fault1,12,95日目,GET /fuji.jpg,ok,false,w6,
+03-fault1,13,95日目,警告：証明書の名前は「old-shop.test」。開いたのは gallery.test,failed,false,w15,cert-11
+03-fault1,14,95日目,応答なし　/fuji.jpg,failed,true,w6,
+03-fault2,1,1日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-fault2,2,1日目,回答：192.168.0.10,ok,true,w9,
+03-fault2,3,1日目,GET /fuji.jpg,ok,false,w6,
+03-fault2,4,1日目,証明書 第1号を提示。gallery.test、期限内,ok,false,w15,nginx-5
+03-fault2,5,1日目,公開する場所から /fuji.jpg を探す,ok,false,w7,
+03-fault2,6,1日目,見つかった,ok,true,w7,
+03-fault2,7,1日目,200　/fuji.jpg,ok,true,w6,
+03-fault2,8,60日目,60日目。認証局に新しい証明書を頼む,ok,false,w13,
+03-fault2,9,60日目,第2号を保存,ok,false,w14,
+03-fault2,10,60日目,配信ソフトはまだ前の証明書を持ったまま,failed,false,,cert-11
+03-fault2,11,95日目,旧い証明書の期限を過ぎた日に、もう一度開く,ok,false,,
+03-fault2,12,95日目,gallery.test の住所を尋ねる,ok,false,w9,
+03-fault2,13,95日目,回答：192.168.0.10,ok,true,w9,
+03-fault2,14,95日目,GET /fuji.jpg,ok,false,w6,
+03-fault2,15,95日目,警告：提示された証明書 第1号は期限切れ（保存版は第2号）,failed,false,w15,nginx-5
+03-fault2,16,95日目,応答なし　/fuji.jpg,failed,true,w6,
+04-start,1,00:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+04-start,2,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-start,3,00:00,405　/api/comments,failed,true,w6,
+04-start,4,00:00,POST /api/comments　「」,ok,false,w6,
+04-start,5,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-start,6,00:00,405　/api/comments,failed,true,w6,
+04-start,7,00:00,GET /api/comments,ok,false,w6,
+04-start,8,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-start,9,00:00,404　/api/comments,failed,true,w6,
+04-reference,1,00:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+04-reference,2,00:00,受付へ転送,ok,false,w20,
+04-reference,3,00:00,メモリに書き込む,ok,false,,app-18
+04-reference,4,00:00,201　受付済,ok,true,w20,
+04-reference,5,00:00,201　/api/comments　受付済,ok,true,w6,
+04-reference,6,00:00,POST /api/comments　「」,ok,false,w6,
+04-reference,7,00:00,受付へ転送,ok,false,w20,
+04-reference,8,00:00,空欄なので断る,ok,false,,app-18
+04-reference,9,00:00,422　空欄は受け付けない,expected,true,w20,
+04-reference,10,00:00,422　/api/comments　空欄は受け付けない,expected,true,w6,
+04-reference,11,00:00,GET /api/comments,ok,false,w6,
+04-reference,12,00:00,受付へ転送,ok,false,w20,
+04-reference,13,00:00,メモリから読む,ok,false,,app-18
+04-reference,14,00:00,200　一覧1件,ok,true,w20,
+04-reference,15,00:00,200　/api/comments　一覧1件,ok,true,w6,
+04-alternative,1,00:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+04-alternative,2,00:00,受付へ転送,ok,false,w20,
+04-alternative,3,00:00,メモリに書き込む,ok,false,,app-19
+04-alternative,4,00:00,201　受付済,ok,true,w20,
+04-alternative,5,00:00,201　/api/comments　受付済,ok,true,w6,
+04-alternative,6,00:00,POST /api/comments　「」,ok,false,w6,
+04-alternative,7,00:00,受付へ転送,ok,false,w20,
+04-alternative,8,00:00,空欄なので断る,ok,false,,app-19
+04-alternative,9,00:00,422　空欄は受け付けない,expected,true,w20,
+04-alternative,10,00:00,422　/api/comments　空欄は受け付けない,expected,true,w6,
+04-alternative,11,00:00,GET /api/comments,ok,false,w6,
+04-alternative,12,00:00,受付へ転送,ok,false,w20,
+04-alternative,13,00:00,メモリから読む,ok,false,,app-19
+04-alternative,14,00:00,200　一覧1件,ok,true,w20,
+04-alternative,15,00:00,200　/api/comments　一覧1件,ok,true,w6,
+04-fault1,1,00:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+04-fault1,2,00:00,受付へ転送,ok,false,w20,
+04-fault1,3,00:00,ライブラリは置いてあるが、待ち受けていない,failed,false,,uvicorn-19
+04-fault1,4,00:00,502　,failed,true,w20,
+04-fault1,5,00:00,502　/api/comments,failed,true,w6,
+04-fault1,6,00:00,POST /api/comments　「」,ok,false,w6,
+04-fault1,7,00:00,受付へ転送,ok,false,w20,
+04-fault1,8,00:00,ライブラリは置いてあるが、待ち受けていない,failed,false,,uvicorn-19
+04-fault1,9,00:00,502　,failed,true,w20,
+04-fault1,10,00:00,502　/api/comments,failed,true,w6,
+04-fault1,11,00:00,GET /api/comments,ok,false,w6,
+04-fault1,12,00:00,受付へ転送,ok,false,w20,
+04-fault1,13,00:00,ライブラリは置いてあるが、待ち受けていない,failed,false,,uvicorn-19
+04-fault1,14,00:00,502　,failed,true,w20,
+04-fault1,15,00:00,502　/api/comments,failed,true,w6,
+04-fault2,1,00:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+04-fault2,2,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-fault2,3,00:00,405　/api/comments,failed,true,w6,
+04-fault2,4,00:00,POST /api/comments　「」,ok,false,w6,
+04-fault2,5,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-fault2,6,00:00,405　/api/comments,failed,true,w6,
+04-fault2,7,00:00,GET /api/comments,ok,false,w6,
+04-fault2,8,00:00,/api も写真と同じ窓口に回された,failed,false,,nginx-5
+04-fault2,9,00:00,404　/api/comments,failed,true,w6,
+05-start,1,18:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+05-start,2,18:00,受付へ転送,ok,false,w20,
+05-start,3,18:00,メモリに書き込む,ok,false,,app-18
+05-start,4,18:00,201　受付済,ok,true,w20,
+05-start,5,18:00,201　/api/comments　受付済,ok,true,w6,
+05-start,6,18:00,POST /api/comments　「来年も見たい」,ok,false,w6,
+05-start,7,18:00,受付へ転送,ok,false,w20,
+05-start,8,18:00,メモリに書き込む,ok,false,,app-18
+05-start,9,18:00,201　受付済,ok,true,w20,
+05-start,10,18:00,201　/api/comments　受付済,ok,true,w6,
+05-start,11,22:00,控えは取られていない,failed,false,,
+05-start,12,22:00,閉店。店内機の電源を切る,expected,false,,server-2
+05-start,13,22:00,メモリ解放,ok,false,,server-2
+05-start,14,22:00,翌朝、再起動,ok,false,,server-2
+05-start,15,08:00,GET /api/comments,ok,false,w6,
+05-start,16,08:00,受付へ転送,ok,false,w20,
+05-start,17,08:00,メモリから読む,ok,false,,app-18
+05-start,18,08:00,200　一覧0件,ok,true,w20,
+05-start,19,08:00,200　/api/comments　一覧0件,ok,true,w6,
+05-reference,1,18:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+05-reference,2,18:00,受付へ転送,ok,false,w20,
+05-reference,3,18:00,PostgreSQLに書き込む,ok,false,w23,app-18
+05-reference,4,18:00,ディスクに確定,ok,false,w24,
+05-reference,5,18:00,201　受付済,ok,true,w20,
+05-reference,6,18:00,201　/api/comments　受付済,ok,true,w6,
+05-reference,7,18:00,POST /api/comments　「来年も見たい」,ok,false,w6,
+05-reference,8,18:00,受付へ転送,ok,false,w20,
+05-reference,9,18:00,PostgreSQLに書き込む,ok,false,w23,app-18
+05-reference,10,18:00,ディスクに確定,ok,false,w24,
+05-reference,11,18:00,201　受付済,ok,true,w20,
+05-reference,12,18:00,201　/api/comments　受付済,ok,true,w6,
+05-reference,13,22:00,データベースの中身を読み出す,ok,false,w26,
+05-reference,14,22:00,控えを別媒体に書く,ok,false,w27,
+05-reference,15,22:00,閉店。店内機の電源を切る,expected,false,,server-2
+05-reference,16,22:00,メモリ解放,ok,false,,server-2
+05-reference,17,22:00,翌朝、再起動,ok,false,,server-2
+05-reference,18,08:00,GET /api/comments,ok,false,w6,
+05-reference,19,08:00,受付へ転送,ok,false,w20,
+05-reference,20,08:00,PostgreSQLから読む,ok,false,w23,app-18
+05-reference,21,08:00,200　一覧2件,ok,true,w20,
+05-reference,22,08:00,200　/api/comments　一覧2件,ok,true,w6,
+05-reference,23,翌週,データベースのディスクが故障。中身は読めない,expected,false,,disk-3
+05-reference,24,翌週,空のデータベースへ控えから復元,ok,false,,disk-21
+05-reference,25,翌週,復元後の一覧2件,ok,false,,postgres-22
+05-alternative,1,18:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+05-alternative,2,18:00,受付へ転送,ok,false,w20,
+05-alternative,3,18:00,MySQLに書き込む,ok,false,w23,app-19
+05-alternative,4,18:00,ディスクに確定,ok,false,w24,
+05-alternative,5,18:00,201　受付済,ok,true,w20,
+05-alternative,6,18:00,201　/api/comments　受付済,ok,true,w6,
+05-alternative,7,18:00,POST /api/comments　「来年も見たい」,ok,false,w6,
+05-alternative,8,18:00,受付へ転送,ok,false,w20,
+05-alternative,9,18:00,MySQLに書き込む,ok,false,w23,app-19
+05-alternative,10,18:00,ディスクに確定,ok,false,w24,
+05-alternative,11,18:00,201　受付済,ok,true,w20,
+05-alternative,12,18:00,201　/api/comments　受付済,ok,true,w6,
+05-alternative,13,22:00,データベースの中身を読み出す,ok,false,w26,
+05-alternative,14,22:00,控えを別媒体に書く,ok,false,w27,
+05-alternative,15,22:00,閉店。店内機の電源を切る,expected,false,,server-2
+05-alternative,16,22:00,メモリ解放,ok,false,,server-2
+05-alternative,17,22:00,翌朝、再起動,ok,false,,server-2
+05-alternative,18,08:00,GET /api/comments,ok,false,w6,
+05-alternative,19,08:00,受付へ転送,ok,false,w20,
+05-alternative,20,08:00,MySQLから読む,ok,false,w23,app-19
+05-alternative,21,08:00,200　一覧2件,ok,true,w20,
+05-alternative,22,08:00,200　/api/comments　一覧2件,ok,true,w6,
+05-alternative,23,翌週,データベースのディスクが故障。中身は読めない,expected,false,,disk-3
+05-alternative,24,翌週,空のデータベースへ控えから復元,ok,false,,disk-21
+05-alternative,25,翌週,復元後の一覧2件,ok,false,,mysql-22
+05-fault1,1,18:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+05-fault1,2,18:00,受付へ転送,ok,false,w20,
+05-fault1,3,18:00,メモリに書き込む,ok,false,,app-18
+05-fault1,4,18:00,201　受付済,ok,true,w20,
+05-fault1,5,18:00,201　/api/comments　受付済,ok,true,w6,
+05-fault1,6,18:00,POST /api/comments　「来年も見たい」,ok,false,w6,
+05-fault1,7,18:00,受付へ転送,ok,false,w20,
+05-fault1,8,18:00,メモリに書き込む,ok,false,,app-18
+05-fault1,9,18:00,201　受付済,ok,true,w20,
+05-fault1,10,18:00,201　/api/comments　受付済,ok,true,w6,
+05-fault1,11,22:00,データベースの中身を読み出す,ok,false,w26,
+05-fault1,12,22:00,控えを別媒体に書く,ok,false,w27,
+05-fault1,13,22:00,閉店。店内機の電源を切る,expected,false,,server-2
+05-fault1,14,22:00,メモリ解放,ok,false,,server-2
+05-fault1,15,22:00,翌朝、再起動,ok,false,,server-2
+05-fault1,16,08:00,GET /api/comments,ok,false,w6,
+05-fault1,17,08:00,受付へ転送,ok,false,w20,
+05-fault1,18,08:00,メモリから読む,ok,false,,app-18
+05-fault1,19,08:00,200　一覧0件,ok,true,w20,
+05-fault1,20,08:00,200　/api/comments　一覧0件,ok,true,w6,
+05-fault2,1,18:00,POST /api/comments　「雪がきれい」,ok,false,w6,
+05-fault2,2,18:00,受付へ転送,ok,false,w20,
+05-fault2,3,18:00,PostgreSQLに書き込む,ok,false,w23,app-18
+05-fault2,4,18:00,ディスクに確定,ok,false,w24,
+05-fault2,5,18:00,201　受付済,ok,true,w20,
+05-fault2,6,18:00,201　/api/comments　受付済,ok,true,w6,
+05-fault2,7,18:00,POST /api/comments　「来年も見たい」,ok,false,w6,
+05-fault2,8,18:00,受付へ転送,ok,false,w20,
+05-fault2,9,18:00,PostgreSQLに書き込む,ok,false,w23,app-18
+05-fault2,10,18:00,ディスクに確定,ok,false,w24,
+05-fault2,11,18:00,201　受付済,ok,true,w20,
+05-fault2,12,18:00,201　/api/comments　受付済,ok,true,w6,
+05-fault2,13,22:00,データベースの中身を読み出す,ok,false,w26,
+05-fault2,14,22:00,控えを写真入りに書く,ok,false,w28,
+05-fault2,15,22:00,閉店。店内機の電源を切る,expected,false,,server-2
+05-fault2,16,22:00,メモリ解放,ok,false,,server-2
+05-fault2,17,22:00,翌朝、再起動,ok,false,,server-2
+05-fault2,18,08:00,GET /api/comments,ok,false,w6,
+05-fault2,19,08:00,受付へ転送,ok,false,w20,
+05-fault2,20,08:00,PostgreSQLから読む,ok,false,w23,app-18
+05-fault2,21,08:00,200　一覧2件,ok,true,w20,
+05-fault2,22,08:00,200　/api/comments　一覧2件,ok,true,w6,
+05-fault2,23,翌週,データベースのディスクが故障。中身は読めない,expected,false,,disk-3
+05-fault2,24,翌週,戻せる控えがない,failed,false,,postgres-22
+06-start,1,開場,POST /api/comments　「雪がきれい」,ok,false,w6,
+06-start,2,開場,受付へ転送,ok,false,w20,
+06-start,3,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-start,4,開場,ディスクに確定,ok,false,w24,
+06-start,5,開場,201　受付済,ok,true,w20,
+06-start,6,開場,201　/api/comments　受付済,ok,true,w6,
+06-start,7,開場,GET /api/comments,ok,false,w6,
+06-start,8,開場,受付へ転送,ok,false,w20,
+06-start,9,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-start,10,開場,200　一覧1件,ok,true,w20,
+06-start,11,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-start,12,開場,GET /api/comments,ok,false,w6,
+06-start,13,開場,受付へ転送,ok,false,w20,
+06-start,14,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-start,15,開場,200　一覧1件,ok,true,w20,
+06-start,16,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-start,17,開場,同じ一覧を、合わせて100回表示。データベースを引いたのは100回,expected,false,,app-18
+06-start,18,開場,POST /api/comments　「来年も見たい」,ok,false,w6,
+06-start,19,開場,受付へ転送,ok,false,w20,
+06-start,20,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-start,21,開場,ディスクに確定,ok,false,w24,
+06-start,22,開場,201　受付済,ok,true,w20,
+06-start,23,開場,201　/api/comments　受付済,ok,true,w6,
+06-start,24,開場,GET /api/comments,ok,false,w6,
+06-start,25,開場,受付へ転送,ok,false,w20,
+06-start,26,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-start,27,開場,200　一覧2件,ok,true,w20,
+06-start,28,開場,200　/api/comments　一覧2件,ok,true,w6,
+06-reference,1,開場,POST /api/comments　「雪がきれい」,ok,false,w6,
+06-reference,2,開場,受付へ転送,ok,false,w20,
+06-reference,3,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-reference,4,開場,ディスクに確定,ok,false,w24,
+06-reference,5,開場,201　受付済,ok,true,w20,
+06-reference,6,開場,201　/api/comments　受付済,ok,true,w6,
+06-reference,7,開場,GET /api/comments,ok,false,w6,
+06-reference,8,開場,受付へ転送,ok,false,w20,
+06-reference,9,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-reference,10,開場,Redisに控えを置く,ok,false,w29,app-18
+06-reference,11,開場,200　一覧1件,ok,true,w20,
+06-reference,12,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-reference,13,開場,GET /api/comments,ok,false,w6,
+06-reference,14,開場,受付へ転送,ok,false,w20,
+06-reference,15,開場,Redisに控えがある。そのまま返す,ok,false,w29,app-18
+06-reference,16,開場,200　一覧1件,ok,true,w20,
+06-reference,17,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-reference,18,開場,同じ一覧を、合わせて100回表示。データベースを引いたのは1回,ok,false,,app-18
+06-reference,19,開場,POST /api/comments　「来年も見たい」,ok,false,w6,
+06-reference,20,開場,受付へ転送,ok,false,w20,
+06-reference,21,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-reference,22,開場,ディスクに確定,ok,false,w24,
+06-reference,23,開場,Redisの控えを捨てる,ok,false,w29,app-18
+06-reference,24,開場,201　受付済,ok,true,w20,
+06-reference,25,開場,201　/api/comments　受付済,ok,true,w6,
+06-reference,26,開場,GET /api/comments,ok,false,w6,
+06-reference,27,開場,受付へ転送,ok,false,w20,
+06-reference,28,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-reference,29,開場,Redisに控えを置く,ok,false,w29,app-18
+06-reference,30,開場,200　一覧2件,ok,true,w20,
+06-reference,31,開場,200　/api/comments　一覧2件,ok,true,w6,
+06-alternative,1,開場,POST /api/comments　「雪がきれい」,ok,false,w6,
+06-alternative,2,開場,受付へ転送,ok,false,w20,
+06-alternative,3,開場,MySQLに書き込む,ok,false,w23,app-19
+06-alternative,4,開場,ディスクに確定,ok,false,w24,
+06-alternative,5,開場,201　受付済,ok,true,w20,
+06-alternative,6,開場,201　/api/comments　受付済,ok,true,w6,
+06-alternative,7,開場,GET /api/comments,ok,false,w6,
+06-alternative,8,開場,受付へ転送,ok,false,w20,
+06-alternative,9,開場,MySQLから読む,ok,false,w23,app-19
+06-alternative,10,開場,アプリのメモリに控えを置く,ok,false,,app-19
+06-alternative,11,開場,200　一覧1件,ok,true,w20,
+06-alternative,12,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-alternative,13,開場,GET /api/comments,ok,false,w6,
+06-alternative,14,開場,受付へ転送,ok,false,w20,
+06-alternative,15,開場,アプリのメモリに控えがある。そのまま返す,ok,false,,app-19
+06-alternative,16,開場,200　一覧1件,ok,true,w20,
+06-alternative,17,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-alternative,18,開場,同じ一覧を、合わせて100回表示。データベースを引いたのは1回,ok,false,,app-19
+06-alternative,19,開場,POST /api/comments　「来年も見たい」,ok,false,w6,
+06-alternative,20,開場,受付へ転送,ok,false,w20,
+06-alternative,21,開場,MySQLに書き込む,ok,false,w23,app-19
+06-alternative,22,開場,ディスクに確定,ok,false,w24,
+06-alternative,23,開場,アプリのメモリの控えを捨てる,ok,false,,app-19
+06-alternative,24,開場,201　受付済,ok,true,w20,
+06-alternative,25,開場,201　/api/comments　受付済,ok,true,w6,
+06-alternative,26,開場,GET /api/comments,ok,false,w6,
+06-alternative,27,開場,受付へ転送,ok,false,w20,
+06-alternative,28,開場,MySQLから読む,ok,false,w23,app-19
+06-alternative,29,開場,アプリのメモリに控えを置く,ok,false,,app-19
+06-alternative,30,開場,200　一覧2件,ok,true,w20,
+06-alternative,31,開場,200　/api/comments　一覧2件,ok,true,w6,
+06-fault1,1,開場,POST /api/comments　「雪がきれい」,ok,false,w6,
+06-fault1,2,開場,受付へ転送,ok,false,w20,
+06-fault1,3,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-fault1,4,開場,ディスクに確定,ok,false,w24,
+06-fault1,5,開場,201　受付済,ok,true,w20,
+06-fault1,6,開場,201　/api/comments　受付済,ok,true,w6,
+06-fault1,7,開場,GET /api/comments,ok,false,w6,
+06-fault1,8,開場,受付へ転送,ok,false,w20,
+06-fault1,9,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-fault1,10,開場,Redisに控えを置く,ok,false,w29,app-18
+06-fault1,11,開場,200　一覧1件,ok,true,w20,
+06-fault1,12,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-fault1,13,開場,GET /api/comments,ok,false,w6,
+06-fault1,14,開場,受付へ転送,ok,false,w20,
+06-fault1,15,開場,Redisに控えがある。そのまま返す,ok,false,w29,app-18
+06-fault1,16,開場,200　一覧1件,ok,true,w20,
+06-fault1,17,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-fault1,18,開場,同じ一覧を、合わせて100回表示。データベースを引いたのは1回,ok,false,,app-18
+06-fault1,19,開場,POST /api/comments　「来年も見たい」,ok,false,w6,
+06-fault1,20,開場,受付へ転送,ok,false,w20,
+06-fault1,21,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-fault1,22,開場,ディスクに確定,ok,false,w24,
+06-fault1,23,開場,Redisの控えは、感想が増える前のまま,ok,false,,app-18
+06-fault1,24,開場,201　受付済,ok,true,w20,
+06-fault1,25,開場,201　/api/comments　受付済,ok,true,w6,
+06-fault1,26,開場,GET /api/comments,ok,false,w6,
+06-fault1,27,開場,受付へ転送,ok,false,w20,
+06-fault1,28,開場,Redisに控えがある。そのまま返す,ok,false,w29,app-18
+06-fault1,29,開場,200　一覧1件,ok,true,w20,
+06-fault1,30,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-fault2,1,開場,POST /api/comments　「雪がきれい」,ok,false,w6,
+06-fault2,2,開場,受付へ転送,ok,false,w20,
+06-fault2,3,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-fault2,4,開場,ディスクに確定,ok,false,w24,
+06-fault2,5,開場,201　受付済,ok,true,w20,
+06-fault2,6,開場,201　/api/comments　受付済,ok,true,w6,
+06-fault2,7,開場,GET /api/comments,ok,false,w6,
+06-fault2,8,開場,受付へ転送,ok,false,w20,
+06-fault2,9,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-fault2,10,開場,Redisに控えを置く,ok,false,w29,app-18
+06-fault2,11,開場,200　一覧1件,ok,true,w20,
+06-fault2,12,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-fault2,13,開場,GET /api/comments,ok,false,w6,
+06-fault2,14,開場,受付へ転送,ok,false,w20,
+06-fault2,15,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-fault2,16,開場,Redisに控えを置く,ok,false,w29,app-18
+06-fault2,17,開場,200　一覧1件,ok,true,w20,
+06-fault2,18,開場,200　/api/comments　一覧1件,ok,true,w6,
+06-fault2,19,開場,同じ一覧を、合わせて100回表示。データベースを引いたのは100回,expected,false,,app-18
+06-fault2,20,開場,POST /api/comments　「来年も見たい」,ok,false,w6,
+06-fault2,21,開場,受付へ転送,ok,false,w20,
+06-fault2,22,開場,PostgreSQLに書き込む,ok,false,w23,app-18
+06-fault2,23,開場,ディスクに確定,ok,false,w24,
+06-fault2,24,開場,Redisの控えを捨てる,ok,false,w29,app-18
+06-fault2,25,開場,201　受付済,ok,true,w20,
+06-fault2,26,開場,201　/api/comments　受付済,ok,true,w6,
+06-fault2,27,開場,GET /api/comments,ok,false,w6,
+06-fault2,28,開場,受付へ転送,ok,false,w20,
+06-fault2,29,開場,PostgreSQLから読む,ok,false,w23,app-18
+06-fault2,30,開場,Redisに控えを置く,ok,false,w29,app-18
+06-fault2,31,開場,200　一覧2件,ok,true,w20,
+06-fault2,32,開場,200　/api/comments　一覧2件,ok,true,w6,
+07-start,1,14:00,POST /api/originals　「原版1000枚」,ok,false,w6,
+07-start,2,14:00,受付へ転送,ok,false,w20,
+07-start,3,14:00,千枚を受け取ったその場で、見本を作り始める,failed,false,,app-18
+07-start,4,14:00,504　,failed,true,w20,
+07-start,5,14:00,504　/api/originals,failed,true,w6,
+07-reference,1,14:00,POST /api/originals　「原版1000枚」,ok,false,w6,
+07-reference,2,14:00,受付へ転送,ok,false,w20,
+07-reference,3,14:00,原版1000枚をディスクにしまう,ok,false,w30,
+07-reference,4,14:00,RabbitMQに受付票を1000枚入れる,ok,false,w32,
+07-reference,5,14:00,202　1000枚を受け付けた,ok,true,w20,
+07-reference,6,14:00,202　/api/originals　1000枚を受け付けた,ok,true,w6,
+07-reference,7,14:01,RabbitMQが一度止まり、すぐ動き出す,expected,false,,rabbit-31
+07-reference,8,14:01,Workerが受付票を1枚ずつ取り、毎分100枚の見本を作る,ok,false,w34,
+07-reference,9,14:01,原版を読み、見本を保存,ok,false,w35,
+07-reference,10,14:05,500枚目を作っている途中で、Workerが止まる,expected,false,,worker-33
+07-reference,11,14:05,500枚目の受付票が残っている。もう一度取り直す,ok,false,w34,
+07-reference,12,14:07,700枚目の受付票が、もう一度届く,ok,true,w34,
+07-reference,13,14:07,700枚目は同じ番号に上書き。見本は増えない,ok,false,w35,
+07-reference,14,14:11,見本は1000枚,ok,false,,worker-33
+07-alternative,1,14:00,POST /api/originals　「原版1000枚」,ok,false,w6,
+07-alternative,2,14:00,受付へ転送,ok,false,w20,
+07-alternative,3,14:00,原版1000枚をディスクにしまう,ok,false,w28,
+07-alternative,4,14:00,MySQLに受付票を1000枚入れる,ok,false,w23,
+07-alternative,5,14:00,202　1000枚を受け付けた,ok,true,w20,
+07-alternative,6,14:00,202　/api/originals　1000枚を受け付けた,ok,true,w6,
+07-alternative,7,14:01,MySQLが一度止まり、すぐ動き出す,expected,false,,mysql-22
+07-alternative,8,14:01,Workerが受付票を1枚ずつ取り、毎分100枚の見本を作る,ok,false,w30,
+07-alternative,9,14:01,原版を読み、見本を保存,ok,false,w31,
+07-alternative,10,14:05,500枚目を作っている途中で、Workerが止まる,expected,false,,worker-29
+07-alternative,11,14:05,500枚目の受付票が残っている。もう一度取り直す,ok,false,w30,
+07-alternative,12,14:07,700枚目の受付票が、もう一度届く,ok,true,w30,
+07-alternative,13,14:07,700枚目は同じ番号に上書き。見本は増えない,ok,false,w31,
+07-alternative,14,14:11,見本は1000枚,ok,false,,worker-29
+07-fault1,1,14:00,POST /api/originals　「原版1000枚」,ok,false,w6,
+07-fault1,2,14:00,受付へ転送,ok,false,w20,
+07-fault1,3,14:00,原版1000枚をディスクにしまう,ok,false,w30,
+07-fault1,4,14:00,RabbitMQに受付票を1000枚入れる,ok,false,w32,
+07-fault1,5,14:00,202　1000枚を受け付けた,ok,true,w20,
+07-fault1,6,14:00,202　/api/originals　1000枚を受け付けた,ok,true,w6,
+07-fault1,7,14:01,RabbitMQが一度止まり、すぐ動き出す,expected,false,,rabbit-31
+07-fault1,8,14:01,Workerが受付票を1枚ずつ取り、毎分100枚の見本を作る,ok,false,w34,
+07-fault1,9,14:01,原版を読み、見本を保存,ok,false,w35,
+07-fault1,10,14:05,500枚目を作っている途中で、Workerが止まる,expected,false,,worker-33
+07-fault1,11,14:05,500枚目は「終わりました」と伝えたあと。受付票はもうない,failed,false,w34,
+07-fault1,12,14:11,見本は999枚,failed,false,,worker-33
+07-fault2,1,14:00,POST /api/originals　「原版1000枚」,ok,false,w6,
+07-fault2,2,14:00,受付へ転送,ok,false,w20,
+07-fault2,3,14:00,原版1000枚をディスクにしまう,ok,false,w30,
+07-fault2,4,14:00,RabbitMQに受付票を1000枚入れる,ok,false,w32,
+07-fault2,5,14:00,202　1000枚を受け付けた,ok,true,w20,
+07-fault2,6,14:00,202　/api/originals　1000枚を受け付けた,ok,true,w6,
+07-fault2,7,14:01,RabbitMQが一度止まり、すぐ動き出す,expected,false,,rabbit-31
+07-fault2,8,14:01,Workerが受付票を1枚ずつ取り、毎分100枚の見本を作る,ok,false,w34,
+07-fault2,9,14:01,原版を読み、見本を保存,ok,false,w35,
+07-fault2,10,14:05,500枚目を作っている途中で、Workerが止まる,expected,false,,worker-33
+07-fault2,11,14:05,500枚目の受付票が残っている。もう一度取り直す,ok,false,w34,
+07-fault2,12,14:07,700枚目の受付票が、もう一度届く,ok,true,w34,
+07-fault2,13,14:07,700枚目の見本を、別の名前でもう1枚保存,failed,false,w35,
+07-fault2,14,14:11,見本は1001枚,failed,false,,worker-33
+08-start,1,23:59,GET /fuji.jpg,ok,false,w6,
+08-start,2,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-start,3,23:59,見つかった,ok,true,w7,
+08-start,4,23:59,200　/fuji.jpg,ok,true,w6,
+08-start,5,23:59,GET /fuji.jpg,ok,false,w6,
+08-start,6,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-start,7,23:59,見つかった,ok,true,w7,
+08-start,8,23:59,200　/fuji.jpg,ok,true,w6,
+08-start,9,00:00,GET /fuji.jpg,ok,false,w6,
+08-start,10,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-start,11,00:00,見つかった,ok,true,w7,
+08-start,12,00:00,200　/fuji.jpg,ok,true,w6,
+08-start,13,00:00,お客さんが見た記録が、どこにも残っていない,failed,false,,nginx-5
+08-start,14,06:00,朝6時になっても、だれも集計を始めない,failed,false,,
+08-reference,1,23:59,GET /fuji.jpg,ok,false,w6,
+08-reference,2,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-reference,3,23:59,見つかった,ok,true,w7,
+08-reference,4,23:59,閲覧を1件記録,ok,false,w39,
+08-reference,5,23:59,200　/fuji.jpg,ok,true,w6,
+08-reference,6,23:59,GET /fuji.jpg,ok,false,w6,
+08-reference,7,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-reference,8,23:59,見つかった,ok,true,w7,
+08-reference,9,23:59,閲覧を1件記録,ok,false,w39,
+08-reference,10,23:59,200　/fuji.jpg,ok,true,w6,
+08-reference,11,00:00,GET /fuji.jpg,ok,false,w6,
+08-reference,12,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-reference,13,00:00,見つかった,ok,true,w7,
+08-reference,14,00:00,閲覧を1件記録,ok,false,w39,
+08-reference,15,00:00,200　/fuji.jpg,ok,true,w6,
+08-reference,16,06:00,日本時間の朝6時,ok,false,,cron-38
+08-reference,17,06:00,集計を始める,ok,false,w40,
+08-reference,18,06:00,前の日の閲覧だけを数える。2件,ok,false,w41,
+08-reference,19,06:00,その日の報告を保存,ok,false,w42,
+08-reference,20,06:00,念のため、同じ日の集計をもう一度,ok,false,w40,
+08-reference,21,06:00,同じ日の報告を書き直す,ok,false,w42,
+08-alternative,1,23:59,GET /fuji.jpg,ok,false,w6,
+08-alternative,2,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-alternative,3,23:59,見つかった,ok,true,w7,
+08-alternative,4,23:59,閲覧を1件記録,ok,false,w34,
+08-alternative,5,23:59,200　/fuji.jpg,ok,true,w6,
+08-alternative,6,23:59,GET /fuji.jpg,ok,false,w6,
+08-alternative,7,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-alternative,8,23:59,見つかった,ok,true,w7,
+08-alternative,9,23:59,閲覧を1件記録,ok,false,w34,
+08-alternative,10,23:59,200　/fuji.jpg,ok,true,w6,
+08-alternative,11,00:00,GET /fuji.jpg,ok,false,w6,
+08-alternative,12,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-alternative,13,00:00,見つかった,ok,true,w7,
+08-alternative,14,00:00,閲覧を1件記録,ok,false,w34,
+08-alternative,15,00:00,200　/fuji.jpg,ok,true,w6,
+08-alternative,16,06:00,日本時間の朝6時,ok,false,,cron-13
+08-alternative,17,06:00,集計を始める,ok,false,w35,
+08-alternative,18,06:00,前の日の閲覧だけを数える。2件,ok,false,w36,
+08-alternative,19,06:00,その日の報告を保存,ok,false,w37,
+08-alternative,20,06:00,念のため、同じ日の集計をもう一度,ok,false,w35,
+08-alternative,21,06:00,同じ日の報告を書き直す,ok,false,w37,
+08-fault1,1,23:59,GET /fuji.jpg,ok,false,w6,
+08-fault1,2,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault1,3,23:59,見つかった,ok,true,w7,
+08-fault1,4,23:59,閲覧を1件記録,ok,false,w39,
+08-fault1,5,23:59,200　/fuji.jpg,ok,true,w6,
+08-fault1,6,23:59,GET /fuji.jpg,ok,false,w6,
+08-fault1,7,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault1,8,23:59,見つかった,ok,true,w7,
+08-fault1,9,23:59,閲覧を1件記録,ok,false,w39,
+08-fault1,10,23:59,200　/fuji.jpg,ok,true,w6,
+08-fault1,11,00:00,GET /fuji.jpg,ok,false,w6,
+08-fault1,12,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault1,13,00:00,見つかった,ok,true,w7,
+08-fault1,14,00:00,閲覧を1件記録,ok,false,w39,
+08-fault1,15,00:00,200　/fuji.jpg,ok,true,w6,
+08-fault1,16,15:00,UTCの6時。日本ではもう午後3時,failed,false,,cron-38
+08-fault1,17,15:00,集計を始める,ok,false,w40,
+08-fault1,18,15:00,前の日の閲覧だけを数える。2件,ok,false,w41,
+08-fault1,19,15:00,その日の報告を保存,ok,false,w42,
+08-fault1,20,15:00,念のため、同じ日の集計をもう一度,ok,false,w40,
+08-fault1,21,15:00,同じ日の報告を書き直す,ok,false,w42,
+08-fault2,1,23:59,GET /fuji.jpg,ok,false,w6,
+08-fault2,2,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault2,3,23:59,見つかった,ok,true,w7,
+08-fault2,4,23:59,閲覧を1件記録,ok,false,w39,
+08-fault2,5,23:59,200　/fuji.jpg,ok,true,w6,
+08-fault2,6,23:59,GET /fuji.jpg,ok,false,w6,
+08-fault2,7,23:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault2,8,23:59,見つかった,ok,true,w7,
+08-fault2,9,23:59,閲覧を1件記録,ok,false,w39,
+08-fault2,10,23:59,200　/fuji.jpg,ok,true,w6,
+08-fault2,11,00:00,GET /fuji.jpg,ok,false,w6,
+08-fault2,12,00:00,公開する場所から /fuji.jpg を探す,ok,false,w7,
+08-fault2,13,00:00,見つかった,ok,true,w7,
+08-fault2,14,00:00,閲覧を1件記録,ok,false,w39,
+08-fault2,15,00:00,200　/fuji.jpg,ok,true,w6,
+08-fault2,16,06:00,日本時間の朝6時,ok,false,,cron-38
+08-fault2,17,06:00,集計を始める,ok,false,w40,
+08-fault2,18,06:00,前の日の閲覧だけを数える。2件,ok,false,w41,
+08-fault2,19,06:00,その日の報告を保存,ok,false,w42,
+08-fault2,20,06:00,念のため、同じ日の集計をもう一度,ok,false,w40,
+08-fault2,21,06:00,前の報告に、もう一度足してしまう,failed,false,w42,
+09-start,1,02:59,GET /fuji.jpg,ok,false,w6,
+09-start,2,02:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+09-start,3,02:59,見つかった,ok,true,w7,
+09-start,4,02:59,閲覧を1件記録,ok,false,w39,
+09-start,5,02:59,200　/fuji.jpg,ok,true,w6,
+09-start,6,02:59,直前の記録は、展示機の中にしかない,failed,false,,server-2
+09-start,7,03:00:00,展示機が止まる,expected,false,,server-2
+09-start,8,03:00:00,展示機を見張っている部品がない,failed,false,,server-2
+09-reference,1,02:59,GET /fuji.jpg,ok,false,w6,
+09-reference,2,02:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+09-reference,3,02:59,見つかった,ok,true,w7,
+09-reference,4,02:59,閲覧を1件記録,ok,false,w39,
+09-reference,5,02:59,200　/fuji.jpg,ok,true,w6,
+09-reference,6,02:59,記録を展示機のLog Storeから読む,ok,false,w53,
+09-reference,7,02:59,別の機械のLog Storeへ1件送る,ok,false,w54,
+09-reference,8,03:00:00,展示機が止まる,expected,false,,server-2
+09-reference,9,03:00:30,1回目の確認。返事がない,expected,false,w47,prometheus-45
+09-reference,10,03:01:00,2回目の確認。返事がない,expected,false,w47,prometheus-45
+09-reference,11,03:01:00,グラフの線が、ここで途切れる,ok,false,,grafana-49
+09-reference,12,03:01:00,展示機が止まったと伝える,ok,false,w48,
+09-reference,13,03:01:15,店主の電話が鳴る,ok,false,,alertmanager-46
+09-alternative,1,02:59,GET /fuji.jpg,ok,false,w6,
+09-alternative,2,02:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+09-alternative,3,02:59,見つかった,ok,true,w7,
+09-alternative,4,02:59,閲覧を1件記録,ok,false,w34,
+09-alternative,5,02:59,200　/fuji.jpg,ok,true,w6,
+09-alternative,6,02:59,記録を展示機のLog Storeから読む,ok,false,w46,
+09-alternative,7,02:59,別の機械のLog Storeへ1件送る,ok,false,w47,
+09-alternative,8,03:00:00,展示機が止まる,expected,false,,server-2
+09-alternative,9,03:00:30,1回目の確認。返事がない,expected,false,w42,prometheus-40
+09-alternative,10,03:01:00,2回目の確認。返事がない,expected,false,w42,prometheus-40
+09-alternative,11,03:01:00,展示機が止まったと伝える,ok,false,w43,
+09-alternative,12,03:01:15,店主の電話が鳴る,ok,false,,alertmanager-41
+09-fault1,1,02:59,GET /fuji.jpg,ok,false,w6,
+09-fault1,2,02:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+09-fault1,3,02:59,見つかった,ok,true,w7,
+09-fault1,4,02:59,閲覧を1件記録,ok,false,w39,
+09-fault1,5,02:59,200　/fuji.jpg,ok,true,w6,
+09-fault1,6,02:59,記録を展示機のLog Storeから読む,ok,false,w53,
+09-fault1,7,02:59,別の機械のLog Storeへ1件送る,ok,false,w54,
+09-fault1,8,03:00:00,展示機が止まる,expected,false,,server-2
+09-fault1,9,03:00:30,1回目の確認。返事がない,expected,false,w47,prometheus-45
+09-fault1,10,03:01:00,2回目の確認。返事がない,expected,false,w47,prometheus-45
+09-fault1,11,03:01:00,グラフの線が、ここで途切れる,ok,false,,grafana-49
+09-fault1,12,03:01:00,展示機が止まったと伝える,ok,false,w48,
+09-fault1,13,03:01:00,知らせる相手が決まっていない,failed,false,,alertmanager-46
+09-fault2,1,02:59,GET /fuji.jpg,ok,false,w6,
+09-fault2,2,02:59,公開する場所から /fuji.jpg を探す,ok,false,w7,
+09-fault2,3,02:59,見つかった,ok,true,w7,
+09-fault2,4,02:59,閲覧を1件記録,ok,false,w39,
+09-fault2,5,02:59,200　/fuji.jpg,ok,true,w6,
+09-fault2,6,02:59,記録を展示機のLog Storeから読む,ok,false,w53,
+09-fault2,7,02:59,別の機械のLog Storeへ1件送る,ok,false,w54,
+09-fault2,8,03:00:00,展示機が止まる,expected,false,,server-2
+09-fault2,9,03:00:00,見張り役も同じ機械の中。一緒に止まった,failed,false,,prometheus-45
+10-start,1,1日目,新しい感想欄を、空の予備機に入れる,ok,false,,server-55
+10-start,2,1日目,感想欄を動かす入れ物がない,failed,false,,server-55
+10-reference,1,1日目,新しい感想欄を、空の予備機に入れる,ok,false,,server-55
+10-reference,2,1日目,書いてある通りの部品で、イメージを作る,ok,false,w63,
+10-reference,3,1日目,指紋 sha256:7c1e… の版を取り出す,ok,true,w59,
+10-reference,4,1日目,起動。これまでの感想2件と写真を読み込む,ok,false,w60,container-58
+10-reference,5,2日目,コンテナを消して、もう一度作る,expected,false,,container-58
+10-reference,6,2日目,昨日と同じ指紋の版が、同じ設定で起動,ok,false,,container-58
+10-reference,7,2日目,外のディスクから、感想2件と写真を読む,ok,false,w60,
+10-alternative,1,1日目,新しい感想欄を、空の予備機に入れる,ok,false,,server-48
+10-alternative,2,1日目,指紋 sha256:7c1e… の版を取り出す,ok,true,w52,
+10-alternative,3,1日目,起動。これまでの感想2件と写真を読み込む,ok,false,w53,container-51
+10-alternative,4,2日目,コンテナを消して、もう一度作る,expected,false,,container-51
+10-alternative,5,2日目,昨日と同じ指紋の版が、同じ設定で起動,ok,false,,container-51
+10-alternative,6,2日目,外のディスクから、感想2件と写真を読む,ok,false,w53,
+10-fault1,1,1日目,新しい感想欄を、空の予備機に入れる,ok,false,,server-55
+10-fault1,2,1日目,書いてある通りの部品で、イメージを作る,ok,false,w63,
+10-fault1,3,1日目,latest の版を取り出す,ok,true,w59,
+10-fault1,4,1日目,起動。これまでの感想2件と写真を読み込む,ok,false,w60,container-58
+10-fault1,5,2日目,コンテナを消して、もう一度作る,expected,false,,container-58
+10-fault1,6,2日目,latest が、昨日と違う版を指していた,failed,true,w59,container-58
+10-fault1,7,2日目,外のディスクから、感想2件と写真を読む,ok,false,w60,
+10-fault2,1,1日目,新しい感想欄を、空の予備機に入れる,ok,false,,server-55
+10-fault2,2,1日目,書いてある通りの部品で、イメージを作る,ok,false,w63,
+10-fault2,3,1日目,指紋 sha256:7c1e… の版を取り出す,ok,true,w59,
+10-fault2,4,1日目,起動。これまでの感想2件と写真を読み込む,ok,false,,container-58
+10-fault2,5,2日目,コンテナを消して、もう一度作る,expected,false,,container-58
+10-fault2,6,2日目,昨日と同じ指紋の版が、同じ設定で起動,ok,false,,container-58
+10-fault2,7,2日目,感想と写真は、消したコンテナの中にあった,failed,false,,container-58
+11-start,1,22:00,原稿は、店主のPCの中にしかない,failed,false,,pc-64
+11-reference,1,22:00,店主が「下書き」を下書きの枝に届ける,ok,false,w70,
+11-reference,2,22:00,届いたと知らせる,ok,false,w71,
+11-reference,3,22:00,校了の枝ではないので、何もしない,ok,false,,actions-69
+11-reference,4,22:20,店主が「誤字のある校了版」を校了の枝に届ける,ok,false,w70,
+11-reference,5,22:20,届いたと知らせる,ok,false,w71,
+11-reference,6,22:20,テストに落ちた,expected,false,,actions-69
+11-reference,7,22:20,落ちた版は公開しない,ok,false,,actions-69
+11-reference,8,22:40,店主が「直した校了版」を校了の枝に届ける,ok,false,w70,
+11-reference,9,22:41,店主がPCを閉じて帰る,ok,false,,pc-64
+11-reference,10,22:41,届いたと知らせる,ok,false,w71,
+11-reference,11,22:41,テストに合格,ok,false,,actions-69
+11-reference,12,22:41,「直した校了版」を公開,ok,false,w72,
+11-alternative,1,22:00,店主が「下書き」を下書きの枝に届ける,ok,false,w60,
+11-alternative,2,22:00,届いたと知らせる,ok,false,w61,
+11-alternative,3,22:00,校了の枝ではないので、何もしない,ok,false,,jenkins-59
+11-alternative,4,22:20,店主が「誤字のある校了版」を校了の枝に届ける,ok,false,w60,
+11-alternative,5,22:20,届いたと知らせる,ok,false,w61,
+11-alternative,6,22:20,テストに落ちた,expected,false,,jenkins-59
+11-alternative,7,22:20,落ちた版は公開しない,ok,false,,jenkins-59
+11-alternative,8,22:40,店主が「直した校了版」を校了の枝に届ける,ok,false,w60,
+11-alternative,9,22:41,店主がPCを閉じて帰る,ok,false,,pc-54
+11-alternative,10,22:41,届いたと知らせる,ok,false,w61,
+11-alternative,11,22:41,テストに合格,ok,false,,jenkins-59
+11-alternative,12,22:41,「直した校了版」を公開,ok,false,w62,
+11-fault1,1,22:00,店主が「下書き」を下書きの枝に届ける,ok,false,w70,
+11-fault1,2,22:00,届いたと知らせる,ok,false,w71,
+11-fault1,3,22:00,テストに合格,ok,false,,actions-69
+11-fault1,4,22:00,「下書き」を公開,failed,false,w72,
+11-fault1,5,22:20,店主が「誤字のある校了版」を校了の枝に届ける,ok,false,w70,
+11-fault1,6,22:20,届いたと知らせる,ok,false,w71,
+11-fault1,7,22:20,テストに落ちた,expected,false,,actions-69
+11-fault1,8,22:20,落ちた版は公開しない,ok,false,,actions-69
+11-fault1,9,22:40,店主が「直した校了版」を校了の枝に届ける,ok,false,w70,
+11-fault1,10,22:41,店主がPCを閉じて帰る,ok,false,,pc-64
+11-fault1,11,22:41,届いたと知らせる,ok,false,w71,
+11-fault1,12,22:41,テストに合格,ok,false,,actions-69
+11-fault1,13,22:41,「直した校了版」を公開,ok,false,w72,
+11-fault2,1,22:00,店主が「下書き」を下書きの枝に届ける,ok,false,w70,
+11-fault2,2,22:00,届いたと知らせる,ok,false,w71,
+11-fault2,3,22:00,校了の枝ではないので、何もしない,ok,false,,actions-69
+11-fault2,4,22:20,店主が「誤字のある校了版」を校了の枝に届ける,ok,false,w70,
+11-fault2,5,22:20,届いたと知らせる,ok,false,w71,
+11-fault2,6,22:20,テストに落ちた,expected,false,,actions-69
+11-fault2,7,22:20,落ちた版は公開しない,ok,false,,actions-69
+11-fault2,8,22:40,店主が「直した校了版」を校了の枝に届ける,ok,false,w70,
+11-fault2,9,22:41,店主がPCを閉じて帰る,ok,false,,pc-64
+11-fault2,10,22:41,届いたと知らせる,ok,false,w71,
+11-fault2,11,22:41,テストに合格,ok,false,,actions-69
+11-fault2,12,22:41,公開の直前に作り直す。部品が一つ新しくなった,failed,false,,actions-69
+11-fault2,13,22:41,「直した校了版」を公開,ok,false,w72,
+12-start,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
+12-start,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
+12-start,3,机の上,WebUI から DNS Server　左へ戻る,failed,false,w9,
+12-start,4,机の上,PostgreSQL から Disk（写真入り）　左へ戻る,failed,false,w24,
+12-start,5,机の上,Worker から Disk（写真入り）　左へ戻る,failed,false,w35,
+12-start,6,机の上,Fluent Bit から Log Store　左へ戻る,failed,false,w54,
+12-start,7,机の上,NGINX から Disk（写真入り）　左へ戻る,failed,false,w7,
+12-start,8,机の上,Backup から Disk（別媒体）　左へ戻る,failed,false,w27,
+12-start,9,机の上,App Logic から Disk（写真入り）　左へ戻る,failed,false,w30,
+12-start,10,机の上,Report から Disk（写真入り）　左へ戻る,failed,false,w42,
+12-start,11,机の上,Git から GitHub　右へ進む,ok,false,w70,
+12-start,12,机の上,Certbot から CA　左へ戻る,failed,false,w13,
+12-start,13,机の上,GitHub から Actions　右へ進む,ok,false,w71,
+12-start,14,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
+12-start,15,机の上,Docker から Disk（写真入り）　左へ戻る,failed,false,w60,
+12-start,16,机の上,Actions から Docker　左へ戻る,failed,false,w72,
+12-start,17,机の上,Dockerfile から OCI Image　左へ戻る,failed,false,w63,
+12-start,18,枠の中,12本のうち5本が右へ進む,failed,false,,server-2
+12-start,19,枠の中,Backup から PostgreSQL　左か真上・真下へ進む,failed,false,w26,
+12-start,20,枠の中,NGINX から Log Store　左か真上・真下へ進む,failed,false,w39,
+12-start,21,枠の中,App Logic から PostgreSQL　左か真上・真下へ進む,failed,false,w23,
+12-start,22,枠の中,App Logic から Redis　左か真上・真下へ進む,failed,false,w29,
+12-start,23,枠の中,Report から Log Store　左か真上・真下へ進む,failed,false,w41,
+12-start,24,枠の中,Certbot から TLS Cert　左か真上・真下へ進む,failed,false,w14,
+12-start,25,枠の中,cron から Report　左か真上・真下へ進む,failed,false,w40,
+12-start,26,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
+12-reference,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
+12-reference,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
+12-reference,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
+12-reference,4,机の上,Git から GitHub　右へ進む,ok,false,w70,
+12-reference,5,机の上,GitHub から Actions　右へ進む,ok,false,w71,
+12-reference,6,机の上,NGINX から Disk（写真入り）　右へ進む,ok,false,w7,
+12-reference,7,机の上,Certbot から CA　右へ進む,ok,false,w13,
+12-reference,8,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
+12-reference,9,机の上,Worker から Disk（写真入り）　右へ進む,ok,false,w35,
+12-reference,10,机の上,Report から Disk（写真入り）　右へ進む,ok,false,w42,
+12-reference,11,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w54,
+12-reference,12,机の上,App Logic から Disk（写真入り）　右へ進む,ok,false,w30,
+12-reference,13,机の上,PostgreSQL から Disk（写真入り）　右へ進む,ok,false,w24,
+12-reference,14,机の上,Actions から Docker　右へ進む,ok,false,w72,
+12-reference,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
+12-reference,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
+12-reference,17,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w60,
+12-reference,18,枠の中,12本のうち12本が右へ進む,ok,false,,server-2
+12-reference,19,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
+12-alternative,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
+12-alternative,2,机の上,WebUI から Local Server　右へ進む,ok,false,w6,
+12-alternative,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
+12-alternative,4,机の上,Git から GitHub　右へ進む,ok,false,w60,
+12-alternative,5,机の上,GitHub から Jenkins　右へ進む,ok,false,w61,
+12-alternative,6,机の上,Apache から Disk（写真入り）　右へ進む,ok,false,w7,
+12-alternative,7,机の上,Certbot から CA　右へ進む,ok,false,w14,
+12-alternative,8,机の上,App Logic から Disk（写真入り）　右へ進む,ok,false,w28,
+12-alternative,9,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
+12-alternative,10,机の上,Worker から Disk（写真入り）　右へ進む,ok,false,w31,
+12-alternative,11,机の上,Report から Disk（写真入り）　右へ進む,ok,false,w37,
+12-alternative,12,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w47,
+12-alternative,13,机の上,MySQL から Disk（写真入り）　右へ進む,ok,false,w24,
+12-alternative,14,机の上,Jenkins から Docker　右へ進む,ok,false,w62,
+12-alternative,15,机の上,Docker から OCI Image　右へ進む,ok,false,w52,
+12-alternative,16,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w53,
+12-alternative,17,枠の中,10本のうち10本が右へ進む,ok,false,,server-2
+12-alternative,18,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
+12-fault1,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
+12-fault1,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
+12-fault1,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
+12-fault1,4,机の上,Git から GitHub　右へ進む,ok,false,w70,
+12-fault1,5,机の上,GitHub から Actions　右へ進む,ok,false,w71,
+12-fault1,6,机の上,NGINX から Disk（写真入り）　左へ戻る,failed,false,w7,
+12-fault1,7,机の上,Certbot から CA　右へ進む,ok,false,w13,
+12-fault1,8,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
+12-fault1,9,机の上,Worker から Disk（写真入り）　左へ戻る,failed,false,w35,
+12-fault1,10,机の上,Report から Disk（写真入り）　左へ戻る,failed,false,w42,
+12-fault1,11,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w54,
+12-fault1,12,机の上,App Logic から Disk（写真入り）　左へ戻る,failed,false,w30,
+12-fault1,13,机の上,PostgreSQL から Disk（写真入り）　左へ戻る,failed,false,w24,
+12-fault1,14,机の上,Actions から Docker　右へ進む,ok,false,w72,
+12-fault1,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
+12-fault1,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
+12-fault1,17,机の上,Docker から Disk（写真入り）　左へ戻る,failed,false,w60,
+12-fault1,18,枠の中,12本のうち12本が右へ進む,ok,false,,server-2
+12-fault1,19,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
+12-fault2,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
+12-fault2,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
+12-fault2,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
+12-fault2,4,机の上,Git から GitHub　右へ進む,ok,false,w70,
+12-fault2,5,机の上,GitHub から Actions　右へ進む,ok,false,w71,
+12-fault2,6,机の上,NGINX から Disk（写真入り）　右へ進む,ok,false,w7,
+12-fault2,7,机の上,Certbot から CA　右へ進む,ok,false,w13,
+12-fault2,8,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
+12-fault2,9,机の上,Worker から Disk（写真入り）　右へ進む,ok,false,w35,
+12-fault2,10,机の上,Report から Disk（写真入り）　右へ進む,ok,false,w42,
+12-fault2,11,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w54,
+12-fault2,12,机の上,App Logic から Disk（写真入り）　右へ進む,ok,false,w30,
+12-fault2,13,机の上,PostgreSQL から Disk（写真入り）　右へ進む,ok,false,w24,
+12-fault2,14,机の上,Actions から Docker　右へ進む,ok,false,w72,
+12-fault2,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
+12-fault2,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
+12-fault2,17,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w60,
+12-fault2,18,枠の中,11本のうち11本が右へ進む,ok,false,,server-2
+12-fault2,19,照合,並べ替える前と、部品か設定か線が違う,failed,false,,server-2
+M01-start,1,予備機,店の外に、動く機械がない,failed,false,,vpc-22
+M01-reference,1,予備機,展示一式を取り出して起動,ok,true,w47,container-44
+M01-reference,2,予備機,店の写真と感想2件を写す,ok,false,w48,
+M01-reference,3,予備機,予備機を止めて、もう一度動かす,expected,false,,ec2-41
+M01-reference,4,予備機,写真と感想2件を、外付けのディスクから読む,ok,true,w48,
+M01-reference,5,毎秒150件,毎秒80件ずつ返す。10秒で700件が残る,ok,false,,container-44
+M01-reference,6,06:00,朝の報告は、店の展示機だけが送る,ok,false,,container-44
+M01-fault1,1,予備機,展示一式を取り出して起動,ok,true,w47,container-44
+M01-fault1,2,予備機,店で動いている11の版と、違う版が来た,failed,false,,image-6
+M01-fault1,3,予備機,店の写真と感想2件を写す,ok,false,w48,
+M01-fault1,4,予備機,予備機を止めて、もう一度動かす,expected,false,,ec2-41
+M01-fault1,5,予備機,写真と感想2件を、外付けのディスクから読む,ok,true,w48,
+M01-fault1,6,06:00,朝の報告は、店の展示機だけが送る,ok,false,,container-44
+M01-fault2,1,予備機,展示一式を取り出して起動,ok,true,w47,container-44
+M01-fault2,2,予備機,店の写真と感想2件を写す,ok,false,w48,
+M01-fault2,3,予備機,予備機を止めて、もう一度動かす,expected,false,,ec2-41
+M01-fault2,4,予備機,写真も感想も残っていない,failed,false,,container-44
+M01-fault2,5,毎秒150件,毎秒80件ずつ返す。10秒で700件が残る,ok,false,,container-44
+M01-fault2,6,06:00,朝の報告は、店の展示機だけが送る,ok,false,,container-44
+M02-start,1,切替前,古い住所を知っている端末から、感想が1件届く,ok,false,w24,
+M02-start,2,切替前,店の台帳に書く。これで3件,ok,false,w25,
+M02-start,3,切替日,gallery.test の住所を尋ねる,ok,false,w50,
+M02-start,4,切替日,答えは、まだ店の展示機,failed,true,w50,
+M02-reference,1,切替前,古い住所を知っている端末から、感想が1件届く,ok,false,w24,
+M02-reference,2,切替前,店の台帳に書く。これで3件,ok,false,w25,
+M02-reference,3,切替日,gallery.test の住所を尋ねる,ok,false,w50,
+M02-reference,4,切替日,新しい住所を答える,ok,true,w50,
+M02-reference,5,切替日,古い答えを持つ端末が、新しい住所に替わるまで60秒,ok,false,,webui-1
+M02-reference,6,切替日,新しい住所から、感想が1件届く。同じ台帳に書いて4件,ok,false,w52,
+M02-reference,7,切替日,見本の依頼も、同じ受付箱に入れる,ok,false,w53,
+M02-fault1,1,切替前,古い住所を知っている端末から、感想が1件届く,ok,false,w24,
+M02-fault1,2,切替前,店の台帳に書く。これで3件,ok,false,w25,
+M02-fault1,3,切替日,gallery.test の住所を尋ねる,ok,false,w50,
+M02-fault1,4,切替日,新しい住所を答える,ok,true,w50,
+M02-fault1,5,切替日,古い答えを持つ端末が、新しい住所に替わるまで600秒,failed,false,,webui-1
+M02-fault1,6,切替日,新しい住所から、感想が1件届く。同じ台帳に書いて4件,ok,false,w52,
+M02-fault1,7,切替日,見本の依頼も、同じ受付箱に入れる,ok,false,w53,
+M02-fault2,1,切替前,古い住所を知っている端末から、感想が1件届く,ok,false,w24,
+M02-fault2,2,切替前,店の台帳に書く。これで3件,ok,false,w25,
+M02-fault2,3,切替日,gallery.test の住所を尋ねる,ok,false,w50,
+M02-fault2,4,切替日,新しい住所を答える,ok,true,w50,
+M02-fault2,5,切替日,古い答えを持つ端末が、新しい住所に替わるまで60秒,ok,false,,webui-1
+M02-fault2,6,切替日,写してきた台帳に書く。店の台帳には届かない,failed,false,,container-44
+M03-start,1,1日目,原版を預ける場所がない,failed,false,,webui-1
+M03-start,2,2日目,店の古い写真ディスクを外す,expected,false,,disk-5
+M03-reference,1,1日目,原版1万枚を写す,ok,false,,s3-55
+M03-reference,2,1日目,写したあとに増えた1枚も写す,ok,false,,s3-55
+M03-reference,3,2日目,店の古い写真ディスクを外す,expected,false,,disk-5
+M03-reference,4,2日目,見本を番号で頼む,ok,false,w58,
+M03-reference,5,2日目,200　見本,ok,true,w58,
+M03-reference,6,2日目,通りがかりの人が原版を頼む。403で断る,ok,false,,s3-55
+M03-fault1,1,1日目,原版1万枚を写す,ok,false,,s3-55
+M03-fault1,2,1日目,写したあとに増えた1枚も写す,ok,false,,s3-55
+M03-fault1,3,2日目,店の古い写真ディスクを外す,expected,false,,disk-5
+M03-fault1,4,2日目,外したディスクの場所を、まだ探している。404,failed,false,,container-44
+M03-fault1,5,2日目,通りがかりの人が原版を頼む。403で断る,ok,false,,s3-55
+M03-fault2,1,1日目,原版1万枚を写す,ok,false,,s3-55
+M03-fault2,2,1日目,写したあとに増えた1枚も写す,ok,false,,s3-55
+M03-fault2,3,2日目,店の古い写真ディスクを外す,expected,false,,disk-5
+M03-fault2,4,2日目,見本を番号で頼む,ok,false,w58,
+M03-fault2,5,2日目,200　見本,ok,true,w58,
+M03-fault2,6,2日目,通りがかりの人が、原版を直接読めてしまう,failed,false,,s3-55
+M04-start,1,00:00,海外のお客さんが、毎回遠くの機械まで取りに来る。480ミリ秒,failed,false,,webui-1
+M04-start,2,00:00,保管庫が匿名の読出しを断った,expected,false,,s3-55
+M04-reference,1,0秒,GET /fuji.jpg,ok,false,w61,
+M04-reference,2,0秒,MISS　控えがない。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-reference,3,0秒,保管庫へ要求,ok,false,w62,
+M04-reference,4,0秒,200,ok,true,w62,
+M04-reference,5,0秒,200　MISS,ok,true,w61,
+M04-reference,6,5秒,GET /fuji.jpg,ok,false,w61,
+M04-reference,7,5秒,HIT　拠点の控えから返す,ok,false,,cloudfront-60
+M04-reference,8,5秒,200　HIT,ok,true,w61,
+M04-reference,9,5秒,この間に、感想が1件増える,ok,false,,container-44
+M04-reference,10,61秒,GET /fuji.jpg,ok,false,w61,
+M04-reference,11,61秒,MISS　控えの期限切れ。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-reference,12,61秒,保管庫へ要求,ok,false,w62,
+M04-reference,13,61秒,200,ok,true,w62,
+M04-reference,14,61秒,200　MISS,ok,true,w61,
+M04-reference,15,61秒,感想の一覧は、控えずに受付から最新を返す,ok,false,,cloudfront-60
+M04-reference,16,61秒,保管庫が匿名の読出しを断った,expected,false,,s3-55
+M04-reference,17,61秒,だれが何を見たかを、別の場所に残す,ok,false,,cloudfront-60
+M04-fault1,1,0秒,GET /fuji.jpg,ok,false,w61,
+M04-fault1,2,0秒,MISS　控えがない。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-fault1,3,0秒,保管庫へ要求,ok,false,w62,
+M04-fault1,4,0秒,保管庫が配信元からの読出しを断った,failed,false,,s3-55
+M04-fault1,5,0秒,403,failed,true,w62,
+M04-fault1,6,0秒,403　MISS,failed,true,w61,
+M04-fault1,7,5秒,GET /fuji.jpg,ok,false,w61,
+M04-fault1,8,5秒,MISS　控えがない。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-fault1,9,5秒,保管庫へ要求,ok,false,w62,
+M04-fault1,10,5秒,保管庫が配信元からの読出しを断った,failed,false,,s3-55
+M04-fault1,11,5秒,403,failed,true,w62,
+M04-fault1,12,5秒,403　MISS,failed,true,w61,
+M04-fault1,13,5秒,この間に、感想が1件増える,ok,false,,container-44
+M04-fault1,14,61秒,GET /fuji.jpg,ok,false,w61,
+M04-fault1,15,61秒,MISS　控えがない。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-fault1,16,61秒,保管庫へ要求,ok,false,w62,
+M04-fault1,17,61秒,保管庫が配信元からの読出しを断った,failed,false,,s3-55
+M04-fault1,18,61秒,403,failed,true,w62,
+M04-fault1,19,61秒,403　MISS,failed,true,w61,
+M04-fault1,20,61秒,感想の一覧は、控えずに受付から最新を返す,ok,false,,cloudfront-60
+M04-fault1,21,61秒,保管庫が匿名の読出しを断った,expected,false,,s3-55
+M04-fault1,22,61秒,だれが何を見たかを、別の場所に残す,ok,false,,cloudfront-60
+M04-fault2,1,0秒,GET /fuji.jpg,ok,false,w61,
+M04-fault2,2,0秒,MISS　控えがない。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-fault2,3,0秒,保管庫へ要求,ok,false,w62,
+M04-fault2,4,0秒,200,ok,true,w62,
+M04-fault2,5,0秒,200　MISS,ok,true,w61,
+M04-fault2,6,5秒,GET /fuji.jpg,ok,false,w61,
+M04-fault2,7,5秒,HIT　拠点の控えから返す,ok,false,,cloudfront-60
+M04-fault2,8,5秒,200　HIT,ok,true,w61,
+M04-fault2,9,5秒,この間に、感想が1件増える,ok,false,,container-44
+M04-fault2,10,61秒,GET /fuji.jpg,ok,false,w61,
+M04-fault2,11,61秒,MISS　控えの期限切れ。保管庫へ取りに行く,ok,false,,cloudfront-60
+M04-fault2,12,61秒,保管庫へ要求,ok,false,w62,
+M04-fault2,13,61秒,200,ok,true,w62,
+M04-fault2,14,61秒,200　MISS,ok,true,w61,
+M04-fault2,15,61秒,感想の一覧まで控えから返す。増えた1件が見えない,failed,false,,cloudfront-60
+M04-fault2,16,61秒,保管庫が匿名の読出しを断った,expected,false,,s3-55
+M04-fault2,17,61秒,だれが何を見たかを、別の場所に残す,ok,false,,cloudfront-60
+M05-start,1,引っ越し,台帳は、まだ店の機械の中,failed,false,,postgres-9
+M05-reference,1,引っ越し,書込みを止め、最後の1件まで写す,ok,false,,rds-65
+M05-reference,2,引っ越し,書込みを再開。感想を1件追加,ok,false,w67,
+M05-reference,3,復元の練習,控えから別の台帳を作る。25分で同じ中身に戻った,ok,false,,rds-65
+M05-alternative,1,引っ越し,増えた分も写し続け、最後に短く止める,ok,false,,rds-65
+M05-alternative,2,引っ越し,書込みを再開。感想を1件追加,ok,false,w67,
+M05-alternative,3,復元の練習,控えから別の台帳を作る。25分で同じ中身に戻った,ok,false,,rds-65
+M05-fault1,1,引っ越し,受付を続けたまま、一度だけ写す,ok,false,,rds-65
+M05-fault1,2,引っ越し,写している間に届いた1件が、店の台帳にだけ残った,failed,false,,rds-65
+M05-fault1,3,引っ越し,書込みを再開。感想を1件追加,ok,false,w67,
+M05-fault1,4,復元の練習,控えから別の台帳を作る。25分で同じ中身に戻った,ok,false,,rds-65
+M05-fault2,1,引っ越し,書込みを止め、最後の1件まで写す,ok,false,,rds-65
+M05-fault2,2,引っ越し,古い台帳を見ている受付が残っている,failed,false,w68,container-7
+M05-fault2,3,復元の練習,控えから別の台帳を作る。25分で同じ中身に戻った,ok,false,,rds-65
+M06-start,1,混雑,1台目の受付に、一覧を頼む,ok,false,,container-44
+M06-start,2,混雑,2台目の受付に、一覧を頼む,ok,false,,container-71
+M06-start,3,混雑,二台に交互に、合わせて100回。台帳を引いたのは2回,ok,false,,rds-65
+M06-start,4,混雑,感想を1件追加し、つながった受付の控えを捨てる,ok,false,,container-44
+M06-start,5,混雑,もう一台は、自分のメモリの古い一覧を返す,failed,false,,container-71
+M06-start,6,混雑,混雑時の一覧は320ミリ秒,failed,false,,container-44
+M06-reference,1,混雑,1台目の受付に、一覧を頼む,ok,false,w80,container-44
+M06-reference,2,混雑,2台目の受付に、一覧を頼む,ok,false,w81,container-71
+M06-reference,3,混雑,二台に交互に、合わせて100回。台帳を引いたのは2回,ok,false,,rds-65
+M06-reference,4,混雑,感想を1件追加し、つながった受付の控えを捨てる,ok,false,,container-44
+M06-reference,5,混雑,どちらの受付も、増えた1件を返す,ok,false,,container-71
+M06-reference,6,混雑,混雑時の一覧は65ミリ秒,ok,false,,container-44
+M06-alternative,1,混雑,1台目の受付に、一覧を頼む,ok,false,w80,container-44
+M06-alternative,2,混雑,2台目の受付に、一覧を頼む,ok,false,w81,container-71
+M06-alternative,3,混雑,二台に交互に、合わせて100回。台帳を引いたのは2回,ok,false,,rds-65
+M06-alternative,4,混雑,感想を1件追加し、つながった受付の控えを捨てる,ok,false,,container-44
+M06-alternative,5,混雑,どちらの受付も、増えた1件を返す,ok,false,,container-71
+M06-alternative,6,混雑,混雑時の一覧は65ミリ秒,ok,false,,container-44
+M06-fault1,1,混雑,1台目の受付に、一覧を頼む,ok,false,w80,container-44
+M06-fault1,2,混雑,2台目の受付に、一覧を頼む,ok,false,w82,container-71
+M06-fault1,3,混雑,二台に交互に、合わせて100回。台帳を引いたのは2回,ok,false,,rds-65
+M06-fault1,4,混雑,感想を1件追加し、つながった受付の控えを捨てる,ok,false,,container-44
+M06-fault1,5,混雑,もう一台は、別の控えの古い一覧を返す,failed,false,w82,container-71
+M06-fault1,6,混雑,混雑時の一覧は320ミリ秒,failed,false,,container-44
+M06-fault2,1,混雑,1台目の受付に、一覧を頼む,ok,false,w80,container-44
+M06-fault2,2,混雑,2台目の受付に、一覧を頼む,ok,false,w81,container-71
+M06-fault2,3,混雑,二台に交互に、合わせて100回。台帳を引いたのは100回,failed,false,,rds-65
+M06-fault2,4,混雑,感想を1件追加し、つながった受付の控えを捨てる,ok,false,,container-44
+M06-fault2,5,混雑,どちらの受付も、増えた1件を返す,ok,false,,container-71
+M06-fault2,6,混雑,混雑時の一覧は320ミリ秒,failed,false,,container-44
+M07-start,1,引き継ぎ,店の受付箱に残った10件を、Workerが先に片づける,ok,false,w28,worker-12
+M07-start,2,引き継ぎ,店の受付箱を止める,expected,false,,rabbit-11
+M07-start,3,引き継ぎ,受付票を入れる箱がない,failed,false,,container-44
+M07-reference,1,引き継ぎ,店の受付箱に残った10件を、Workerが先に片づける,ok,false,w28,worker-12
+M07-reference,2,引き継ぎ,店の受付箱を止める,expected,false,,rabbit-11
+M07-reference,3,引き継ぎ,新しい990件を、SQSが受け取る,ok,false,w83,
+M07-reference,4,引き継ぎ,受付票を受け取り、見本を作る,ok,false,w85,
+M07-reference,5,引き継ぎ,途中で一度止まり、1件が配り直される,expected,false,,worker-12
+M07-reference,6,引き継ぎ,見本は1000枚,ok,false,,worker-12
+M07-alternative,1,引き継ぎ,店の受付箱に残った10件を、Workerが先に片づける,ok,false,w28,worker-12
+M07-alternative,2,引き継ぎ,店の受付箱を止める,expected,false,,rabbit-11
+M07-alternative,3,引き継ぎ,新しい990件を、Amazon MQが受け取る,ok,false,w83,
+M07-alternative,4,引き継ぎ,受付票を受け取り、見本を作る,ok,false,w85,
+M07-alternative,5,引き継ぎ,途中で一度止まり、1件が配り直される,expected,false,,worker-12
+M07-alternative,6,引き継ぎ,見本は1000枚,ok,false,,worker-12
+M07-fault1,1,引き継ぎ,店の受付箱に残っていた10件が、行方知れず,failed,false,,worker-12
+M07-fault1,2,引き継ぎ,店の受付箱を止める,expected,false,,
+M07-fault1,3,引き継ぎ,新しい990件を、SQSが受け取る,ok,false,w83,
+M07-fault1,4,引き継ぎ,受付票を受け取り、見本を作る,ok,false,w85,
+M07-fault1,5,引き継ぎ,途中で一度止まり、1件が配り直される,expected,false,,worker-12
+M07-fault1,6,引き継ぎ,見本は990枚,failed,false,,worker-12
+M07-fault2,1,引き継ぎ,店の受付箱に残った10件を、Workerが先に片づける,ok,false,w28,worker-12
+M07-fault2,2,引き継ぎ,店の受付箱を止める,expected,false,,rabbit-11
+M07-fault2,3,引き継ぎ,新しい990件を、SQSが受け取る,ok,false,w83,
+M07-fault2,4,引き継ぎ,受付票を受け取り、見本を作る,ok,false,w85,
+M07-fault2,5,引き継ぎ,途中で一度止まり、1件が配り直される,expected,false,,worker-12
+M07-fault2,6,引き継ぎ,見本は999枚,failed,false,,worker-12
+M08-start,1,千枚,Worker1人が、毎分100枚ずつ作る。600秒,failed,false,,worker-12
+M08-reference,1,千枚,受付票が届き、5つ同時に動き出す,ok,false,w87,
+M08-reference,2,千枚,見本を保管庫の別の場所にしまう,ok,false,w88,
+M08-reference,3,120秒,見本は1000枚,ok,false,,lambda-86
+M08-reference,4,120秒,仕事が終わると、動いている物は0になる,ok,false,,lambda-86
+M08-alternative,1,千枚,受付票が届き、5つ同時に動き出す,ok,false,w87,
+M08-alternative,2,千枚,見本を保管庫の別の場所にしまう,ok,false,w88,
+M08-alternative,3,120秒,見本は1000枚,ok,false,,lambda-86
+M08-alternative,4,120秒,仕事が終わると、動いている物は0になる,ok,false,,lambda-86
+M08-fault1,1,千枚,受付票が届き、1つ同時に動き出す,ok,false,w87,
+M08-fault1,2,千枚,見本を保管庫の別の場所にしまう,ok,false,w88,
+M08-fault1,3,600秒,見本は1000枚,ok,false,,lambda-86
+M08-fault1,4,600秒,仕事が終わると、動いている物は0になる,ok,false,,lambda-86
+M08-fault2,1,千枚,受付票が届き、5つ同時に動き出す,ok,false,w87,
+M08-fault2,2,千枚,見本を保管庫の別の場所にしまう,ok,false,w88,
+M08-fault2,3,120秒,見本は1001枚,failed,false,,lambda-86
+M08-fault2,4,120秒,仕事が終わると、動いている物は0になる,ok,false,,lambda-86
+M09-start,1,前の日,10回見られ、8回は配信拠点が控えから返した,ok,false,,cloudfront-60
+M09-start,2,前の日,店の時計を止める,expected,false,,cron-13
+M09-start,3,06:00,朝6時になっても、だれも集計を始めない,failed,false,,webui-1
+M09-start,4,06:00,店のcronも動いていて、同じ日の報告がもう1つできる,failed,false,,cron-13
+M09-reference,1,前の日,10回見られ、8回は配信拠点が控えから返した,ok,false,,cloudfront-60
+M09-reference,2,前の日,店の時計を止める,expected,false,,cron-13
+M09-reference,3,06:00,日本時間の朝6時。集計を始める,ok,false,w92,
+M09-reference,4,06:00,前の日の分だけを数える。速報10件,ok,false,w93,
+M09-reference,5,09:00,遅れて届いた1件を入れて数え直す。確定11件,ok,false,w93,
+M09-alternative,1,前の日,10回見られ、8回は配信拠点が控えから返した,ok,false,,cloudfront-60
+M09-alternative,2,前の日,店の時計を止める,expected,false,,cron-13
+M09-alternative,3,06:00,日本時間の朝6時。集計を始める,ok,false,w92,
+M09-alternative,4,06:00,前の日の分だけを数える。速報10件,ok,false,w93,
+M09-alternative,5,09:00,遅れて届いた1件を入れて数え直す。確定11件,ok,false,w93,
+M09-fault1,1,前の日,10回見られ、8回は配信拠点が控えから返した,ok,false,,cloudfront-60
+M09-fault1,2,前の日,店の時計を止める,expected,false,,cron-13
+M09-fault1,3,15:00,UTCの6時。日本ではもう午後3時,failed,false,w92,
+M09-fault1,4,15:00,前の日の分だけを数える。速報10件,ok,false,w93,
+M09-fault1,5,09:00,遅れて届いた1件を入れて数え直す。確定11件,ok,false,w93,
+M09-fault2,1,前の日,10回見られ、8回は配信拠点が控えから返した,ok,false,,cloudfront-60
+M09-fault2,2,前の日,店の時計を止める,expected,false,,cron-13
+M09-fault2,3,06:00,日本時間の朝6時。集計を始める,ok,false,w92,
+M09-fault2,4,06:00,前の日の分だけを数える。速報2件,ok,false,w93,
+M09-fault2,5,09:00,遅れて届いた1件を入れて数え直す。確定2件,ok,false,w93,
+M10-start,1,03:00:00,店全体が停電。続いて、外の受付も止まる,expected,false,,server-3
+M10-start,2,03:00:00,見張り役も店の中。一緒に止まった,failed,false,,prometheus-19
+M10-reference,1,03:00:00,店全体が停電。続いて、外の受付も止まる,expected,false,,server-3
+M10-reference,2,03:00:30,1回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-reference,3,03:01:00,2回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-reference,4,03:01:15,店主の電話が鳴る,ok,false,,cloudwatch-94
+M10-reference,5,03:01:15,止まる直前の記録が、店の外で読める,ok,false,,cloudwatch-94
+M10-reference,6,05:00,受付が動き出す。「正常」に戻る,ok,true,w95,
+M10-alternative,1,03:00:00,店全体が停電。続いて、外の受付も止まる,expected,false,,server-3
+M10-alternative,2,03:00:30,1回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-alternative,3,03:01:00,2回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-alternative,4,03:01:15,店主の電話が鳴る,ok,false,,cloudwatch-94
+M10-alternative,5,03:01:15,止まる直前の記録が、店の外で読める,ok,false,,cloudwatch-94
+M10-alternative,6,05:00,受付が動き出す。「正常」に戻る,ok,true,w95,
+M10-fault1,1,03:00:00,店全体が停電。続いて、外の受付も止まる,expected,false,,server-3
+M10-fault1,2,03:00:00,確かめに行く人が店の中。停電で動けない,failed,false,,cloudwatch-94
+M10-fault1,3,03:00:00,止まる直前の記録が、店の外で読める,ok,false,,cloudwatch-94
+M10-fault2,1,03:00:00,店全体が停電。続いて、外の受付も止まる,expected,false,,server-3
+M10-fault2,2,03:00:30,1回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-fault2,3,03:01:00,2回目の確認。返事がない,expected,false,w95,cloudwatch-94
+M10-fault2,4,03:01:15,店主の電話が鳴る,ok,false,,cloudwatch-94
+M10-fault2,5,03:01:15,403　記録を送ることが許されていない,failed,false,,cloudwatch-94
+M10-fault2,6,05:00,受付が動き出す。「正常」に戻る,ok,true,w95,
+M11-start,1,合格版,合格した版を、預ける場所がない,failed,false,,actions-16
+M11-reference,1,合格版,合格した版を預ける,ok,false,w100,
+M11-reference,2,合格版,版を取り出す,ok,true,w101,
+M11-reference,3,合格版,新しい版を、今の版の隣で動かす,ok,false,w102,
+M11-reference,4,合格版,元気だと確かめてから、お客さんを回す,ok,false,w103,alb-99
+M11-reference,5,不調な版,次の版は、動き出してすぐ調子を崩す,expected,false,,ecs-98
+M11-reference,6,不調な版,元気でないので、お客さんを回さない。今の版を続ける,ok,false,,alb-99
+M11-alternative,1,合格版,合格した版を預ける,ok,false,w100,
+M11-alternative,2,合格版,版を取り出す,ok,true,w101,
+M11-alternative,3,合格版,新しい版を、今の版の隣で動かす,ok,false,w102,
+M11-alternative,4,合格版,元気だと確かめてから、お客さんを回す,ok,false,w103,alb-99
+M11-alternative,5,不調な版,次の版は、動き出してすぐ調子を崩す,expected,false,,ecs-98
+M11-alternative,6,不調な版,元気でないので、お客さんを回さない。今の版を続ける,ok,false,,alb-99
+M11-fault1,1,合格版,合格した版を預ける,ok,false,w100,
+M11-fault1,2,合格版,版を取り出す,ok,true,w101,
+M11-fault1,3,合格版,新しい版を、今の版の隣で動かす,ok,false,w102,
+M11-fault1,4,合格版,今の版を先に止めた。45秒間、だれも返事をしない,failed,false,,ecs-98
+M11-fault1,5,不調な版,次の版は、動き出してすぐ調子を崩す,expected,false,,ecs-98
+M11-fault1,6,不調な版,お客さんが、不調な版に当たってしまう,failed,false,,container-44
+M11-fault2,1,合格版,合格した版を預ける,ok,false,w100,
+M11-fault2,2,合格版,版を取り出す,ok,true,w101,
+M11-fault2,3,合格版,新しい版を、今の版の隣で動かす,ok,false,w102,
+M11-fault2,4,合格版,取り出したのは、試していない別の版だった,failed,false,,ecr-97
+M11-fault2,5,合格版,元気だと確かめてから、お客さんを回す,ok,false,w103,alb-99
+M11-fault2,6,不調な版,次の版は、動き出してすぐ調子を崩す,expected,false,,ecs-98
+M11-fault2,7,不調な版,元気でないので、お客さんを回さない。今の版を続ける,ok,false,,alb-99
+M12-start,1,閉店後,店の電源を全部切る,expected,false,,server-3
+M12-start,2,23:00,更新の仕事が、止まった実行機を待ち続ける,failed,false,,actions-16
+M12-start,3,06:00,朝の報告が届く。写真も感想もそろっている,ok,false,,schedule-91
+M12-start,4,繁忙月,返すはずの機械の契約が残っている,failed,false,,server-3
+M12-reference,1,閉店後,店の電源を全部切る,expected,false,,webui-1
+M12-reference,2,23:00,校了した版を、店の外の実行機が試して公開,ok,false,w105,actions-104
+M12-reference,3,06:00,朝の報告が届く。写真も感想もそろっている,ok,false,,schedule-91
+M12-reference,4,繁忙月,返した機械の費用がなくなる,ok,false,,webui-1
+M12-alternative,1,閉店後,店の電源を全部切る,expected,false,,webui-1
+M12-alternative,2,23:00,校了した版を、店の外の実行機が試して公開,ok,false,w105,codebuild-104
+M12-alternative,3,06:00,朝の報告が届く。写真も感想もそろっている,ok,false,,schedule-91
+M12-alternative,4,繁忙月,返した機械の費用がなくなる,ok,false,,webui-1
+M12-fault1,1,閉店後,店の電源を全部切る,expected,false,,server-107
+M12-fault1,2,23:00,更新の仕事が、止まった実行機を待ち続ける,failed,false,,actions-109
+M12-fault1,3,06:00,朝の報告が届く。写真も感想もそろっている,ok,false,,schedule-91
+M12-fault1,4,繁忙月,返すはずの機械の契約が残っている,failed,false,,server-107
+M12-fault2,1,閉店後,店の電源を全部切る,expected,false,,server-107
+M12-fault2,2,23:00,校了した版を、店の外の実行機が試して公開,ok,false,w105,actions-104
+M12-fault2,3,06:00,朝の報告が届く。写真も感想もそろっている,ok,false,,schedule-91
+M12-fault2,4,繁忙月,返すはずの機械の契約が残っている,failed,false,,server-107
+EX01-start,1,00:00,ご家族の端末が、写真を頼む相手がいない,failed,false,,webui-1
+EX01-reference,1,00:00,写真を頼む,ok,false,w4,
+EX01-reference,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w5,
+EX01-reference,3,00:00,200　1回目の写真,ok,true,w4,
+EX01-reference,4,5秒,同じ写真を、もう一度頼む,ok,false,w4,
+EX01-reference,5,5秒,200　控えから返す,ok,true,w4,
+EX01-reference,6,5秒,端末から保管庫を直接開く。403で断る,ok,false,,s3-3
+EX01-fault1,1,00:00,写真を頼む,ok,false,w4,
+EX01-fault1,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w5,
+EX01-fault1,3,00:00,200　1回目の写真,ok,true,w4,
+EX01-fault1,4,5秒,同じ写真を、もう一度頼む,ok,false,w4,
+EX01-fault1,5,5秒,200　控えから返す,ok,true,w4,
+EX01-fault1,6,5秒,端末から保管庫を直接開けてしまう,failed,false,,s3-3
+EX01-fault2,1,00:00,写真を頼む,ok,false,w4,
+EX01-fault2,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w5,
+EX01-fault2,3,00:00,200　1回目の写真,ok,true,w4,
+EX01-fault2,4,5秒,同じ写真を、もう一度頼む,ok,false,w4,
+EX01-fault2,5,5秒,控えていないので、また保管庫へ取りに行く,failed,false,w5,
+EX01-fault2,6,5秒,200　2回目の写真,ok,true,w4,
+EX01-fault2,7,5秒,端末から保管庫を直接開く。403で断る,ok,false,,s3-3
+EX02-start,1,20:00,編集長が、下書きと本番の原稿を届けて、パソコンを閉じる,ok,false,,github-1
+EX02-start,2,20:00,原稿は届いたのに、だれも公開を始めない,failed,false,,github-1
+EX02-reference,1,20:00,編集長が、下書きと本番の原稿を届けて、パソコンを閉じる,ok,false,,github-1
+EX02-reference,2,20:00,届いたと知らせる,ok,false,w5,
+EX02-reference,3,20:00,記事を置く,ok,false,w6,
+EX02-reference,4,翌朝,読者が新しい版を開く,ok,false,,cloudfront-4
+EX02-fault1,1,20:00,編集長が、下書きと本番の原稿を届けて、パソコンを閉じる,ok,false,,github-1
+EX02-fault1,2,20:00,届いたと知らせる,ok,false,w5,
+EX02-fault1,3,20:00,記事を置く,ok,false,w6,
+EX02-fault1,4,20:00,下書きまで公開した,failed,false,,actions-2
+EX02-fault1,5,翌朝,読者が新しい版を開く,ok,false,,cloudfront-4
+EX02-fault2,1,20:00,編集長が、下書きと本番の原稿を届けて、パソコンを閉じる,ok,false,,github-1
+EX02-fault2,2,20:00,届いたと知らせる,ok,false,w5,
+EX02-fault2,3,20:00,記事を置く,ok,false,w6,
+EX02-fault2,4,翌朝,同じ住所なので、配信拠点が昨日の控えを返す,failed,false,,cloudfront-4
+EX03-start,1,00:00,今日の原版が2点届く,ok,false,,s3-1
+EX03-start,2,00:00,写真が届いても、だれも縮小を始めない,failed,false,,s3-1
+EX03-reference,1,00:00,今日の原版が2点届く,ok,false,,s3-1
+EX03-reference,2,00:00,置き場所を書いた通知を送る,ok,false,w4,
+EX03-reference,3,00:00,見本をしまう,ok,false,w5,
+EX03-reference,4,00:00,片方の通知が、もう一度届く,ok,false,w4,
+EX03-reference,5,00:00,同じ番号に書き直す。見本は増えない,ok,false,,s3-3
+EX03-fault1,1,00:00,今日の原版が2点届く,ok,false,,s3-1
+EX03-fault1,2,00:00,置き場所を書いた通知を送る,ok,false,w4,
+EX03-fault1,3,00:00,見本をしまう,ok,false,w6,
+EX03-fault1,4,00:00,片方の通知が、もう一度届く,ok,false,w4,
+EX03-fault1,5,00:00,同じ番号に書き直す。見本は増えない,ok,false,,s3-1
+EX03-fault1,6,00:00,見本が届いたと知らせ、見本から見本を作り始める,failed,false,,s3-1
+EX03-fault2,1,00:00,今日の原版が2点届く,ok,false,,s3-1
+EX03-fault2,2,00:00,置き場所を書いた通知を送る,ok,false,w4,
+EX03-fault2,3,00:00,見本をしまう,ok,false,w5,
+EX03-fault2,4,00:00,片方の通知が、もう一度届く,ok,false,w4,
+EX03-fault2,5,00:00,別の名前で、もう1枚できた,failed,false,,s3-3
+EX04-start,1,00:00,お客さんの問い合わせを、受ける窓口がない,failed,false,,webui-1
+EX04-reference,1,00:00,受付番号と照会券を送る,ok,false,w5,
+EX04-reference,2,00:00,番号を調べる仕事を始める,ok,false,w6,
+EX04-reference,3,00:00,修理の記録を引く,ok,false,w7,
+EX04-reference,4,00:00,「引渡しできます」と1件だけ返す,ok,false,,lambda-3
+EX04-reference,5,00:00,無効な券には、何も教えない,ok,false,,lambda-3
+EX04-fault1,1,00:00,受付番号と照会券を送る,ok,false,w5,
+EX04-fault1,2,00:00,番号を調べる仕事を始める,ok,false,w6,
+EX04-fault1,3,00:00,修理の記録を引く,ok,false,w7,
+EX04-fault1,4,00:00,「引渡しできます」と1件だけ返す,ok,false,,lambda-3
+EX04-fault1,5,00:00,無効な券でも、修理の様子を教えてしまう,failed,false,,lambda-3
+EX04-fault2,1,00:00,受付番号と照会券を送る,ok,false,w5,
+EX04-fault2,2,00:00,番号を調べる仕事を始める,ok,false,w6,
+EX04-fault2,3,00:00,修理の記録を引く,ok,false,w7,
+EX04-fault2,4,00:00,「引渡しできます」と1件だけ返す,ok,false,,lambda-3
+EX04-fault2,5,00:00,無効な券には、何も教えない,ok,false,,lambda-3
+EX04-fault2,6,00:00,常に動く機械の費用が、毎月かかる,failed,false,,ec2-8
+EX05-start,1,06:00,朝6時になっても、だれも表を作り始めない,failed,false,,rds-1
+EX05-reference,1,06:00,表を作る仕事を始める,ok,false,w5,
+EX05-reference,2,06:00,売上と店舗台帳を読む,ok,false,w6,
+EX05-reference,3,06:00,その日の表を保存,ok,false,w7,
+EX05-reference,4,06:00,日本の前の日の売上だけを選ぶ,ok,false,,lambda-3
+EX05-reference,5,06:00,店名が変わっても、同じ店番号でまとめる,ok,false,,lambda-3
+EX05-reference,6,06:00,同じ日の仕事を、もう一度,ok,false,w5,
+EX05-reference,7,06:00,同じ日の表を置き換える,ok,false,,lambda-3
+EX05-fault1,1,06:00,表を作る仕事を始める,ok,false,w5,
+EX05-fault1,2,06:00,売上と店舗台帳を読む,ok,false,w6,
+EX05-fault1,3,06:00,その日の表を保存,ok,false,w7,
+EX05-fault1,4,06:00,日本の朝9時までの売上が、前の日に混ざる,failed,false,,lambda-3
+EX05-fault1,5,06:00,店名が変わっても、同じ店番号でまとめる,ok,false,,lambda-3
+EX05-fault1,6,06:00,同じ日の仕事を、もう一度,ok,false,w5,
+EX05-fault1,7,06:00,同じ日の表を置き換える,ok,false,,lambda-3
+EX05-fault2,1,06:00,表を作る仕事を始める,ok,false,w5,
+EX05-fault2,2,06:00,売上と店舗台帳を読む,ok,false,w6,
+EX05-fault2,3,06:00,その日の表を保存,ok,false,w7,
+EX05-fault2,4,06:00,日本の前の日の売上だけを選ぶ,ok,false,,lambda-3
+EX05-fault2,5,06:00,店名が変わっても、同じ店番号でまとめる,ok,false,,lambda-3
+EX05-fault2,6,06:00,同じ日の仕事を、もう一度,ok,false,w5,
+EX05-fault2,7,06:00,同じ表の下に、同じ売上を書き足す,failed,false,,lambda-3
+EX06-start,1,12:00,参加者の申込書を、受ける窓口がない,failed,false,,webui-1
+EX06-reference,1,12:00,申込書が千件届く,ok,false,w7,
+EX06-reference,2,12:00,受付票を1000枚残す,ok,false,w8,
+EX06-reference,3,12:00,受付票を残してから「受け取りました」と返す,ok,false,,api-5
+EX06-reference,4,12:00,毎分100枚ずつ刷る,ok,false,w9,
+EX06-reference,5,12:00,同じ受付IDは、刷り終えているので飛ばす,ok,false,,worker-4
+EX06-reference,6,12:10,刷り上がりは1000枚,ok,false,,worker-4
+EX06-fault1,1,12:00,申込書が千件届く,ok,false,w7,
+EX06-fault1,2,12:00,受付票を1000枚残す,ok,false,w8,
+EX06-fault1,3,12:00,返事のあとで窓口が止まり、1件が残らなかった,failed,false,,api-5
+EX06-fault1,4,12:00,毎分100枚ずつ刷る,ok,false,w9,
+EX06-fault1,5,12:00,同じ受付IDは、刷り終えているので飛ばす,ok,false,,worker-4
+EX06-fault1,6,12:10,刷り上がりは999枚,failed,false,,worker-4
+EX06-fault2,1,12:00,申込書が千件届く,ok,false,w7,
+EX06-fault2,2,12:00,受付票を1000枚残す,ok,false,w8,
+EX06-fault2,3,12:00,受付票を残してから「受け取りました」と返す,ok,false,,api-5
+EX06-fault2,4,12:00,毎分100枚ずつ刷る,ok,false,w9,
+EX06-fault2,5,12:00,同じ受付IDの申込書を、もう1枚刷る,failed,false,,worker-4
+EX06-fault2,6,12:10,刷り上がりは1001枚,failed,false,,worker-4
+EX07-start,1,00:00,社内に、型番を消す機械がない,failed,false,,pc-1
+EX07-reference,1,00:00,文を中継に渡す,ok,false,w6,
+EX07-reference,2,00:00,境の門へ送る,ok,false,w7,
+EX07-reference,3,00:00,門を通って、要約を頼む,ok,false,w8,
+EX07-reference,4,00:00,型番のない文だけが、社外へ出た,ok,false,,local_llm-3
+EX07-reference,5,00:00,要約が、部長の席に戻る,ok,true,w6,
+EX07-reference,6,00:00,承認していない宛先は、中継が断る,ok,false,,proxy-4
+EX07-fault1,1,00:00,文を中継に渡す,ok,false,w6,
+EX07-fault1,2,00:00,境の門へ送る,ok,false,w7,
+EX07-fault1,3,00:00,門を通って、要約を頼む,ok,false,w8,
+EX07-fault1,4,00:00,型番が3件、社外へ出てしまった,failed,false,,local_llm-3
+EX07-fault1,5,00:00,要約が、部長の席に戻る,ok,true,w6,
+EX07-fault1,6,00:00,承認していない宛先は、中継が断る,ok,false,,proxy-4
+EX07-fault2,1,00:00,文を中継に渡す,ok,false,w6,
+EX07-fault2,2,00:00,境の門へ送る,ok,false,w7,
+EX07-fault2,3,00:00,門を通って、要約を頼む,ok,false,w8,
+EX07-fault2,4,00:00,型番のない文だけが、社外へ出た,ok,false,,local_llm-3
+EX07-fault2,5,00:00,要約が、部長の席に戻る,ok,true,w6,
+EX07-fault2,6,00:00,送った文がどう使われるか、だれも確かめていない,failed,false,,bedrock-5
+EX07-fault2,7,00:00,承認していない宛先は、中継が断る,ok,false,,proxy-4
+EX08-start,1,00:00,原稿を受け取る窓口がない,failed,false,,webui-1
+EX08-start,2,00:00,ブラウザの中に、二社の鍵が見えている,failed,false,,webui-1
+EX08-reference,1,00:00,原稿を送る,ok,false,w6,
+EX08-reference,2,00:00,二社に頼む仕事を始める,ok,false,w7,
+EX08-reference,3,00:00,一社目に頼む,ok,false,w8,
+EX08-reference,4,00:00,二社目にも、同時に頼む,ok,false,w9,
+EX08-reference,5,00:00,訳が2つ並ぶ,ok,true,w6,
+EX08-reference,6,休止中,二社目が休止している,expected,false,w9,external_api-5
+EX08-reference,7,休止中,一社目の訳と「二社目は休止中」の知らせを返す,ok,false,,lambda-3
+EX08-reference,8,休止中,ブラウザに、二社の鍵はない,ok,false,,webui-1
+EX08-fault1,1,00:00,原稿を送る,ok,false,w6,
+EX08-fault1,2,00:00,二社に頼む仕事を始める,ok,false,w7,
+EX08-fault1,3,00:00,一社目に頼む,ok,false,w8,
+EX08-fault1,4,00:00,二社目にも、同時に頼む,ok,false,w9,
+EX08-fault1,5,00:00,訳が2つ並ぶ,ok,true,w6,
+EX08-fault1,6,休止中,二社目が休止している,expected,false,w9,external_api-5
+EX08-fault1,7,休止中,片方が失敗したので、一社目の訳まで捨てた,failed,false,,lambda-3
+EX08-fault1,8,休止中,ブラウザに、二社の鍵はない,ok,false,,webui-1
+EX08-fault2,1,00:00,原稿を送る,ok,false,w6,
+EX08-fault2,2,00:00,二社に頼む仕事を始める,ok,false,w7,
+EX08-fault2,3,00:00,一社目に頼む,ok,false,w8,
+EX08-fault2,4,00:00,二社目にも、同時に頼む,ok,false,w9,
+EX08-fault2,5,00:00,訳が2つ並ぶ,ok,true,w6,
+EX08-fault2,6,休止中,二社目が休止している,expected,false,w9,external_api-5
+EX08-fault2,7,休止中,一社目の訳と「二社目は休止中」の知らせを返す,ok,false,,lambda-3
+EX08-fault2,8,休止中,ブラウザの中に、二社の鍵が見えている,failed,false,,webui-1
+EX09-start,1,02:00,夜になっても、だれも変換を始めない,failed,false,,s3-1
+EX09-reference,1,02:00,今夜の1本を頼む,ok,false,w6,
+EX09-reference,2,02:00,動かす場所を借りる,ok,false,w7,
+EX09-reference,3,02:00,映像を1本読んで、変換を始める,ok,false,w8,
+EX09-reference,4,02:40,40分で変換が終わり、保管庫にしまう,ok,false,w8,container-5
+EX09-reference,5,08:00,館長が出勤。動いている物は0,ok,false,,ecs-3
+EX09-fault1,1,02:00,今夜の1本を頼む,ok,false,w6,
+EX09-fault1,2,02:00,動かす場所を借りる,ok,false,w7,
+EX09-fault1,3,02:00,映像を1本読んで、変換を始める,ok,false,w8,
+EX09-fault1,4,02:15,15分で時間切れ。変換の途中で止まった,failed,false,,container-5
+EX09-fault1,5,08:00,館長が出勤。動いている物は0,ok,false,,ecs-3
+EX09-fault2,1,02:00,今夜の1本を頼む,ok,false,w6,
+EX09-fault2,2,02:00,動かす場所を借りる,ok,false,w7,
+EX09-fault2,3,02:00,映像を1本読んで、変換を始める,ok,false,w8,
+EX09-fault2,4,02:40,40分で変換が終わり、保管庫にしまう,ok,false,w8,container-5
+EX09-fault2,5,08:00,コンテナが、朝まで何度も起動し直している,failed,false,,ecs-3
+EX10-start,1,00:00,昨日までの展示と、今朝の新作を開く,ok,false,w5,
+EX10-start,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w6,
+EX10-start,3,00:00,200　昨日までの展示,ok,true,w6,
+EX10-start,4,00:00,403　今朝の新作,failed,true,w6,
+EX10-start,5,00:00,保管庫を直接開く。403で断る,ok,false,,s3-3
+EX10-start,6,00:00,別の店の配信拠点から頼む。403で断る,ok,false,,s3-3
+EX10-reference,1,00:00,昨日までの展示と、今朝の新作を開く,ok,false,w5,
+EX10-reference,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w6,
+EX10-reference,3,00:00,200　昨日までの展示,ok,true,w6,
+EX10-reference,4,00:00,200　今朝の新作,ok,true,w6,
+EX10-reference,5,00:00,保管庫を直接開く。403で断る,ok,false,,s3-3
+EX10-reference,6,00:00,別の店の配信拠点から頼む。403で断る,ok,false,,s3-3
+EX10-fault1,1,00:00,昨日までの展示と、今朝の新作を開く,ok,false,w5,
+EX10-fault1,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w6,
+EX10-fault1,3,00:00,200　昨日までの展示,ok,true,w6,
+EX10-fault1,4,00:00,403　今朝の新作,failed,true,w6,
+EX10-fault1,5,00:00,保管庫を直接開く。403で断る,ok,false,,s3-3
+EX10-fault1,6,00:00,別の店の配信拠点から頼む。403で断る,ok,false,,s3-3
+EX10-fault2,1,00:00,昨日までの展示と、今朝の新作を開く,ok,false,w5,
+EX10-fault2,2,00:00,控えがないので、保管庫へ取りに行く,ok,false,w6,
+EX10-fault2,3,00:00,200　昨日までの展示,ok,true,w6,
+EX10-fault2,4,00:00,200　今朝の新作,ok,true,w6,
+EX10-fault2,5,00:00,保管庫を直接開く。403で断る,ok,false,,s3-3
+EX10-fault2,6,00:00,別の店の配信拠点からも読めてしまう,failed,false,,s3-3
+EX11-start,1,00:00,受付番号を送る,ok,false,w5,
+EX11-start,2,00:00,番号を調べる,ok,false,w6,
+EX11-start,3,00:00,修理の記録を引く,ok,false,w7,
+EX11-start,4,00:00,「引渡しできます」,ok,true,w5,
+EX11-start,5,月末,使っても使わなくても、機械の費用がかかる。計算費100点,failed,false,,ec2-4
+EX11-start,6,月末,もし月80万回なら100点。常に動く機械1台は100点,ok,false,,ec2-4
+EX11-reference,1,00:00,受付番号を送る,ok,false,w5,
+EX11-reference,2,00:00,番号を調べる,ok,false,w9,
+EX11-reference,3,00:00,修理の記録を引く,ok,false,w10,
+EX11-reference,4,00:00,「引渡しできます」,ok,true,w5,
+EX11-reference,5,月末,照会1万回分だけ払う。計算費2点,ok,false,,lambda-8
+EX11-reference,6,月末,もし月80万回なら160点。常に動く機械1台は100点,ok,false,,lambda-8
+EX11-fault1,1,00:00,受付番号を送る,ok,false,w5,
+EX11-fault1,2,00:00,番号を調べる,ok,false,w9,
+EX11-fault1,3,00:00,修理の記録を引く,ok,false,w10,
+EX11-fault1,4,00:00,「引渡しできます」,ok,true,w5,
+EX11-fault1,5,月末,使っても使わなくても、機械の費用がかかる。計算費102点,failed,false,,ec2-11
+EX11-fault1,6,月末,もし月80万回なら260点。常に動く機械1台は100点,ok,false,,lambda-8
+EX11-fault2,1,00:00,受付番号を送る,ok,false,w5,
+EX11-fault2,2,00:00,窓口の先に、調べる人がいない,failed,false,,api-2
+EX11-fault2,3,月末,照会1万回分だけ払う。計算費0点,ok,false,,api-2
+EX12-start,1,前の日,10回読まれ、8回は配信拠点が控えから返した,ok,false,,cloudfront-4
+EX12-start,2,06:00,朝になっても、だれも数え始めない,failed,false,,cloudfront-4
+EX12-reference,1,前の日,10回読まれ、8回は配信拠点が控えから返した,ok,false,,cloudfront-4
+EX12-reference,2,前の日,10回分を、記録用の保管庫に残す,ok,false,w12,
+EX12-reference,3,06:00,数える仕事を始める,ok,false,w13,
+EX12-reference,4,06:00,記録の集計を頼む,ok,false,w14,
+EX12-reference,5,06:00,記録を読む,ok,false,w15,
+EX12-reference,6,06:00,10行すべてを数える,ok,true,w15,
+EX12-reference,7,06:00,人らしい6、ロボット候補3、不明1,ok,false,,lambda-10
+EX12-reference,8,06:00,読者の記録は、編集室だけが読める,ok,false,,s3-8
+EX12-fault1,1,前の日,10回読まれ、8回は配信拠点が控えから返した,ok,false,,cloudfront-4
+EX12-fault1,2,前の日,10回分を、記録用の保管庫に残す,ok,false,w12,
+EX12-fault1,3,06:00,数える仕事を始める,ok,false,w13,
+EX12-fault1,4,06:00,記録の集計を頼む,ok,false,w14,
+EX12-fault1,5,06:00,記録を読む,ok,false,w16,
+EX12-fault1,6,06:00,保管庫まで届いた2行しかない,failed,true,w16,
+EX12-fault1,7,06:00,読者の記録は、編集室だけが読める,ok,false,,s3-8
+EX12-fault2,1,前の日,10回読まれ、8回は配信拠点が控えから返した,ok,false,,cloudfront-4
+EX12-fault2,2,前の日,10回分を、記録用の保管庫に残す,ok,false,w12,
+EX12-fault2,3,06:00,数える仕事を始める,ok,false,w13,
+EX12-fault2,4,06:00,記録の集計を頼む,ok,false,w14,
+EX12-fault2,5,06:00,記録を読む,ok,false,w15,
+EX12-fault2,6,06:00,10行すべてを数える,ok,true,w15,
+EX12-fault2,7,06:00,人らしい7、ロボット候補3。不明を人に入れた,failed,false,,lambda-10
+EX12-fault2,8,06:00,読者の記録は、編集室だけが読める,ok,false,,s3-8

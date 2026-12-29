@@ -5,6 +5,7 @@
 町の写真館から届く注文に応えながら、サーバーやクラウドの部品が受け持つ仕事を、積み木のように組んで覚える無償の教材です。
 
 - 公開ページ：https://tofu77.github.io/Cloud_building_blocks/ （GitHub Pages、`main` の `docs/`）
+- 研究・分析用データ：https://tofu77.github.io/Cloud_building_blocks/open-data/ （構成例と故障入りの回路、試験の判定と記録。JSON・CSV、CC BY-NC 4.0）
 - 設計資料：[ideaboard/README.md](ideaboard/README.md)
 
 ## いま遊べるところ
@@ -65,6 +66,7 @@ Container、S3、Diskは線が集まるので2x2マスを使い、各辺に3か�
 python -m http.server 8765 -d docs     # http://localhost:8765/ を開く
 node --test                            # 判定・配置・配線のテスト
 python tools/build_assets.py           # ideaboard から docs/data と docs/assets/faces を作り直す（Pillow が必要）
+python tools/open_data.py              # 注文・部品・判定を変えたら実行する。docs/open-data と sitemap.xml を作り直す（node が必要）。日付は中の DATE で直す
 python tools/stamp.py                  # docs/js か docs/css を変えたら実行する。古い版がブラウザに残るのを防ぐ
 ```
 
@@ -86,6 +88,8 @@ docs/                 公開用
   js/view.js          Three.js の描画と指の動き
   js/describe.js, share.js   AIに渡す画像
   js/main.js, store.js       画面と保存
+  data/               画面が読むデータ
+  open-data/          研究・分析用の配布データ（tools/open_data.py の生成物。page.css だけ手書き）
 ideaboard/            設計資料と原画
 tools/                素材の変換
 tests/                テスト

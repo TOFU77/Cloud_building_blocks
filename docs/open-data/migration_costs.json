@@ -1,0 +1,23 @@
+{
+ "format_version": "1.0",
+ "dataset": "cloud-building-blocks",
+ "table": "migration_costs",
+ "data_date": "2026-12-30",
+ "creator": "福田徹",
+ "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja",
+ "license_scope": "作者の課題文、解説、故障の分類、部品の説明、構成と試験結果のデータ",
+ "documentation": "https://tofu77.github.io/Cloud_building_blocks/open-data/",
+ "records": [
+{"order_id": "M01", "normal_before": 109, "normal_after": 146, "busy_before": 172, "busy_after": 236, "metric": "写真の滞留件数", "metric_before": 1300, "metric_after": 700},
+{"order_id": "M02", "normal_before": 146, "normal_after": 143.25, "busy_before": 236, "busy_after": 233.25, "metric": "旧回答保持秒", "metric_before": 600, "metric_after": 60},
+{"order_id": "M03", "normal_before": 143.25, "normal_after": 140.75, "busy_before": 233.25, "busy_after": 239.75, "metric": "旧写真ディスク使用GB", "metric_before": 100, "metric_after": 0},
+{"order_id": "M04", "normal_before": 140.75, "normal_after": 147.0, "busy_before": 239.75, "busy_after": 273.0, "metric": "海外再表示ミリ秒", "metric_before": 480, "metric_after": 70},
+{"order_id": "M05", "normal_before": 147.0, "normal_after": 143.5, "busy_before": 273.0, "busy_after": 269.5, "metric": "復元演習の分", "metric_before": 90, "metric_after": 25},
+{"order_id": "M06", "normal_before": 143.5, "normal_after": 146.5, "busy_before": 269.5, "busy_after": 268.0, "metric": "繁忙時一覧ミリ秒", "metric_before": 320, "metric_after": 65},
+{"order_id": "M07", "normal_before": 146.5, "normal_after": 141.75, "busy_before": 268.0, "busy_after": 263.25, "metric": "旧箱停止時の受付不能秒", "metric_before": 300, "metric_after": 0},
+{"order_id": "M08", "normal_before": 141.75, "normal_after": 133.25, "busy_before": 263.25, "busy_after": 263.75, "metric": "千枚完了秒", "metric_before": 600, "metric_after": 120},
+{"order_id": "M09", "normal_before": 133.25, "normal_after": 128.75, "busy_before": 263.75, "busy_after": 261.5, "metric": "店内停止時の起動遅延分", "metric_before": 180, "metric_after": 1},
+{"order_id": "M10", "normal_before": 128.75, "normal_after": 119.25, "busy_before": 261.5, "busy_after": 252.0, "metric": "通知秒（600で打切り）", "metric_before": 600, "metric_after": 75},
+{"order_id": "M11", "normal_before": 119.25, "normal_after": 110.25, "busy_before": 252.0, "busy_after": 243.0, "metric": "更新時の受付停止秒", "metric_before": 45, "metric_after": 0},
+{"order_id": "M12", "normal_before": 110.25, "normal_after": 85.0, "busy_before": 243.0, "busy_after": 220.0, "metric": "停電時の更新待ち分", "metric_before": 480, "metric_after": 0}
+]}
