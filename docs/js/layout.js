@@ -4,43 +4,74 @@ import { spec } from './sim/parts.js';
 
 const PITCH = 1.5, WIDE = 4;   // 内訳の盆は、線が見えるように1.5マスおきに並べる
 
+const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+
 // 載せた部品を、土台の近くの空いた場所にいつも広げておく。
-// 前に広げた場所（土台からのずれ）が空いていれば、そこから動かさない
+// 手で動かした場所（inst.tray）が最優先。次に、前に広げた場所から動かさない。
+// 機械の tray は土台からのずれ、実行環境（Python など）の tray は箱の原点からのずれ。箱は中身を囲む大きさに伸び縮みする
 function tray(s, root, others, memo, pull) {
-  const rows = [], bands = [];
-  const os = childrenOf(s, root.id);
-  const flat = [];
-  const groups = [];
-  for (const o of os) {
+  const flat = [], groups = [];
+  for (const o of childrenOf(s, root.id)) {
     flat.push(o);
     for (const c of childrenOf(s, o.id)) (spec(c.part).accepts ? groups : flat).push(c);
   }
-  for (let i = 0; i < flat.length; i += WIDE) rows.push(flat.slice(i, i + WIDE));
-  for (const g of groups) {
-    bands.push(rows.length);
-    rows.push([g, ...childrenOf(s, g.id)]);
-  }
-  if (!rows.length) return null;
-  const w = Math.max(...rows.map((r) => r.length)) * PITCH, h = rows.length * PITCH;
-  const cw = Math.ceil(w), ch = Math.ceil(h);
-  const loose = list(s).filter((i) => i.pos);
+  if (!flat.length) return null;
   const [rc, rr] = root.pos;
-  const last = pull?.id === root.id ? pull.at : root.tray || memo.get(root.id);   // 手で動かした場所（root.tray）を優先する
+  const walls = list(s).filter((i) => i.pos).map((i) => ({ x: i.pos[0], y: i.pos[1], w: 1, h: 1 })).concat(others);
+  const free = (b, ax, ay) => {
+    const g = { x: ax + b.x, y: ay + b.y, w: b.w, h: b.h };
+    return g.x >= 0 && g.y >= 0 && g.x + g.w <= COLS && g.y + g.h <= ROWS && !walls.some((v) => hits(g, v));
+  };
+  const cells = flat.map((i, k) => ({ x: (k % WIDE) * PITCH, y: Math.floor(k / WIDE) * PITCH, w: PITCH, h: PITCH }));
+  const last = pull?.id === root.id ? pull.at : root.tray || memo.get(root.id);
+  const bound = (rs) => {
+    const x = Math.min(...rs.map((r) => r.x)), y = Math.min(...rs.map((r) => r.y));
+    return { x, y, w: Math.max(...rs.map((r) => r.x + r.w)) - x, h: Math.max(...rs.map((r) => r.y + r.h)) - y };
+  };
+
+  // 実行環境ごとの領域。動かしたものを先に置き、掴んでいるものは他を押しのけないよう後にする
+  const want = (g) => (pull?.id === g.id ? pull.at : g.tray);
+  const order = [...groups].sort((a, b) => (want(a) ? 0 : 1) - (want(b) ? 0 : 1) || (a.id === pull?.id) - (b.id === pull?.id));
+  const placed = [...cells], bandOf = new Map();
+  for (const g of order) {
+    const size = { w: (1 + childrenOf(s, g.id).length) * PITCH, h: PITCH }, to = want(g);
+    const open = (r) => !placed.some((q) => hits(r, q));
+    let r = null;
+    if (to) {
+      // 箱が今の場所のまま伸びられる範囲で、望む場所にいちばん近い所を選ぶ
+      for (const strict of last ? [true, false] : [false]) {
+        let near = Infinity;
+        for (let y = -ROWS; y <= ROWS; y += 0.5) for (let x = -COLS; x <= COLS; x += 0.5) {
+          const d = Math.hypot(x - to[0], y - to[1]);
+          if (d >= near) continue;
+          const c = { x, y, ...size };
+          if (!open(c)) continue;
+          const b = bound([...placed, c]);
+          if (b.w > COLS || b.h > ROWS || (strict && !free(b, rc + last[0], rr + last[1]))) continue;
+          near = d; r = c;
+        }
+        if (r) break;
+      }
+    }
+    if (!r) { r = { x: 0, y: bound(cells).h, ...size }; while (!open(r)) r = { ...r, y: r.y + 0.5 }; }
+    placed.push(r); bandOf.set(g.id, r);
+  }
+
+  const box = bound(placed);
   let best = null;
-  for (let y = 0; y + ch <= ROWS; y++) for (let x = 0; x + cw <= COLS; x++) {
-    if (loose.some((i) => i.pos[0] >= x && i.pos[0] < x + cw && i.pos[1] >= y && i.pos[1] < y + ch)) continue;
-    if (others.some((t) => x < t.x + t.w && t.x < x + cw && y < t.y + t.h && t.y < y + ch)) continue;
+  for (let y = -ROWS; y <= ROWS * 2; y++) for (let x = -COLS; x <= COLS * 2; x++) {
     const d = last ? Math.hypot(x - rc - last[0], y - rr - last[1])
-      : Math.hypot(x + cw / 2 - rc - 0.5, (y + ch / 2 - rr - 0.5) * 1.3) + (y < rr ? 0.4 : 0);
-    if (!best || d < best.d) best = { d, x, y };
+      : Math.hypot(x + box.x + Math.ceil(box.w) / 2 - rc - 0.5, (y + box.y + Math.ceil(box.h) / 2 - rr - 0.5) * 1.3) + (y < rr ? 0.4 : 0);
+    if ((!best || d < best.d) && free(box, x, y)) best = { d, x, y };
   }
   if (!best) return null;
   memo.set(root.id, [best.x - rc, best.y - rr]);
-  const at = new Map();
-  rows.forEach((r, j) => r.forEach((i, k) => at.set(i.id, [best.x + PITCH * (k + 0.5), best.y + PITCH * (j + 0.5)])));
+  const at = new Map(), centre = (r, k = 0) => [best.x + r.x + PITCH * (k + 0.5), best.y + r.y + PITCH / 2];
+  flat.forEach((i, k) => at.set(i.id, centre(cells[k])));
+  for (const g of groups) [g, ...childrenOf(s, g.id)].forEach((i, k) => at.set(i.id, centre(bandOf.get(g.id), k)));
   return {
-    root: root.id, at, x: best.x, y: best.y, w, h,
-    bands: bands.map((j) => ({ x: best.x, y: best.y + j * PITCH, w: rows[j].length * PITCH, h: PITCH })),
+    root: root.id, at, ax: best.x, ay: best.y, x: best.x + box.x, y: best.y + box.y, w: box.w, h: box.h,
+    bands: groups.map((g) => { const r = bandOf.get(g.id); return { id: g.id, x: best.x + r.x, y: best.y + r.y, w: r.w, h: r.h }; }),
   };
 }
 

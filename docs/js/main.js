@@ -27,7 +27,7 @@ const push = (text, icon, onclick, more = {}) => {
   return b;
 };
 const json = async (f) => {
-  const r = await fetch(`data/${f}.json`);
+  const r = await fetch(`data/${f}.json`, { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${f}.json ${r.status}`);
   return r.json();
 };
@@ -151,19 +151,23 @@ function decorate(L) {
       put(id, ...PORT_AT[kind], b);
     });
   }
-  // 中身の箱の名札。箱の余白と同じく、掴むと箱ごと動く
-  for (const t of L.trays) {
-    const p = L.pos.get(t.root), name = nameOf(S.inst[t.root]);
-    const g = el('span', { className: 'grip', tabIndex: 0, role: 'button', title: '掴んで動かす', 'aria-label': `${name}の中身の箱。矢印キーで動かす`, style: `max-width:${Math.floor(t.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
-    g.dataset.tray = t.root; g.dataset.key = `${t.root}:tray`;
+  // 中身の箱の名札。箱の余白と同じく、掴むと中身ごと動く
+  const grip = (id, b, near, step, cls) => {
+    const p = L.pos.get(near), name = nameOf(S.inst[id]);
+    const g = el('span', { className: `grip ${cls}`, tabIndex: 0, role: 'button', title: '掴んで動かす', 'aria-label': `${name}の中身の箱。矢印キーで動かす`, style: `max-width:${Math.floor(b.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
+    g.dataset.tray = id; g.dataset.key = `${id}:tray`;
     g.addEventListener('keydown', (e) => {
       const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!v || ui.carry || playing) return;
       e.preventDefault();
-      const [c, r] = S.inst[t.root].pos;
-      onTray(t.root, [t.x - c + v[0], t.y - r + v[1]]);
+      const at = view.offset(id);
+      onTray(id, [at[0] + v[0] * step, at[1] + v[1] * step]);
     });
-    put(t.root, t.x - 0.08 - p[0], t.y - 0.08 - p[1], g, { y: 0 });
+    put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
+  };
+  for (const t of L.trays) {
+    grip(t.root, { x: t.x - 0.08, y: t.y - 0.08, w: t.w }, t.root, 1, '');
+    for (const b of t.bands) grip(b.id, { x: b.x + 0.06, y: b.y + 0.06, w: b.w - 0.12 }, b.id, 0.5, 'env');
   }
   if (view?.linkDrag && ui.linkFrom && !ui.snap) {
     const p = L.pos.get(ui.linkFrom), [, end] = view.linkDrag;

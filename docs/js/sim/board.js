@@ -65,7 +65,10 @@ export function place(s, part, target, movingId = null) {
   if (!r.ok) return r;
   const pos = r.host ? null : [target.col, target.row];
   let id = movingId;
-  if (id) Object.assign(s.inst[id], { pos, host: r.host || null });
+  if (id) {
+    if (s.inst[id].host !== (r.host || null)) delete s.inst[id].tray;   // 載せ替えたら、広げる場所は決め直す
+    Object.assign(s.inst[id], { pos, host: r.host || null });
+  }
   else id = add(s, part, { pos, host: r.host });
   return { ok: true, id, host: r.host };
 }

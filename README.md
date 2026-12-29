@@ -37,6 +37,7 @@
 python -m http.server 8765 -d docs     # http://localhost:8765/ を開く
 node --test                            # 判定・配置・配線のテスト
 python tools/build_assets.py           # ideaboard から docs/data と docs/assets/faces を作り直す（Pillow が必要）
+python tools/stamp.py                  # docs/js か docs/css を変えたら実行する。古い版がブラウザに残るのを防ぐ
 ```
 
 書体は、端末に入っている游ゴシックを使います。無い端末では標準のゴシック体で表示します。

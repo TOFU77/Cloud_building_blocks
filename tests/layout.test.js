@@ -72,3 +72,20 @@ test('中身の箱は手で動かした場所に留まり、ふさがってい�
   const v = arrange(s).trays[0];
   assert.ok(v.x + v.w <= 28 && v.y + v.h <= 16);
 });
+
+test('実行環境の領域は箱の中で動かせ、箱はそれを囲み、中の部品と重ならない', () => {
+  const s = example('05'), py = list(s).find((i) => i.part === 'python');
+  const before = arrange(s).trays[0], b0 = before.bands[0];
+  const memo = new Map([[before.root, [before.ax - s.inst[before.root].pos[0], before.ay - s.inst[before.root].pos[1]]]]);
+  for (const at of [[0, 4.5], [1, 6], [0, 0], [-40, 3], [3, 1.5]]) {
+    py.tray = at;
+    const { trays: [t], pos } = arrange(s, new Map(memo)), b = t.bands[0];
+    assert.ok(b.x >= t.x && b.y >= t.y && b.x + b.w <= t.x + t.w && b.y + b.h <= t.y + t.h);
+    const inBand = new Set([py.id, ...list(s).filter((i) => i.host === py.id).map((i) => i.id)]);
+    for (const [id, p] of pos) if (!inBand.has(id)) assert.ok(p[0] <= b.x || p[0] >= b.x + b.w || p[1] <= b.y || p[1] >= b.y + b.h, id);
+  }
+  py.tray = [0, 4.5];
+  assert.equal(arrange(s, new Map(memo)).trays[0].bands[0].y - before.ay, 4.5);
+  delete py.tray;
+  assert.deepEqual(arrange(s, new Map(memo)).trays[0].bands[0], b0);
+});

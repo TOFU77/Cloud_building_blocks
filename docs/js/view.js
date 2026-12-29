@@ -277,7 +277,7 @@ export class BoardView {
       const r = TILE / 2 - deep + (o[1] < 0 ? THICK * Math.tan(this.tilt) : 0);
       return { p: side ? [c[0] + o[0] * r, e[1]] : [e[0], c[1] + o[1] * r], side };
     };
-    const a = seat(pts[0], from, 0.03), b = seat(pts.at(-1), to, 28 * PX), n = pts.length;
+    const a = seat(pts[0], from, 0.045), b = seat(pts.at(-1), to, 35 * PX), n = pts.length;
     const straight = (p, q, side) => Math.abs(side ? p[1] - q[1] : p[0] - q[0]) < 0.001;
     return [a.p, ...(straight(pts[0], pts[1], a.side) ? [] : [pts[0]]), ...pts.slice(1, -1), ...(straight(pts[n - 2], pts[n - 1], b.side) ? [] : [pts[n - 1]]), b.p];
   }
@@ -577,17 +577,31 @@ export class BoardView {
     }, 30);
   }
   // 広げた中身の箱を、マス目に合わせて動かす。ふさがっている所では、いちばん近い空きに収まる
-  offset(t) { const [c, r] = this.state.inst[t.root].pos; return [t.x - c, t.y - r]; }
+  // id は機械（箱ごと動く）か、実行環境（箱の中の赤紫の領域だけが動く）
+  held(id) {
+    for (const t of this.L.trays) {
+      if (t.root === id) { const [c, r] = this.state.inst[id].pos; return { x: t.ax, y: t.ay, ox: c, oy: r, step: 1 }; }
+      const b = t.bands.find((q) => q.id === id);
+      if (b) return { x: b.x, y: b.y, ox: t.ax, oy: t.ay, step: 0.5 };
+    }
+    return null;
+  }
+  offset(id) { const h = this.held(id); return [h.x - h.ox, h.y - h.oy]; }
+  boxAt(x, z) {
+    const inside = (b) => x > b.x && x < b.x + b.w && z > b.y && z < b.y + b.h;
+    const t = this.L.trays.find(inside);
+    return t ? t.bands.find(inside)?.id || t.root : null;
+  }
   pullTo(e) {
-    const p = this.pull, [x, z] = this.toBoard(...this.local(e)), [c, r] = this.state.inst[p.id].pos;
-    const at = [Math.round(x + p.dx) - c, Math.round(z + p.dz) - r];
+    const p = this.pull, [x, z] = this.toBoard(...this.local(e)), n = p.step;
+    const at = [Math.round((x + p.dx) / n) * n - p.ox, Math.round((z + p.dz) / n) * n - p.oy];
     if (at[0] === p.at[0] && at[1] === p.at[1]) return;
     p.at = at;
     this.update(this.state, this.ui);
   }
   release(cancel) {
     if (this.pull) {
-      const { id } = this.pull, t = this.L.trays.find((q) => q.root === id), at = this.offset(t);
+      const { id } = this.pull, at = this.offset(id);
       this.pull = null;
       this.host.classList.remove('grabbing');
       if (cancel) this.update(this.state, this.ui); else this.hooks.onTray(id, at);
@@ -636,7 +650,7 @@ export class BoardView {
       }
       const [x, y] = this.local(e);
       const id = this.hit(x, y);
-      const tray = e.target.closest('.grip')?.dataset.tray || (!id && this.trayAt(...this.toBoard(x, y)));
+      const tray = e.target.closest('.grip')?.dataset.tray || (!id && this.boxAt(...this.toBoard(x, y)));
       press = { x, y, id: e.target.closest('.grip') ? null : id, tray, c: [...this.center], moved: false, e };
       if (press.id) hold = setTimeout(() => { if (press && !press.moved) { stop(); this.hooks.onHold(id); } }, 550);
     });
@@ -658,8 +672,8 @@ export class BoardView {
         const id = press.id; press = null;
         this.grab(this.state.inst[id].part, id, e);
       } else if (press.tray && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
-        const t = this.L.trays.find((q) => q.root === press.tray), [bx, bz] = this.toBoard(press.x, press.y);
-        this.pull = { id: t.root, pointer: e.pointerId, dx: t.x - bx, dz: t.y - bz, at: this.offset(t) };
+        const h = this.held(press.tray), [bx, bz] = this.toBoard(press.x, press.y);
+        this.pull = { ...h, id: press.tray, pointer: e.pointerId, dx: h.x - bx, dz: h.y - bz, at: this.offset(press.tray) };
         press = null;
         this.host.classList.add('grabbing');
         this.pullTo(e);

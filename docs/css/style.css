@@ -76,6 +76,8 @@ ul, ol { list-style: none; }
 .grip { pointer-events: auto; translate: 0 -25%; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 7px; font-size: 12px; line-height: 20px; white-space: nowrap; overflow: hidden; background: #8854f3; border-radius: 3px; cursor: grab; touch-action: none; }
 .grip::before { content: ''; flex: 0 0 auto; width: 8px; height: 12px; background: radial-gradient(circle, #fff 1.2px, transparent 1.6px) 0 0 / 4px 4px; }
 .grip:hover { background: #a37bff; }
+.grip.env { height: 18px; line-height: 16px; background: #a8327f; }
+.grip.env:hover { background: #cf4a9f; }
 .grabbing .grip { cursor: grabbing; }
 .key { translate: -50% -50%; border-radius: 6px; }
 .port { pointer-events: auto; translate: -50% -50%; width: 34px; height: 34px; display: grid; place-items: center; z-index: 2; touch-action: none; }
