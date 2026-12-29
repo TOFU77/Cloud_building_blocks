@@ -1,0 +1,507 @@
+{
+ "version": 5,
+ "title": "Cloud building blocks",
+ "orders": [
+  {
+   "id": "01",
+   "title": "一枚の写真",
+   "client": "町の写真館",
+   "message": "事務所の古い機械を使って、店内の別の端末から富士山の写真を見られるようにしてください。",
+   "previous": null,
+   "introduced": [
+    "webui",
+    "server",
+    "linux",
+    "nginx",
+    "disk"
+   ],
+   "trial": "別端末から /fuji.jpg と /memo.txt を要求",
+   "criteria": [
+    "写真200",
+    "非公開メモは読めない"
+   ],
+   "reflection": "ファイルがあるだけで、別の端末に返事をするのは誰ですか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "02",
+   "title": "覚えられる住所",
+   "client": "町の写真館",
+   "message": "数字の住所を毎回伝えるのが大変です。gallery.test と入力して開けるようにしてください。",
+   "previous": "01",
+   "introduced": [
+    "resolver"
+   ],
+   "trial": "教材内DNSで新しい端末から名前を解決",
+   "criteria": [
+    "指定名で正しい写真",
+    "IP直指定も成功"
+   ],
+   "reflection": "名前を引く通信と写真を取る通信は同じ経路でしょうか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "03",
+   "title": "鍵の更新日",
+   "client": "町の写真館",
+   "message": "外向けの展示を始めます。店の名前で安全に開けて、来月も証明書の警告が出ないようにしてください。",
+   "previous": "02",
+   "introduced": [
+    "certbot",
+    "cert"
+   ],
+   "trial": "教材用認証局で更新前後に接続。時計を旧証明書の期限後へ送る",
+   "criteria": [
+    "名前一致",
+    "信頼済み",
+    "有効期間内",
+    "更新後の証明書を提示"
+   ],
+   "reflection": "更新したファイルを誰が読み直すのでしょう。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "04",
+   "title": "写真にひとこと",
+   "client": "町の写真館",
+   "message": "見た人から短い感想を受け取りたいです。空欄は受け付けず、送信直後に読めるようにしてください。",
+   "previous": "03",
+   "introduced": [
+    "python",
+    "fastapi",
+    "uvicorn",
+    "app"
+   ],
+   "trial": "正常な投稿と空欄を送信し一覧を取得",
+   "criteria": [
+    "正常1件のみ反映",
+    "空欄は4xx"
+   ],
+   "reflection": "画面を返す機能と感想を受ける機能はどこで分かれますか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "05",
+   "title": "閉店しても残る感想",
+   "client": "町の写真館",
+   "message": "夜に電源を切ったら昨日の投稿が消えました。朝も読めて、別の機械にも復元できるようにしてください。",
+   "previous": "04",
+   "introduced": [
+    "postgres",
+    "backup"
+   ],
+   "trial": "2件保存、再起動、別媒体の控えから空のDBへ復元",
+   "criteria": [
+    "再起動後2件",
+    "復元後も内容一致"
+   ],
+   "reflection": "保存が済んだことと復元できることはどう違いますか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "06",
+   "title": "人気写真の感想欄",
+   "client": "町の写真館",
+   "message": "一枚の写真に閲覧が集中します。毎回台帳を引くのを減らし、投稿したらすぐ新しい文を見せてください。",
+   "previous": "05",
+   "introduced": [
+    "redis"
+   ],
+   "trial": "空の状態から同じ一覧を100回表示、1件追加後に再表示",
+   "criteria": [
+    "一覧用DB読出し計2回以下",
+    "新着を即表示"
+   ],
+   "reflection": "消してよい記録と消すと困る記録はどちらですか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "07",
+   "title": "千枚の見本",
+   "client": "町の写真館",
+   "message": "原版を千枚送ります。受付を先に終え、見本は毎分百枚ずつで構いません。同じ写真の見本は一つで十分です。",
+   "previous": "06",
+   "introduced": [
+    "rabbit",
+    "worker"
+   ],
+   "trial": "千件投入、1件を再配送、処理枠は毎分100件。重複判定時間は無視",
+   "criteria": [
+    "永続受付後に応答",
+    "10分後に固有1000枚",
+    "原版保持"
+   ],
+   "reflection": "受付完了は見本完成を意味しますか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "08",
+   "title": "朝六時の報告",
+   "client": "町の写真館",
+   "message": "昨日どの写真が見られたか、毎朝六時に日本時間で報告してください。やり直しても二重に数えないでください。",
+   "previous": "07",
+   "introduced": [
+    "cron",
+    "logs",
+    "report"
+   ],
+   "trial": "日本時間の前日23時59分に2件、当日0時に1件。同じ集計を再実行",
+   "criteria": [
+    "午前6時",
+    "前日2件",
+    "日別報告1点"
+   ],
+   "reflection": "起動時刻と対象日の境界はそれぞれどこで決まりますか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "09",
+   "title": "夜中の故障",
+   "client": "町の写真館",
+   "message": "夜中に展示機が止まりました。二分以内に知らせてください。朝、直前の記録も読めるようにしたいです。",
+   "previous": "08",
+   "introduced": [
+    "prometheus",
+    "grafana",
+    "alertmanager",
+    "fluent"
+   ],
+   "trial": "ログ転送後に展示機を停止、監視側は稼働。30秒間隔で確認",
+   "criteria": [
+    "120秒以内に通知",
+    "直前ログを別機で読める"
+   ],
+   "reflection": "誰が見張り役の電源を持っていますか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "10",
+   "title": "別の機械で動かす",
+   "client": "町の写真館",
+   "message": "予備機では新しい感想欄が動きません。同じ版を何度でも起動し直せて、写真や投稿は残したいです。",
+   "previous": "09",
+   "introduced": [
+    "container",
+    "dockerfile",
+    "image",
+    "compose"
+   ],
+   "trial": "空の予備機に配備しコンテナを削除、同じ版から再作成",
+   "criteria": [
+    "同一成果物で起動",
+    "既存2件を保持"
+   ],
+   "reflection": "作り直してよいものはどれですか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "11",
+   "title": "校了したら自動更新",
+   "client": "町の写真館",
+   "message": "閉店後に原稿を直します。下書きやテストに落ちた版を出さず、校了した版だけを自動で公開してください。",
+   "previous": "10",
+   "introduced": [
+    "git",
+    "github",
+    "actions"
+   ],
+   "trial": "下書き、失敗する本番版、成功する本番版の順に投入",
+   "criteria": [
+    "配備は最後の1回だけ",
+    "手元PC停止後も成功"
+   ],
+   "reflection": "テストした物と届けた物は同じですか。",
+   "chapter": "基礎編"
+  },
+  {
+   "id": "M01",
+   "chapter": "AWS移行編",
+   "title": "もう一台で開店準備",
+   "client": "町の写真館",
+   "message": "展示機を返す前に同じ版を外の機械で動かしてください。まだ店の住所は変えません。",
+   "previous": "11",
+   "introduced": [
+    "ec2",
+    "ebs",
+    "vpc",
+    "sg"
+   ],
+   "trial": "予備機を再起動し毎秒150件を10秒送る",
+   "criteria": [
+    "本番は旧機",
+    "写真と投稿2件が一致",
+    "滞留700件以下"
+   ],
+   "reflection": "なぜ二台分の費用が残りますか。",
+   "benchmark_id": "M01"
+  },
+  {
+   "id": "M02",
+   "chapter": "AWS移行編",
+   "title": "看板はそのまま",
+   "client": "町の写真館",
+   "message": "印刷済みの案内状はそのまま使います。切替中の投稿も残してください。",
+   "previous": "M01",
+   "introduced": [
+    "dns"
+   ],
+   "trial": "切替前後に各1件投稿。旧回答を持つ端末も試す",
+   "criteria": [
+    "固有4件",
+    "両入口が同じ台帳に書込む",
+    "試験端末で60秒以内に新住所"
+   ],
+   "reflection": "住所と台帳は別々に移せますか。",
+   "benchmark_id": "M02"
+  },
+  {
+   "id": "M03",
+   "chapter": "AWS移行編",
+   "title": "原版を預ける",
+   "client": "町の写真館",
+   "message": "一万枚の原版を預けます。公開するのは見本だけです。古い写真ディスクを外せますか。",
+   "previous": "M02",
+   "introduced": [
+    "s3",
+    "iam"
+   ],
+   "trial": "原版一万枚と見本を複製し差分1枚を追加、旧写真領域を外す",
+   "criteria": [
+    "原版10001枚の内容一致",
+    "見本閲覧可",
+    "匿名原版取得不可"
+   ],
+   "reflection": "閲覧のたびに働く機械はどれですか。",
+   "benchmark_id": "M03"
+  },
+  {
+   "id": "M04",
+   "chapter": "AWS移行編",
+   "title": "海外の家族にも",
+   "client": "町の写真館",
+   "message": "海外から同じ写真を何度も開くと遅いそうです。感想はいつも最新のものを見せてください。",
+   "previous": "M03",
+   "introduced": [
+    "cloudfront",
+    "acm"
+   ],
+   "trial": "同一拠点で0、5、61秒に見本を取得。間に投稿",
+   "criteria": [
+    "MISS→HIT→MISS",
+    "最新の感想が見える",
+    "匿名直読拒否",
+    "閲覧ログ保存"
+   ],
+   "reflection": "速くなっても繁忙月の支払いが増える理由は何ですか。",
+   "benchmark_id": "M04"
+  },
+  {
+   "id": "M05",
+   "chapter": "AWS移行編",
+   "title": "台帳の引っ越し",
+   "client": "町の写真館",
+   "message": "感想を店の外へ移します。控えから何分で戻せるかも知りたいです。",
+   "previous": "M04",
+   "introduced": [
+    "rds"
+   ],
+   "trial": "最終同期後に1件追加し隔離した復元先で照合",
+   "criteria": [
+    "旧投稿と追加分が一致",
+    "書込再開",
+    "復元30分以内"
+   ],
+   "reflection": "保守時間と固定費はどう変わりましたか。",
+   "benchmark_id": "M05"
+  },
+  {
+   "id": "M06",
+   "chapter": "AWS移行編",
+   "title": "二つの受付、一つの記憶",
+   "client": "町の写真館",
+   "message": "受付を交互に使うと片方だけ昨日の感想が残ります。展示初日にも速く読めるように。",
+   "previous": "M05",
+   "introduced": [
+    "elasticache"
+   ],
+   "trial": "2プロセスで交互に100回取得、投稿後に両方から再取得",
+   "criteria": [
+    "両方が最新",
+    "一覧DB読出し2回以下",
+    "繁忙時100ミリ秒以内"
+   ],
+   "reflection": "消しても再生成できるものは何ですか。",
+   "benchmark_id": "M06"
+  },
+  {
+   "id": "M07",
+   "chapter": "AWS移行編",
+   "title": "受付票をなくさない",
+   "client": "町の写真館",
+   "message": "店内の受付箱が止まっても見本の依頼を受け続けてください。",
+   "previous": "M06",
+   "introduced": [
+    "queue"
+   ],
+   "trial": "旧残10件と新規990件、1件再配送。旧箱を停止",
+   "criteria": [
+    "旧10件も処理",
+    "固有1000枚",
+    "停止中も受付成功"
+   ],
+   "reflection": "列を移すと働く人数も増えますか。",
+   "benchmark_id": "M07"
+  },
+  {
+   "id": "M08",
+   "chapter": "AWS移行編",
+   "title": "10分から2分へ",
+   "client": "町の写真館",
+   "message": "千枚の縮小を二分で済ませたいです。暇な夜まで係を待たせないでください。",
+   "previous": "M07",
+   "introduced": [
+    "lambda"
+   ],
+   "trial": "千件と重複1件。毎分100枚の枠を5つ。重複判定時間は無視",
+   "criteria": [
+    "120秒以内",
+    "固有1000枚",
+    "終了後の稼働枠0"
+   ],
+   "reflection": "並列化で総処理量は減りましたか。",
+   "benchmark_id": "M08"
+  },
+  {
+   "id": "M09",
+   "chapter": "AWS移行編",
+   "title": "朝の当番を交代",
+   "client": "町の写真館",
+   "message": "店の時計を止めても朝六時には前日の閲覧表が欲しいです。配信拠点で返した分も含めてください。",
+   "previous": "M08",
+   "introduced": [
+    "schedule",
+    "report"
+   ],
+   "trial": "前日10行中8行HIT、当日1行。二度起動後に前日分1行が遅着",
+   "criteria": [
+    "日本時間6時の最初の1分に起動",
+    "速報10件、確定11件",
+    "日別1点"
+   ],
+   "reflection": "速報と確定の差を説明できますか。",
+   "benchmark_id": "M09"
+  },
+  {
+   "id": "M10",
+   "chapter": "AWS移行編",
+   "title": "停電しても鳴るベル",
+   "client": "町の写真館",
+   "message": "店全体が停電していても、展示の受付が止まったら二分以内に知らせてください。",
+   "previous": "M09",
+   "introduced": [
+    "cloudwatch"
+   ],
+   "trial": "停電後API停止。店外試験30秒間隔で2回失敗、通知15秒",
+   "criteria": [
+    "120秒以内に通知",
+    "直前ログを保持",
+    "復旧時に正常表示"
+   ],
+   "reflection": "検知と通知を別々に追えますか。",
+   "benchmark_id": "M10"
+  },
+  {
+   "id": "M11",
+   "chapter": "AWS移行編",
+   "title": "更新中も受付中",
+   "client": "町の写真館",
+   "message": "展示中に感想欄を更新します。新しい版が不調なら今の版で営業を続けてください。",
+   "previous": "M10",
+   "introduced": [
+    "ecr",
+    "ecs",
+    "fargate",
+    "alb"
+   ],
+   "trial": "合格版と起動後に異常になる版を順に配備し毎秒1回照会",
+   "criteria": [
+    "異常版への一般送客0",
+    "合格版を維持",
+    "受付失敗0件"
+   ],
+   "reflection": "預かる場所と動かす場所はどれですか。",
+   "benchmark_id": "M11"
+  },
+  {
+   "id": "M12",
+   "chapter": "AWS移行編",
+   "title": "展示機を返す日",
+   "client": "町の写真館",
+   "message": "返却のトラックが来ました。店の電源を全部切って、明日の更新と報告まで本当に続くか見届けてください。",
+   "previous": "M11",
+   "introduced": [
+    "server",
+    "actions"
+   ],
+   "trial": "店内全停止、翌朝まで進める。基礎11件の外部動作と繁忙月を再生",
+   "criteria": [
+    "旧機依存0",
+    "写真・投稿・集計一致",
+    "更新と通知成功",
+    "通常・繁忙の比較"
+   ],
+   "reflection": "店主にどの費用と性能を報告しますか。",
+   "benchmark_id": "M12"
+  }
+ ],
+ "lab": {
+  "title": "写真展の初日",
+  "message": "事務所に使っていないサーバが一台あります。まずはこれだけで写真を見られるようにしてください。来月、新聞に載った日の混雑にも耐えられますか。借りる案、配信を任せる案とも比べてください。",
+  "loads": [
+   {
+    "month": "通常",
+    "thousandRequests": 10,
+    "peakRps": 4
+   },
+   {
+    "month": "集中",
+    "thousandRequests": 1000,
+    "peakRps": 150
+   }
+  ],
+  "profiles": [
+   {
+    "parts": [
+     "server",
+     "nginx",
+     "disk"
+    ],
+    "fixed": 8,
+    "maintenanceHours": 2,
+    "perThousand": 0.01,
+    "capacityRps": 20
+   },
+   {
+    "parts": [
+     "ec2",
+     "nginx",
+     "disk"
+    ],
+    "fixed": 24,
+    "maintenanceHours": 1,
+    "perThousand": 0.02,
+    "capacityRps": 80
+   },
+   {
+    "parts": [
+     "cloudfront",
+     "s3"
+    ],
+    "fixed": 20,
+    "maintenanceHours": 0.4,
+    "perThousand": 0.2,
+    "capacityRps": 300
+   }
+  ]
+ }
+}

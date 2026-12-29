@@ -1,0 +1,7 @@
+# 旧版と差分だけの設計資料。重ねた完成版は ideaboard/
+ideaboard_v*/
+# 手元の設定
+.claude/
+__pycache__/
+node_modules/
+引き継ぎ.md

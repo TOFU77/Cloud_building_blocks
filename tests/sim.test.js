@@ -1,0 +1,118 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import * as B from '../docs/js/sim/board.js';
+import { runOrder, runLab, costs, PLAYABLE } from '../docs/js/sim/trials.js';
+import { example, startOf, BREAK, labScene, labSolved, shelfFor } from '../docs/js/sim/scenes.js';
+import { SPEC } from '../docs/js/sim/parts.js';
+
+const json = (f) => JSON.parse(readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url), 'utf8'));
+const answers = json('answers').answers, { orders, lab } = json('orders'), parts = json('parts');
+const why = (r) => JSON.stringify([r, ...(r.past || [])].flatMap((x) => x.checks.filter((c) => !c.ok)));
+
+for (const o of PLAYABLE) {
+  for (const alt of [false, true]) {
+    const name = alt ? '別解' : '構成例';
+    test(`${o} ${name}は合格する`, () => {
+      const r = runOrder(o, example(o, alt));
+      assert.ok(r.pass, why(r));
+    });
+    answers.find((a) => a.id === o).failures.forEach((f, i) => {
+      test(`${o} ${name}に「${f.wrong}」→ 不合格、修理で合格`, () => {
+        const good = example(o, alt), bad = B.clone(good);
+        BREAK[o][i](bad);
+        const r = runOrder(o, bad);
+        assert.equal(r.checks.every((c) => c.ok), false);
+        for (const c of r.checks) if (!c.ok) assert.ok(c.fail?.symptom && c.fail.where && c.fail.part, c.label);
+        assert.ok(runOrder(o, good).pass);
+      });
+    });
+  }
+  test(`${o} 開始時の盤面は不合格で、手がかりが出る`, () => {
+    const prev = PLAYABLE[PLAYABLE.indexOf(o) - 1];
+    const r = runOrder(o, startOf(o, prev && example(prev)));
+    assert.equal(r.pass, false);
+    for (const c of r.checks) if (!c.ok) assert.ok(c.fail?.symptom && c.fail.where && c.fail.part, c.label);
+    for (const p of r.past) assert.ok(p.pass, why(p));
+  });
+}
+
+test('故障の症状が検収手引きと一致する', () => {
+  const run = (o, i) => { const s = example(o); BREAK[o][i](s); return runOrder(o, s); };
+  const got = (r) => r.checks.map((c) => c.got);
+  assert.deepEqual(got(run('01', 0)), ['404', '写真が先']);
+  assert.equal(got(run('01', 1))[1], 'メモも200');
+  assert.equal(got(run('02', 0))[0], '別の店が開いた');
+  assert.equal(run('03', 1).checks[2].ok, false);
+  assert.equal(run('03', 1).checks[0].ok, true);
+  assert.equal(got(run('04', 0))[1], '502');
+  assert.equal(got(run('04', 1))[1], '405');
+  assert.equal(got(run('05', 0))[0], '一覧0件');
+  assert.deepEqual(got(run('05', 1)), ['一覧2件', '復元できない']);
+});
+
+test('05 保存喪失の履歴に、受付済・メモリ解放・再起動・一覧0件が残る', () => {
+  const text = runOrder('05', startOf('05', example('04'))).log.map((l) => l.text).join('\n');
+  for (const w of ['受付済', 'メモリ解放', '再起動', '一覧0件']) assert.match(text, new RegExp(w));
+});
+
+test('ディスクにつないでいないデータベースは電源断で空になる', () => {
+  const s = example('05'), db = B.list(s).find((i) => i.part === 'postgres');
+  s.links = s.links.filter((l) => l.from !== db.id);
+  assert.equal(runOrder('05', s).checks[0].got, '一覧0件');
+});
+
+test('写真配信 C は署名と許可の両方で合格し、公開すると直接取得で不合格', () => {
+  assert.equal(runLab('C', labScene('C')).pass, false);
+  assert.ok(runLab('C', labSolved()).pass);
+  assert.equal(runLab('C', labSolved()).checks[1].got, 'MISS、HIT、MISS');
+  for (const [part, key, v] of [['cloudfront', 'oac', 'off'], ['s3', 'policy', 'none'], ['s3', 'policy', 'any'], ['s3', 'public', 'on']]) {
+    const s = labSolved();
+    B.list(s).find((i) => i.part === part).cfg[key] = v;
+    assert.equal(runLab('C', s).pass, false, `${part}.${key}=${v}`);
+  }
+  assert.ok(runLab('A', labScene('A')).pass);
+  assert.ok(runLab('B', labScene('B')).pass);
+});
+
+test('費用と滞留がREADMEの表と一致し、保守単価0でも計算できる', () => {
+  const t = costs(lab).map((r) => [r.normal.points, r.busy.points, r.busy.backlog]);
+  assert.deepEqual(t, [[18.1, 28, 1300], [29.2, 49, 700], [24, 222, 0]]);
+  assert.deepEqual(costs(lab, 0).map((r) => r.normal.points), [8.1, 24.2, 22]);
+});
+
+test('配線は種類と向きだけで弾く', () => {
+  const s = startOf('01'), id = (p) => B.list(s).find((i) => i.part === p).id;
+  assert.equal(B.link(s, 'request', id('webui'), id('disk')).ok, false);
+  assert.equal(B.link(s, 'data', id('disk'), id('server')).ok, false);
+  assert.ok(B.link(s, 'request', id('webui'), id('server')).ok);
+  assert.equal(B.link(s, 'request', id('webui'), id('server')).ok, false);
+});
+
+test('移動しても配線と所属が残り、置けない場所では何も変わらない', () => {
+  const s = example('05'), srv = B.list(s).find((i) => i.part === 'server');
+  const links = JSON.stringify(s.links), hosts = B.list(s).map((i) => i.host).join();
+  assert.ok(B.place(s, 'server', { col: 20, row: 10 }, srv.id).ok);
+  assert.equal(JSON.stringify(s.links), links);
+  assert.equal(B.list(s).map((i) => i.host).join(), hosts);
+  const before = JSON.stringify(s);
+  assert.equal(B.place(s, 'server', { col: 99, row: 0 }, srv.id).ok, false);
+  assert.equal(B.place(s, 'server', { on: B.list(s).find((i) => i.part === 'nginx').id }, srv.id).ok, false);
+  assert.equal(JSON.stringify(s), before);
+});
+
+test('載せる順序と重複', () => {
+  const s = startOf('01'), srv = B.list(s).find((i) => i.part === 'server').id;
+  assert.equal(B.place(s, 'nginx', { on: srv }).ok, false);
+  const l = B.place(s, 'linux', { on: srv });
+  assert.equal(B.place(s, 'nginx', { on: srv }).host, l.id);
+  assert.equal(B.place(s, 'nginx', { on: srv }).ok, false);
+  assert.equal(B.remove(s, srv), false);
+});
+
+test('棚と盤面の部品はすべて定義と絵を持つ', () => {
+  const ids = new Set(parts.map((p) => p.id));
+  for (const p of [...shelfFor('05'), ...Object.keys(SPEC)]) assert.ok(ids.has(p) && SPEC[p], p);
+  assert.equal(orders.filter((o) => o.chapter === '基礎編').length, 11);
+  assert.ok(orders.every((o) => answers.some((a) => a.id === o.id)));
+});

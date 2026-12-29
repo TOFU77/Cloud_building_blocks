@@ -1,0 +1,626 @@
+[
+  {
+    "id": "server",
+    "name": "Local Server",
+    "group": "計算機",
+    "texture": "clement/face-server.png",
+    "lesson": "実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。",
+    "label": "Local Server"
+  },
+  {
+    "id": "pc",
+    "name": "Local PC",
+    "group": "計算機",
+    "texture": "clement/face-pc.png",
+    "lesson": "実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。",
+    "label": "Local PC"
+  },
+  {
+    "id": "ups",
+    "name": "UPS",
+    "group": "計算機",
+    "texture": "clement/face-ups.png",
+    "lesson": "実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。",
+    "label": "UPS"
+  },
+  {
+    "id": "ec2",
+    "name": "EC2",
+    "group": "計算機",
+    "texture": "clement/face-ec2.png",
+    "lesson": "実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。",
+    "label": "Amazon EC2"
+  },
+  {
+    "id": "linux",
+    "name": "Linux",
+    "group": "計算機",
+    "texture": "clement/face-linux.png",
+    "lesson": "実行場所とOSを分ける。EC2に移してもゲストOSは管理対象。",
+    "label": "Linux"
+  },
+  {
+    "id": "nginx",
+    "name": "NGINX",
+    "group": "配信",
+    "texture": "clement/face-nginx.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "NGINX"
+  },
+  {
+    "id": "apache",
+    "name": "Apache HTTP Server",
+    "group": "配信",
+    "texture": "clement/face-apache.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "Apache"
+  },
+  {
+    "id": "haproxy",
+    "name": "HAProxy",
+    "group": "配信",
+    "texture": "clement/face-haproxy.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "HAProxy"
+  },
+  {
+    "id": "alb",
+    "name": "ALB",
+    "group": "配信",
+    "texture": "clement/face-alb.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "ALB"
+  },
+  {
+    "id": "cloudfront",
+    "name": "CloudFront",
+    "group": "配信",
+    "texture": "clement/face-cloudfront.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "CloudFront"
+  },
+  {
+    "id": "proxy",
+    "name": "Proxy",
+    "group": "配信",
+    "texture": "clement/face-proxy.png",
+    "lesson": "静的ファイルを返す役、振り分ける役、拠点で再利用する役を区別。",
+    "label": "Proxy"
+  },
+  {
+    "id": "resolver",
+    "name": "教材用DNSサーバー",
+    "group": "名前と証明書",
+    "texture": "clement/face-resolver.png",
+    "lesson": "名前の案内、証明書の取得・更新、提示を別々に扱う。",
+    "label": "DNS Server"
+  },
+  {
+    "id": "dns",
+    "name": "Route 53",
+    "group": "名前と証明書",
+    "texture": "clement/face-dns.png",
+    "lesson": "名前の案内、証明書の取得・更新、提示を別々に扱う。",
+    "label": "Route 53"
+  },
+  {
+    "id": "certbot",
+    "name": "Certbot",
+    "group": "名前と証明書",
+    "texture": "clement/face-certbot.png",
+    "lesson": "名前の案内、証明書の取得・更新、提示を別々に扱う。",
+    "label": "Certbot"
+  },
+  {
+    "id": "cert",
+    "name": "TLS証明書",
+    "group": "名前と証明書",
+    "texture": "clement/face-cert.png",
+    "lesson": "名前の案内、証明書の取得・更新、提示を別々に扱う。",
+    "label": "TLS Cert"
+  },
+  {
+    "id": "acm",
+    "name": "ACM",
+    "group": "名前と証明書",
+    "texture": "clement/face-acm.png",
+    "lesson": "名前の案内、証明書の取得・更新、提示を別々に扱う。",
+    "label": "AWS ACM"
+  },
+  {
+    "id": "webui",
+    "name": "WebUI",
+    "group": "アプリ",
+    "texture": "clement/face-webui.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "WebUI"
+  },
+  {
+    "id": "python",
+    "name": "Python",
+    "group": "アプリ",
+    "texture": "clement/face-python.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "Python"
+  },
+  {
+    "id": "node",
+    "name": "Node.js",
+    "group": "アプリ",
+    "texture": "clement/face-node.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "Node.js"
+  },
+  {
+    "id": "fastapi",
+    "name": "FastAPI",
+    "group": "アプリ",
+    "texture": "clement/face-fastapi.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "FastAPI"
+  },
+  {
+    "id": "uvicorn",
+    "name": "Uvicorn",
+    "group": "アプリ",
+    "texture": "clement/face-uvicorn.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "Uvicorn"
+  },
+  {
+    "id": "express",
+    "name": "Express",
+    "group": "アプリ",
+    "texture": "clement/face-express.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "Express"
+  },
+  {
+    "id": "app",
+    "name": "受付ロジック",
+    "group": "アプリ",
+    "texture": "clement/face-app.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "App Logic"
+  },
+  {
+    "id": "api",
+    "name": "API Gateway",
+    "group": "アプリ",
+    "texture": "clement/face-api.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "API Gateway"
+  },
+  {
+    "id": "lambda",
+    "name": "Lambda",
+    "group": "アプリ",
+    "texture": "clement/face-lambda.png",
+    "lesson": "プログラム、ランタイム、Webフレームワーク、実行先、入口を分離。",
+    "label": "AWS Lambda"
+  },
+  {
+    "id": "disk",
+    "name": "Disk",
+    "group": "永続化",
+    "texture": "clement/face-disk.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "Disk"
+  },
+  {
+    "id": "ebs",
+    "name": "EBS",
+    "group": "永続化",
+    "texture": "clement/face-ebs.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "Amazon EBS"
+  },
+  {
+    "id": "efs",
+    "name": "EFS",
+    "group": "永続化",
+    "texture": "clement/face-efs.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "Amazon EFS"
+  },
+  {
+    "id": "minio",
+    "name": "MinIO",
+    "group": "永続化",
+    "texture": "clement/face-minio.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "MinIO"
+  },
+  {
+    "id": "s3",
+    "name": "S3",
+    "group": "永続化",
+    "texture": "clement/face-s3.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "Amazon S3"
+  },
+  {
+    "id": "backup",
+    "name": "バックアップ",
+    "group": "永続化",
+    "texture": "clement/face-backup.png",
+    "lesson": "ブロック、共有ファイル、オブジェクトでアクセス方法が異なる。複製と復元も別。",
+    "label": "Backup"
+  },
+  {
+    "id": "postgres",
+    "name": "PostgreSQL",
+    "group": "データベース",
+    "texture": "clement/face-postgres.png",
+    "lesson": "SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。",
+    "label": "PostgreSQL"
+  },
+  {
+    "id": "mysql",
+    "name": "MySQL",
+    "group": "データベース",
+    "texture": "clement/face-mysql.png",
+    "lesson": "SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。",
+    "label": "MySQL"
+  },
+  {
+    "id": "rds",
+    "name": "RDS",
+    "group": "データベース",
+    "texture": "clement/face-rds.png",
+    "lesson": "SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。",
+    "label": "Amazon RDS"
+  },
+  {
+    "id": "dynamodb",
+    "name": "DynamoDB",
+    "group": "データベース",
+    "texture": "clement/face-dynamodb.png",
+    "lesson": "SQLの関係とキー指定を区別。RDS移行後もスキーマ設計が残る。",
+    "label": "DynamoDB"
+  },
+  {
+    "id": "redis",
+    "name": "Redis",
+    "group": "キャッシュ",
+    "texture": "clement/face-redis.png",
+    "lesson": "読出しを省く。更新時の無効化はアプリ側でも設計する。",
+    "label": "Redis"
+  },
+  {
+    "id": "elasticache",
+    "name": "ElastiCache",
+    "group": "キャッシュ",
+    "texture": "clement/face-elasticache.png",
+    "lesson": "読出しを省く。更新時の無効化はアプリ側でも設計する。",
+    "label": "ElastiCache"
+  },
+  {
+    "id": "rabbit",
+    "name": "RabbitMQ",
+    "group": "非同期",
+    "texture": "clement/face-rabbit.png",
+    "lesson": "待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。",
+    "label": "RabbitMQ"
+  },
+  {
+    "id": "queue",
+    "name": "SQS",
+    "group": "非同期",
+    "texture": "clement/face-queue.png",
+    "lesson": "待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。",
+    "label": "Amazon SQS"
+  },
+  {
+    "id": "mq",
+    "name": "Amazon MQ",
+    "group": "非同期",
+    "texture": "clement/face-mq.png",
+    "lesson": "待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。",
+    "label": "Amazon MQ"
+  },
+  {
+    "id": "worker",
+    "name": "Worker",
+    "group": "非同期",
+    "texture": "clement/face-worker.png",
+    "lesson": "待ち行列と実行者を分離。異なる製品への移行では確認応答の方式を見直す。",
+    "label": "Worker"
+  },
+  {
+    "id": "cron",
+    "name": "cron",
+    "group": "定時処理",
+    "texture": "clement/face-cron.png",
+    "lesson": "起動時刻、処理本体、分析先を分ける。",
+    "label": "cron"
+  },
+  {
+    "id": "schedule",
+    "name": "EventBridge Scheduler",
+    "group": "定時処理",
+    "texture": "clement/face-schedule.png",
+    "lesson": "起動時刻、処理本体、分析先を分ける。",
+    "label": "Scheduler"
+  },
+  {
+    "id": "report",
+    "name": "集計スクリプト",
+    "group": "定時処理",
+    "texture": "clement/face-report.png",
+    "lesson": "起動時刻、処理本体、分析先を分ける。",
+    "label": "Report"
+  },
+  {
+    "id": "athena",
+    "name": "Athena",
+    "group": "定時処理",
+    "texture": "clement/face-athena.png",
+    "lesson": "起動時刻、処理本体、分析先を分ける。",
+    "label": "Athena"
+  },
+  {
+    "id": "keycloak",
+    "name": "Keycloak",
+    "group": "本人確認",
+    "texture": "clement/face-keycloak.png",
+    "lesson": "利用者のサインインとAWS操作の権限を分離。",
+    "label": "Keycloak"
+  },
+  {
+    "id": "cognito",
+    "name": "Cognito",
+    "group": "本人確認",
+    "texture": "clement/face-cognito.png",
+    "lesson": "利用者のサインインとAWS操作の権限を分離。",
+    "label": "Cognito"
+  },
+  {
+    "id": "iam",
+    "name": "IAM",
+    "group": "本人確認",
+    "texture": "clement/face-iam.png",
+    "lesson": "利用者のサインインとAWS操作の権限を分離。",
+    "label": "AWS IAM"
+  },
+  {
+    "id": "prometheus",
+    "name": "Prometheus",
+    "group": "運用",
+    "texture": "clement/face-prometheus.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "Prometheus"
+  },
+  {
+    "id": "grafana",
+    "name": "Grafana",
+    "group": "運用",
+    "texture": "clement/face-grafana.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "Grafana"
+  },
+  {
+    "id": "alertmanager",
+    "name": "Alertmanager",
+    "group": "運用",
+    "texture": "clement/face-alertmanager.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "Alertmanager"
+  },
+  {
+    "id": "fluent",
+    "name": "Fluent Bit",
+    "group": "運用",
+    "texture": "clement/face-fluent.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "Fluent Bit"
+  },
+  {
+    "id": "logs",
+    "name": "ログ保管庫",
+    "group": "運用",
+    "texture": "clement/face-logs.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "Log Store"
+  },
+  {
+    "id": "cloudwatch",
+    "name": "CloudWatch",
+    "group": "運用",
+    "texture": "clement/face-cloudwatch.png",
+    "lesson": "測定、表示、通知、ログ収集、保管を区別。",
+    "label": "CloudWatch"
+  },
+  {
+    "id": "container",
+    "name": "Docker",
+    "group": "梱包",
+    "texture": "clement/face-container.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Docker"
+  },
+  {
+    "id": "dockerfile",
+    "name": "Dockerfile",
+    "group": "梱包",
+    "texture": "clement/face-dockerfile.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Dockerfile"
+  },
+  {
+    "id": "image",
+    "name": "OCIイメージ",
+    "group": "梱包",
+    "texture": "clement/face-image.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "OCI Image"
+  },
+  {
+    "id": "compose",
+    "name": "Docker Compose",
+    "group": "梱包",
+    "texture": "clement/face-compose.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Compose"
+  },
+  {
+    "id": "k8s",
+    "name": "Kubernetes",
+    "group": "梱包",
+    "texture": "clement/face-k8s.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Kubernetes"
+  },
+  {
+    "id": "ecr",
+    "name": "ECR",
+    "group": "梱包",
+    "texture": "clement/face-ecr.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Amazon ECR"
+  },
+  {
+    "id": "ecs",
+    "name": "ECS",
+    "group": "梱包",
+    "texture": "clement/face-ecs.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Amazon ECS"
+  },
+  {
+    "id": "eks",
+    "name": "EKS",
+    "group": "梱包",
+    "texture": "clement/face-eks.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Amazon EKS"
+  },
+  {
+    "id": "fargate",
+    "name": "Fargate",
+    "group": "梱包",
+    "texture": "clement/face-fargate.png",
+    "lesson": "作り方、成果物、保管場所、起動管理、計算資源を分ける。",
+    "label": "Fargate"
+  },
+  {
+    "id": "git",
+    "name": "Git",
+    "group": "開発",
+    "texture": "clement/face-git.png",
+    "lesson": "履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。",
+    "label": "Git"
+  },
+  {
+    "id": "github",
+    "name": "GitHub",
+    "group": "開発",
+    "texture": "clement/face-github.png",
+    "lesson": "履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。",
+    "label": "GitHub"
+  },
+  {
+    "id": "actions",
+    "name": "GitHub Actions",
+    "group": "開発",
+    "texture": "clement/face-actions.png",
+    "lesson": "履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。",
+    "label": "Actions"
+  },
+  {
+    "id": "jenkins",
+    "name": "Jenkins",
+    "group": "開発",
+    "texture": "clement/face-jenkins.png",
+    "lesson": "履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。",
+    "label": "Jenkins"
+  },
+  {
+    "id": "codebuild",
+    "name": "CodeBuild",
+    "group": "開発",
+    "texture": "clement/face-codebuild.png",
+    "lesson": "履歴、共有、テスト、ビルド、配備を分ける。ビルド成功だけで公開扱いにしない。",
+    "label": "CodeBuild"
+  },
+  {
+    "id": "firewall",
+    "name": "Corporate Firewall",
+    "group": "境界",
+    "texture": "clement/face-firewall.png",
+    "lesson": "敷地、通信規則、Webリクエスト検査を別々に表示。",
+    "label": "Firewall"
+  },
+  {
+    "id": "vpc",
+    "name": "VPC",
+    "group": "境界",
+    "texture": "clement/face-vpc.png",
+    "lesson": "敷地、通信規則、Webリクエスト検査を別々に表示。",
+    "label": "Amazon VPC"
+  },
+  {
+    "id": "sg",
+    "name": "Security Group",
+    "group": "境界",
+    "texture": "clement/face-sg.png",
+    "lesson": "敷地、通信規則、Webリクエスト検査を別々に表示。",
+    "label": "Security Group"
+  },
+  {
+    "id": "waf",
+    "name": "WAF",
+    "group": "境界",
+    "texture": "clement/face-waf.png",
+    "lesson": "敷地、通信規則、Webリクエスト検査を別々に表示。",
+    "label": "AWS WAF"
+  },
+  {
+    "id": "local_llm",
+    "name": "Local LLM",
+    "group": "推論",
+    "texture": "clement/face-local_llm.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "Local LLM"
+  },
+  {
+    "id": "ollama",
+    "name": "Ollama",
+    "group": "推論",
+    "texture": "clement/face-ollama.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "Ollama"
+  },
+  {
+    "id": "vllm",
+    "name": "vLLM",
+    "group": "推論",
+    "texture": "clement/face-vllm.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "vLLM"
+  },
+  {
+    "id": "external_api",
+    "name": "外部AI API",
+    "group": "推論",
+    "texture": "clement/face-external_api.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "External API"
+  },
+  {
+    "id": "bedrock",
+    "name": "Bedrock",
+    "group": "推論",
+    "texture": "clement/face-bedrock.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "Bedrock"
+  },
+  {
+    "id": "sagemaker",
+    "name": "SageMaker AI",
+    "group": "推論",
+    "texture": "clement/face-sagemaker.png",
+    "lesson": "モデル、推論サーバー、外部API、管理基盤を区別。",
+    "label": "SageMaker AI"
+  }
+]

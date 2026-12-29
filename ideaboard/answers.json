@@ -1,0 +1,824 @@
+{
+  "version": 5,
+  "types": {
+    "A": "経路・宛先の誤り",
+    "B": "依存部品・起動条件の不足",
+    "C": "本人確認・権限・公開範囲の誤り",
+    "D": "保存先・永続性の誤り",
+    "E": "処理能力不足・待ち行列の滞留",
+    "F": "古い状態の再利用",
+    "G": "時刻・起動条件の誤り",
+    "H": "重複・取りこぼし",
+    "I": "観測・通知の欠落",
+    "J": "費用・工数の超過",
+    "K": "成果物・環境の不一致"
+  },
+  "answers": [
+    {
+      "id": "01",
+      "solution": "Linux上のNGINXで公開フォルダだけを配信。写真はディスクに置く",
+      "alternative": "Apacheで同じ範囲を配信",
+      "failures": [
+        {
+          "type": "A",
+          "wrong": "公開ルートを空の場所に指定",
+          "symptom": "写真だけ404",
+          "probe": "要求パスと実ファイルを照合",
+          "fix": "公開先を合わせる",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "ディスク全体を公開",
+          "symptom": "メモも200",
+          "probe": "メモの取得を試す",
+          "fix": "展示用の場所だけを公開",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "solution": "教材の端末が参照するDNSに展示機を指すAレコードを置く",
+      "alternative": "別名で既存の正しいホスト名を参照",
+      "failures": [
+        {
+          "type": "A",
+          "wrong": "名前に旧IPを登録",
+          "symptom": "別の店が開く",
+          "probe": "応答IPを比較",
+          "fix": "登録先を訂正",
+          "optional": false
+        },
+        {
+          "type": "F",
+          "wrong": "変更直後も古い回答を保持",
+          "symptom": "一部端末だけ旧画面",
+          "probe": "残りTTLを見る",
+          "fix": "期限後に再試験",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "solution": "模擬認証局で取得と自動更新を設定しNGINXへ反映",
+      "alternative": "別の更新機構と再読込みでも可",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "別名用の証明書を装着",
+          "symptom": "名前不一致の警告",
+          "probe": "提示された対象名を読む",
+          "fix": "展示名の証明書に交換",
+          "optional": false
+        },
+        {
+          "type": "G",
+          "wrong": "更新したが再読込みなし",
+          "symptom": "期限後に停止",
+          "probe": "保存版と提示版の番号を比較",
+          "fix": "更新後に再読込み",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "solution": "NGINXの /api をUvicornへ転送。Python上のFastAPIで受付ロジックを実行し一時保持",
+      "alternative": "Node.jsとExpressで同じ契約を実装",
+      "failures": [
+        {
+          "type": "B",
+          "wrong": "ライブラリを置いただけ",
+          "symptom": "入口は応答するが上流接続失敗",
+          "probe": "待受プロセスを確認",
+          "fix": "アプリを起動",
+          "optional": false
+        },
+        {
+          "type": "A",
+          "wrong": "投稿先も静的配信へ転送",
+          "symptom": "POSTが失敗",
+          "probe": "転送先を見る",
+          "fix": "/apiを処理側へ分ける",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "solution": "PostgreSQLを永続領域に置き確定後に応答。別媒体に控えを作り復元確認",
+      "alternative": "MySQLと対応する保存処理でも可",
+      "failures": [
+        {
+          "type": "D",
+          "wrong": "メモリだけに保存",
+          "symptom": "朝は0件",
+          "probe": "再起動の前後を比較",
+          "fix": "永続DBへ確定",
+          "optional": false
+        },
+        {
+          "type": "D",
+          "wrong": "控えを同じ故障ディスクだけに保存",
+          "symptom": "元媒体喪失時に復元不能",
+          "probe": "媒体の所属を確認",
+          "fix": "別媒体から復元試験",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "solution": "Redisに写真ID別の一覧を置き、書込み確定後に該当キーを破棄",
+      "alternative": "単一プロセスならアプリ内キャッシュも可",
+      "failures": [
+        {
+          "type": "F",
+          "wrong": "更新後もキーを残す",
+          "symptom": "投稿は成功したが画面は旧版",
+          "probe": "DBと応答を照合",
+          "fix": "更新時に破棄",
+          "optional": false
+        },
+        {
+          "type": "E",
+          "wrong": "毎回別のキーを発行",
+          "symptom": "100回ともDBへ到達",
+          "probe": "ヒット数を見る",
+          "fix": "写真IDで共通化",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "solution": "原版を保存しRabbitMQに所在を登録。WorkerはID別に結果を確定してから処理済みを通知",
+      "alternative": "DBのジョブ表と再取得可能な実行者でも可",
+      "failures": [
+        {
+          "type": "H",
+          "wrong": "処理前に完了扱いして停止",
+          "symptom": "見本が1枚不足",
+          "probe": "原版IDと結果を照合",
+          "fix": "成功後に確認応答",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "再配送ごとに新規名で保存",
+          "symptom": "1001枚になる",
+          "probe": "元IDを比較",
+          "fix": "同一IDの結果を再利用",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "solution": "アクセスログを保存しcronで集計スクリプトを起動。前日の日付で上書き",
+      "alternative": "同じ時刻のOSタイマーでも可",
+      "failures": [
+        {
+          "type": "G",
+          "wrong": "UTCの6時で起動",
+          "symptom": "日本の午後3時に届く",
+          "probe": "時計設定を見る",
+          "fix": "日本時間で指定",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "再実行で加算",
+          "symptom": "合計4件",
+          "probe": "日別出力を比較",
+          "fix": "対象日単位で置換",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "solution": "別機のPrometheusで稼働を監視しAlertmanagerで通知。Grafanaで表示、Fluent Bitでログを別機へ転送",
+      "alternative": "外部の死活監視と独立ログ保管でも可",
+      "failures": [
+        {
+          "type": "I",
+          "wrong": "表示だけで通知なし",
+          "symptom": "グラフが途切れるだけ",
+          "probe": "通知履歴を見る",
+          "fix": "停止規則と通知先を結ぶ",
+          "optional": false
+        },
+        {
+          "type": "I",
+          "wrong": "監視も同じ機械に置く",
+          "symptom": "故障中は無音",
+          "probe": "機器の所属を確認",
+          "fix": "監視先を分離",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "solution": "Dockerfileと固定依存からイメージを作り、Composeで起動。DBと写真を外部永続領域に分ける",
+      "alternative": "固定済みイメージと明示的な起動設定でも可",
+      "failures": [
+        {
+          "type": "K",
+          "wrong": "可変タグだけを指定",
+          "symptom": "予備機で挙動が違う",
+          "probe": "ダイジェストを比較",
+          "fix": "同じ成果物を指定",
+          "optional": false
+        },
+        {
+          "type": "D",
+          "wrong": "書込み層に投稿を保存",
+          "symptom": "再作成で消失",
+          "probe": "保存先を追う",
+          "fix": "永続領域を接続",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "solution": "GitHub Actionsで本番変更を検証し成功した成果物だけ配備。実行者は展示機に到達可能な別機",
+      "alternative": "独立したJenkins実行機でも可",
+      "failures": [
+        {
+          "type": "G",
+          "wrong": "全ブランチで配備",
+          "symptom": "下書きが公開",
+          "probe": "起動条件を確認",
+          "fix": "本番条件を追加",
+          "optional": false
+        },
+        {
+          "type": "K",
+          "wrong": "ビルド後に別の最新版を取得",
+          "symptom": "合格版と公開版が違う",
+          "probe": "成果物IDを比較",
+          "fix": "合格版をそのまま配備",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M01",
+      "solution": "EC2とEBSに11の固定版とデータを複製。検証側の定時処理を停止",
+      "alternative": "別のEC2に控えから復元して照合",
+      "failures": [
+        {
+          "type": "K",
+          "wrong": "最新版を再取得",
+          "symptom": "挙動が違う",
+          "probe": "成果物ID",
+          "fix": "11の版に固定",
+          "optional": false
+        },
+        {
+          "type": "D",
+          "wrong": "一時領域だけに複製",
+          "symptom": "交換で消失",
+          "probe": "再接続先",
+          "fix": "EBSから復元",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M02",
+      "solution": "Route 53へ委任済みの名前のTTLを事前短縮。旧TTL経過後に新機へ切替。両入口が旧DBとキューを共有し証明書を提示",
+      "alternative": "旧入口を新機への中継に変更し書込先を一本化",
+      "failures": [
+        {
+          "type": "F",
+          "wrong": "当日にTTL変更",
+          "symptom": "旧IPに届く",
+          "probe": "端末の残りTTL",
+          "fix": "短縮を事前反映",
+          "optional": false
+        },
+        {
+          "type": "D",
+          "wrong": "複製側にも書込む",
+          "symptom": "件数が違う",
+          "probe": "DB識別子",
+          "fix": "差分を照合し一本化",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M03",
+      "solution": "S3の非公開領域を原版と見本に分離。アプリとWorkerをオブジェクト操作に変更。見本はEC2経由",
+      "alternative": "同一バケットの接頭辞別に権限を設定",
+      "failures": [
+        {
+          "type": "A",
+          "wrong": "旧パスのまま",
+          "symptom": "写真だけ404",
+          "probe": "読出しキー",
+          "fix": "オブジェクト参照へ変更",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "原版まで公開",
+          "symptom": "直接読める",
+          "probe": "匿名取得",
+          "fix": "代理読出しに限定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M04",
+      "solution": "写真専用名をCloudFrontへ。通常のS3オリジンにOACと対象限定の許可。閲覧者用ACM証明書は米国東部バージニア北部。TTL60秒。配信ログを別領域へ",
+      "alternative": "同一名で写真とAPIを分け動的経路のキャッシュを無効化",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "署名だけで許可なし",
+          "symptom": "未取得画像403",
+          "probe": "空キャッシュで試験",
+          "fix": "配信元の読出しを許可",
+          "optional": false
+        },
+        {
+          "type": "F",
+          "wrong": "投稿まで保存",
+          "symptom": "新着が見えない",
+          "probe": "応答の経過時間",
+          "fix": "動的経路を分離",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M05",
+      "solution": "書込を一時停止しRDS for PostgreSQLへ移行。接続先を更新し追加後の控えを別DBへ復元",
+      "alternative": "変更分を継続反映し短時間だけ停止して切替",
+      "failures": [
+        {
+          "type": "D",
+          "wrong": "最終同期なし",
+          "symptom": "投稿欠落",
+          "probe": "末尾IDと本文",
+          "fix": "差分を再投入",
+          "optional": false
+        },
+        {
+          "type": "A",
+          "wrong": "一部だけ旧DB参照",
+          "symptom": "画面ごとに値が違う",
+          "probe": "接続先一覧",
+          "fix": "全処理を切替",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M06",
+      "solution": "店内Redisを共有ElastiCacheへ移し写真IDを共通キーにする。DB確定時に破棄",
+      "alternative": "共有版番号を進め旧キーを参照しない",
+      "failures": [
+        {
+          "type": "F",
+          "wrong": "片側だけ旧Redis",
+          "symptom": "片側が古い",
+          "probe": "接続先",
+          "fix": "共有先に統一",
+          "optional": false
+        },
+        {
+          "type": "E",
+          "wrong": "毎回新規キー",
+          "symptom": "全件DB到達",
+          "probe": "ヒット数",
+          "fix": "写真IDで共通化",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M07",
+      "solution": "新規をSQSへ送り旧RabbitMQを排出後停止。店内Workerが結果確定後に削除しIDで重複排除",
+      "alternative": "Amazon MQで既存RabbitMQとの互換性を確認して引き継ぐ",
+      "failures": [
+        {
+          "type": "H",
+          "wrong": "旧箱を即撤去",
+          "symptom": "990枚で停止",
+          "probe": "旧残数",
+          "fix": "残りを処理",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "処理前に削除",
+          "symptom": "停止後に欠番",
+          "probe": "受付ID",
+          "fix": "成功後に削除",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M08",
+      "solution": "SQSからLambdaを起動しS3の別領域へ出力。並列5枠で旧Workerを停止",
+      "alternative": "対応するキューを読むFargateタスク5枠を処理後終了",
+      "failures": [
+        {
+          "type": "E",
+          "wrong": "1枠のみ",
+          "symptom": "600秒かかる",
+          "probe": "稼働枠",
+          "fix": "5枠に調整",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "再試行で別名",
+          "symptom": "見本が増える",
+          "probe": "入力ID",
+          "fix": "出力キーを固定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M09",
+      "solution": "M04の配信ログをSchedulerからLambdaで集計。日別に上書きし遅着分を再計算。旧cron停止",
+      "alternative": "Schedulerで集計コンテナを起動",
+      "failures": [
+        {
+          "type": "G",
+          "wrong": "UTCで6時",
+          "symptom": "日本の15時に届く",
+          "probe": "時計",
+          "fix": "Asia/Tokyo指定",
+          "optional": false
+        },
+        {
+          "type": "I",
+          "wrong": "保管庫だけ集計",
+          "symptom": "速報2件",
+          "probe": "HITの所在",
+          "fix": "配信ログを使用",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M10",
+      "solution": "店外試験の結果をCloudWatchに送りアラームを独立通知先へ接続。ログ転送も切替",
+      "alternative": "別の外部監視機で検知しCloudWatch Logsに記録",
+      "failures": [
+        {
+          "type": "I",
+          "wrong": "検査元が店内",
+          "symptom": "停止中も無音",
+          "probe": "最終受信時刻",
+          "fix": "検査元を移す",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "転送許可なし",
+          "symptom": "通知だけ届く",
+          "probe": "送信結果",
+          "fix": "必要なログ先を許可",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M11",
+      "solution": "ActionsからECRに登録。ECSとFargateで新旧並行稼働しALBの正常確認後に切替。担当のなくなったEC2を解約",
+      "alternative": "EC2上のECSで二系統を維持し正常確認後に切替",
+      "failures": [
+        {
+          "type": "B",
+          "wrong": "先に旧版停止",
+          "symptom": "起動中だけ不通",
+          "probe": "停止時刻",
+          "fix": "正常確認後に停止",
+          "optional": false
+        },
+        {
+          "type": "K",
+          "wrong": "可変タグで再取得",
+          "symptom": "検証版と違う",
+          "probe": "ダイジェスト",
+          "fix": "合格版を固定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "M12",
+      "solution": "最後の店内配備実行機を外部のActionsランナーへ移す。復元と全試験後に旧契約を終了",
+      "alternative": "独立した外部実行機とCodeBuildで合格版を配備",
+      "failures": [
+        {
+          "type": "A",
+          "wrong": "実行者が店内",
+          "symptom": "更新だけ止まる",
+          "probe": "ジョブ待ち先",
+          "fix": "外部実行者へ移行",
+          "optional": false
+        },
+        {
+          "type": "J",
+          "wrong": "旧契約を維持",
+          "symptom": "費用が残る",
+          "probe": "固定明細",
+          "fix": "控えを確認し解約",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX01",
+      "solution": "非公開S3とCloudFrontをOACで結び同一キーを有効期間内に再利用",
+      "alternative": "非公開原本を認可済みの配信アプリ経由でキャッシュ",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "原本公開",
+          "symptom": "直読成功",
+          "probe": "匿名試験",
+          "fix": "公開を閉じる",
+          "optional": false
+        },
+        {
+          "type": "F",
+          "wrong": "キャッシュ無効",
+          "symptom": "読出し2回",
+          "probe": "キーとTTL",
+          "fix": "同じキーで保持",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX02",
+      "solution": "Actionsで本番だけを検証し短期認証でS3へ配備、版付きURLへ更新",
+      "alternative": "独立したJenkinsから同じ条件で配備",
+      "failures": [
+        {
+          "type": "G",
+          "wrong": "全枝を配備",
+          "symptom": "下書き公開",
+          "probe": "起動元",
+          "fix": "本番だけ許可",
+          "optional": false
+        },
+        {
+          "type": "F",
+          "wrong": "旧キーを長期保持",
+          "symptom": "翌朝も旧画面",
+          "probe": "応答版",
+          "fix": "版付きURLへ更新",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX03",
+      "solution": "S3原版の追加でLambda起動、入力IDで別領域へ見本を保存",
+      "alternative": "キューとWorkerで同じIDを一度だけ確定",
+      "failures": [
+        {
+          "type": "H",
+          "wrong": "出力も起動対象",
+          "symptom": "再帰処理",
+          "probe": "通知元",
+          "fix": "入力だけ対象",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "新規名で再送",
+          "symptom": "見本3枚",
+          "probe": "入力ID",
+          "fix": "同名で確定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX04",
+      "solution": "API GatewayからLambdaで券を検証しDynamoDBをキー検索。計算費2点",
+      "alternative": "同じ関数で小規模な非公開の番号別オブジェクトを参照",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "券を検証しない",
+          "symptom": "無効券で表示",
+          "probe": "拒否試験",
+          "fix": "照会前に検証",
+          "optional": false
+        },
+        {
+          "type": "J",
+          "wrong": "常設機を追加",
+          "symptom": "102点",
+          "probe": "稼働明細",
+          "fix": "不要な常設機を外す",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX05",
+      "solution": "SchedulerからLambdaを起動しRDSで店番号結合、前日名でS3保存",
+      "alternative": "独立機のcronからSQLを実行し同じ日別ファイルに置換",
+      "failures": [
+        {
+          "type": "G",
+          "wrong": "UTCで抽出",
+          "symptom": "深夜の行がずれる",
+          "probe": "日境界",
+          "fix": "日本時間に統一",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "実行ごとに追記",
+          "symptom": "二重集計",
+          "probe": "日別行数",
+          "fix": "再計算して置換",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX06",
+      "solution": "受付ID付きでSQSに保存後応答。Workerで印刷済みIDを照合し毎分100件に制限",
+      "alternative": "永続DBの受付表と印刷機のID照合を併用",
+      "failures": [
+        {
+          "type": "H",
+          "wrong": "保存前に応答",
+          "symptom": "受付済みなのに欠番",
+          "probe": "応答時刻",
+          "fix": "保存後に返す",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "再送も印刷",
+          "symptom": "1001枚",
+          "probe": "印刷済みID",
+          "fix": "同じIDの再印刷を抑止",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX07",
+      "solution": "社内で型番を除去し再検査。承認先と契約カードを確認した中継だけを通して要約",
+      "alternative": "社内の辞書置換と別の契約確認済み要約先を使う",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "原文を先に送信",
+          "symptom": "型番が境界外へ",
+          "probe": "送信直前の試験文",
+          "fix": "社内で除去し再検査",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "通信許可だけ確認",
+          "symptom": "契約未確認",
+          "probe": "契約カード",
+          "fix": "未確認時は送信停止",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX08",
+      "solution": "バックエンドからBedrockと外部APIへ並列照会し個別の期限とエラーを返す",
+      "alternative": "独立した2つのサーバ側処理から結果を別々に表示",
+      "failures": [
+        {
+          "type": "B",
+          "wrong": "片側失敗で一括取消",
+          "symptom": "両方消える",
+          "probe": "個別完了記録",
+          "fix": "成功分を保持",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "画面が鍵を保持",
+          "symptom": "端末に秘密情報",
+          "probe": "模擬鍵の所在",
+          "fix": "サーバ側に限定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX09",
+      "solution": "SchedulerからECSの単発Fargateタスクを起動しS3へ保存後終了",
+      "alternative": "夜だけEC2でコンテナを動かし完了後停止",
+      "failures": [
+        {
+          "type": "B",
+          "wrong": "教材の短時間枠で実行",
+          "symptom": "途中終了",
+          "probe": "実行枠の上限",
+          "fix": "40分を満たす枠へ",
+          "optional": false
+        },
+        {
+          "type": "J",
+          "wrong": "常駐サービスで再起動",
+          "symptom": "朝も稼働",
+          "probe": "希望タスク数",
+          "fix": "単発起動",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX10",
+      "solution": "OACで対象配信元だけに新旧パスの読出しを許可し空キャッシュで確認",
+      "alternative": "新作を既存の許可済み領域に配置し参照先を更新",
+      "failures": [
+        {
+          "type": "C",
+          "wrong": "旧領域だけ許可",
+          "symptom": "新作だけ403",
+          "probe": "対象キー",
+          "fix": "新領域も限定許可",
+          "optional": false
+        },
+        {
+          "type": "C",
+          "wrong": "全配信元を許可",
+          "symptom": "他の配信元も成功",
+          "probe": "別配信元試験",
+          "fix": "許可対象を限定",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX11",
+      "solution": "受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点",
+      "alternative": "通常月は従量、繁忙月は既設相当の100点の常設枠に切替",
+      "failures": [
+        {
+          "type": "J",
+          "wrong": "旧機を残す",
+          "symptom": "通常102点",
+          "probe": "固定費",
+          "fix": "切替後に停止解約",
+          "optional": false
+        },
+        {
+          "type": "A",
+          "wrong": "受付先が旧機",
+          "symptom": "移行後に照会失敗",
+          "probe": "呼出先",
+          "fix": "新処理へ変更",
+          "optional": false
+        }
+      ]
+    },
+    {
+      "id": "EX12",
+      "solution": "CloudFront閲覧ログを非公開S3に隔離し日次でAthena集計。人相当、Bot候補、不明に分ける",
+      "alternative": "同じ配信ログを定時関数で分類し日別に保存",
+      "failures": [
+        {
+          "type": "I",
+          "wrong": "原本アクセスだけ集計",
+          "symptom": "2行しかない",
+          "probe": "ヒット数",
+          "fix": "閲覧ログを使う",
+          "optional": false
+        },
+        {
+          "type": "H",
+          "wrong": "不明を人に含める",
+          "symptom": "7対3対0",
+          "probe": "未分類行",
+          "fix": "独立欄を用意",
+          "optional": false
+        }
+      ]
+    }
+  ],
+  "title": "Cloud building blocks"
+}

@@ -1,0 +1,1 @@
+{"name":"cloud-building-blocks","private":true,"type":"module","scripts":{"test":"node --test"}}

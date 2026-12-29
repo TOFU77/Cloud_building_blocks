@@ -1,0 +1,21 @@
+// いまの盤面を、AIにも人にも読める文に直す。描画には依存しない。
+import { list, childrenOf } from './sim/board.js';
+import { spec, KINDS } from './sim/parts.js';
+
+export const REQUEST = 'システムがどういう仕組みで動くのかを解説して下さい';
+
+export function describe(s, { names, order }) {
+  const label = (i) => names.get(i.part).label + (i.tag ? `（${i.tag}）` : '');
+  const parts = [];
+  const walk = (i, depth) => {
+    const cfg = (spec(i.part).cfg || []).filter((c) => c.since <= order)
+      .map((c) => `${c.label}＝${c.options.find((o) => o[0] === i.cfg[c.key])[1]}`);
+    const idle = spec(i.part).mount && !i.host ? '［どこにも載っていない］' : '';
+    const formal = names.get(i.part).name;
+    parts.push({ depth, text: `${label(i)}${formal !== names.get(i.part).label ? ` = ${formal}` : ''}${idle}${cfg.length ? `　設定：${cfg.join('、')}` : ''}` });
+    childrenOf(s, i.id).forEach((c) => walk(c, depth + 1));
+  };
+  list(s).filter((i) => !i.host).forEach((i) => walk(i, 0));
+  const wires = s.links.map((l) => `${label(s.inst[l.from])} → ${label(s.inst[l.to])}　（${KINDS[l.kind].phrase}）`);
+  return { parts, wires };
+}

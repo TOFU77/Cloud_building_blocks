@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Cloud building blocks｜AWS と手元のサーバーで学ぶシステム構成（非公式教材）</title>
+<meta name="description" content="町の写真館の注文に応えながら、サーバーやクラウドの部品が受け持つ仕事を、積み木のように組んで覚える無償の非公式教材">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/">
+<link rel="icon" type="image/png" href="assets/icon.png">
+<link rel="apple-touch-icon" href="assets/icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="bar top">
+  <div class="brand"><h1>Cloud building blocks</h1><button id="notice" class="badge" aria-haspopup="dialog">非公式教材</button></div>
+  <button id="order" class="order" aria-haspopup="dialog"></button>
+  <div class="right">
+    <button id="undo" class="line" title="ひとつ前に戻す（Ctrl+Z）">戻す</button>
+    <button id="top" class="line" aria-pressed="false" title="真上から見る">TOP</button>
+    <button id="run" class="run" title="今の机で試験する">▶ RUN</button>
+  </div>
+</header>
+<main id="board" aria-label="作業台">
+  <div id="overlay"></div>
+  <button id="ask" class="no-board"><span class="pc">F12を押してからお手元のAIへペーストすると動作解説してくれます</span><span class="sp">画像にしてAIに聞く</span></button>
+  <p id="hover" role="status" hidden></p>
+  <aside id="inspector" class="card no-board" aria-label="部品の説明" hidden></aside>
+  <aside id="result" class="card no-board" aria-label="試験の結果" hidden></aside>
+  <section id="history" class="card no-board" aria-label="イベント履歴" hidden></section>
+  <section id="shelf" class="no-board" aria-label="部品棚" hidden></section>
+</main>
+<footer class="bar bottom">
+  <button id="shelfBtn" class="plain" aria-expanded="false" aria-controls="shelf"><span class="tri">▲</span> 部品</button>
+  <button id="event" class="event" aria-expanded="false" aria-controls="history"></button>
+  <div class="right">
+    <button id="lens" class="line" title="盤に重ねて見る関係を切り替える"></button>
+    <button id="fit" class="line" title="盤の全体を見る">全体</button>
+    <button id="minus" class="line sq" aria-label="縮小">−</button>
+    <button id="zoom" class="plain num" title="選んだ部品の位置に戻る"></button>
+    <button id="plus" class="line sq" aria-label="拡大">＋</button>
+  </div>
+</footer>
+<dialog id="dialog"></dialog>
+<noscript>この教材はJavaScriptで動きます。</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
