@@ -387,7 +387,7 @@ export class BoardView {
   }
   setZoom(z, px = this.W / 2, py = this.H / 2) {
     const before = this.toBoard(px, py);
-    this.zoom = Math.min(1.6, Math.max(this.fitZoom < 0.5 ? this.fitZoom : 0.5, z));
+    this.zoom = Math.min(1.6, Math.max(this.fitZoom < 0.38 ? this.fitZoom : 0.38, z));
     const after = this.toBoard(px, py);
     this.center = [this.center[0] + before[0] - after[0], this.center[1] + before[1] - after[1]];
     this.move();
@@ -402,11 +402,11 @@ export class BoardView {
   reveal(ids, pad = { l: 0, r: 0, t: 0, b: 0 }) {
     const ps = ids.map((i) => this.L.pos.get(i)).filter(Boolean);
     if (!ps.length) return;
-    const x0 = Math.min(...ps.map((p) => p[0])) - 0.7, x1 = Math.max(...ps.map((p) => p[0])) + 0.7;
+    const x0 = Math.min(...ps.map((p) => p[0])) - 0.9, x1 = Math.max(...ps.map((p) => p[0])) + 0.95;
     const y0 = Math.min(...ps.map((p) => p[1])) - 0.8, y1 = Math.max(...ps.map((p) => p[1])) + 0.8;
     const w = Math.max(100, this.W - pad.l - pad.r), h = Math.max(100, this.H - pad.t - pad.b), c1 = this.cell / this.zoom;
     const need = Math.min(w / (x1 - x0) / c1, h / (y1 - y0) / c1);
-    if (need < this.zoom) this.zoom = Math.max(0.5, need);
+    if (need < this.zoom) this.zoom = Math.max(0.38, need);
     const c = this.cell;
     const fit = (cen, lo, hi, a, b) => {
       const left = cen - a / c, right = cen + b / c;
@@ -491,6 +491,7 @@ export class BoardView {
     this.placeOverlay();
   }
   placeOverlay() {
+    this.hooks.overlay.style.setProperty('--z', Math.min(1, Math.max(0.6, this.zoom / 0.8)));   // 縮めたときは、札も小さくする
     for (const i of this.items || []) {
       const p = this.L.pos.get(i.id);
       if (!p) continue;

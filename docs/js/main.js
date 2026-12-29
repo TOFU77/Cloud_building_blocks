@@ -2,8 +2,9 @@ import { BoardView } from './view.js';
 import { load, save, fresh } from './store.js';
 import { describe, REQUEST } from './describe.js';
 import { poster } from './share.js';
-import { spec, KINDS, mountHint } from './sim/parts.js';
+import { spec, KINDS, mountHint, levelOf } from './sim/parts.js';
 import * as B from './sim/board.js';
+import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { SHELF, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
 
@@ -36,6 +37,7 @@ const json = async (f) => {
 const GROUP = {
   計算機: '動かす', 配信: '返事をする', 名前と証明書: '名乗る', アプリ: '受け付ける',
   永続化: '残す', データベース: '台帳に残す', 定時処理: '時刻に動かす',
+  キャッシュ: '写しを出す', 非同期: '仕事を預ける', 運用: '見張る・記録する', 梱包: '固めて動かす', 開発: '直して届ける', 境界: '通すか決める', 本人確認: 'だれか確かめる',
 };
 const LENS = { request: '通信', host: '実行場所', grant: '権限' };
 const LAB_NAME = { A: '店内の機械', B: '機械を借りる（EC2）', C: '配信を任せる' };
@@ -62,7 +64,7 @@ function openBoard() {
     D.starts[D.order] ||= startOf(D.order, D.delivered[prevOf(D.order)]);
     D.boards[D.order] = B.clone(D.starts[D.order]);
   }
-  return D.boards[D.order];
+  return B.complete(D.boards[D.order]);
 }
 const prevOf = (o) => PLAYABLE[PLAYABLE.indexOf(o) - 1];
 function keep() {
@@ -120,7 +122,9 @@ function portsOf(i) {
   // 配信ソフトが別のソフトへ転送するのは、注文04から
   if (['nginx', 'apache'].includes(i.part) && (D.lab.on || D.order < '04')) return ['data'];
   // 受付ロジックが外へ線を出すのは、データベースを使うときだけ
-  return i.part === 'app' && i.cfg.store !== 'db' ? [] : spec(i.part).out || [];
+  if (i.part === 'app') return D.order < '05' || D.lab.on || i.cfg.store !== 'db' ? [] : D.order < '07' ? ['request'] : spec('app').out;
+  if (i.part === 'cron' && D.order < '08') return [];
+  return spec(i.part).out || [];
 }
 // 盤に重ねる札と端子
 function decorate(L) {
@@ -312,7 +316,7 @@ function putAway(id) {
 function drawInspector() {
   const box = $('inspector'), i = ui.selected && S.inst[ui.selected];
   if (!i || (ui.linkKind && !wide())) { box.hidden = true; return; }
-  const p = PARTS.get(i.part), order = D.lab.on ? 1 : +D.order, act = document.activeElement?.dataset?.act;
+  const p = PARTS.get(i.part), order = D.lab.on ? 1 : levelOf(D.order), act = document.activeElement?.dataset?.act;
   const host = i.host && S.inst[i.host];
   const m = spec(i.part).mount;
   const kids = B.childrenOf(S, i.id);
@@ -322,9 +326,9 @@ function drawInspector() {
       el('button', { type: 'button', title: '絵を大きく見る', onclick: () => enlarge(i.id) }, el('img', { src: p.texture, alt: '' })),
       el('div', {}, el('h2', { textContent: p.name }),
         el('p', { className: 'sub', textContent: i.tag || p.group }),
-        spec(i.part).machine && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
+        ['server', 'ec2'].includes(i.part) && !i.tag && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
       btn('×', () => { deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
-    el('p', { className: 'lesson', textContent: p.lesson }),
+    el('p', { className: 'lesson', textContent: ROLE[i.part] || p.lesson }),
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
@@ -375,7 +379,7 @@ function drawInspector() {
 }
 function enlarge(id) {
   const p = PARTS.get(S.inst[id].part);
-  dialog(el('img', { className: 'big', src: p.texture, alt: '' }), el('h2', { textContent: p.name }), el('p', { textContent: p.lesson }));
+  dialog(el('img', { className: 'big', src: p.texture, alt: '' }), el('h2', { textContent: p.name }), el('p', { textContent: ROLE[p.id] || p.lesson }), el('p', { className: 'sub', textContent: p.lesson }));
 }
 
 // ---- 部品棚 ----
@@ -395,6 +399,8 @@ function drawShelf() {
     el('div', { className: 'goods' }, ids.filter((i) => PARTS.get(i).group === shelfTab).map(good), note),
   ].filter(Boolean));
   box.querySelector('.goods').scrollLeft = scroll;
+  const tab = box.querySelector('.tabs [aria-pressed=true]'), tabs = tab?.parentElement;
+  if (tab) tabs.scrollLeft = tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2;
 }
 function good(part) {
   const p = PARTS.get(part);
@@ -516,11 +522,12 @@ async function afterDelivery() {
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
     btn('この机で続ける', shut, 'line')),
-    !next && el('p', { className: 'sub', textContent: '注文06以降は準備中です。' }),
+    !next && el('p', { className: 'sub', textContent: '移行編は準備中です。' }),
   );
 }
 function startExp(i, f) {
   shut();
+  B.complete(D.delivered[D.order]);
   exp = { backup: B.clone(D.delivered[D.order]), wrong: f.wrong };
   S = B.clone(D.delivered[D.order]);
   BREAK[D.order][i](S);
@@ -642,7 +649,7 @@ async function makePoster() {
   render();
   const o = orderOf(D.order);
   return poster({
-    board, ...describe(S, { names: PARTS, order: D.lab.on ? 1 : +D.order }),
+    board, ...describe(S, { names: PARTS, order: D.lab.on ? 1 : levelOf(D.order) }),
     title: D.lab.on ? `${LAB.title}　${D.lab.variant}案 ${LAB_NAME[D.lab.variant]}` : `注文${o.id} ${o.title}`,
     message: D.lab.on ? LAB.message : o.message,
     from: D.lab.on ? '町の写真館の店主' : `${o.client}の${o.sender}`,

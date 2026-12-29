@@ -1,9 +1,8 @@
 // 注文ごとの試験と判定。結果は { pass, checks:[{label, ok, got, fail}], log, screen }
 import { Sim } from './engine.js';
 import { list } from './board.js';
-
-const check = (label, ok, got, fail) => ({ label, ok: !!ok, got, fail: ok ? null : fail || null });
-const show = (r) => (r.status ? `${r.status}` : '応答なし');
+import { check, show } from './check.js';
+import { LATER } from './later.js';
 
 const RUN = {
   '01'(m) {
@@ -88,10 +87,11 @@ const RUN = {
     ];
   },
 };
-export const PLAYABLE = Object.keys(RUN);
+for (const [o, x] of Object.entries(LATER)) RUN[o] = x.run;
+export const PLAYABLE = Object.keys(RUN).sort();
 
 function run(order, state) {
-  const m = new Sim(state);
+  const m = new Sim(state, order);
   const checks = RUN[order](m);
   return { order, pass: checks.every((c) => c.ok), checks, log: m.log };
 }

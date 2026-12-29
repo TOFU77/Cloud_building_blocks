@@ -6,8 +6,14 @@ export const SHOP_IP = '192.168.0.10', OLD_IP = '192.168.0.99', NAME = 'gallery.
 const DAY90 = 90;
 
 export class Sim {
-  constructor(state) {
+  constructor(state, order = '01') {
     this.s = state;
+    this.order = order;
+    this.mute = false;   // 同じことの繰り返しは、履歴に書かない
+    this.caches = {};   // 一覧の控え
+    this.reads = 0;     // 一覧のためにデータベースを引いた回数
+    this.access = [];   // 閲覧の記録
+    this.tickets = null; // 見本作りの受付票
     this.log = [];
     this.clock = '00:00';
     this.day = 0;
@@ -18,6 +24,7 @@ export class Sim {
     this.cache = {};    // 配信拠点の控え
     this.seconds = 0;
     this.origin = 0;
+    this.seq = 0;
     // 証明書の番号。保存されている版と、配信ソフトが提示している版は別に進む
     this.certs = {};
   }
@@ -29,12 +36,16 @@ export class Sim {
       .map((l) => ({ link: l, to: this.s.inst[l.to] }));
   }
   say(text, o = {}) {
+    if (this.mute) return;
     this.log.push({ clock: this.clock, text, ok: true, via: [], ...o });
   }
   bad(text, o = {}) { this.say(text, { ok: false, ...o }); }
   fail(status, symptom, where, part, id) {
     return { status, body: null, fail: { symptom, where, part, id } };
   }
+  shop() { return this.part('server', 'ec2')[0]; }
+  root(i) { return rootOf(this.s, i.id); }
+  label(i) { return label(i); }
   // ソフトが動く場所にあるか
   running(i) {
     const m = spec(i.part).mount;
@@ -139,10 +150,18 @@ export class Sim {
     const photo = path === '/fuji.jpg';
     if (photo ? root !== 'empty' : root === 'all') {
       this.say('見つかった', { via: [d.link.id], rev: true, kind: 'response' });
+      if (photo) this.record(soft, path);
       return { status: 200, body: photo ? '富士山' : '店主の私的なメモ' };
     }
     this.say('その場所には無い', { via: [d.link.id], rev: true, kind: photo ? 'deny' : 'response', ok: !photo });
     return { ...this.fail(404, '写真だけ404になる', '要求したパスと、公開している場所', `${label(soft)} の「公開する場所」`, soft.id), expected: !photo };
+  }
+
+  record(soft, path) {
+    const l = this.outs(soft.id, 'data').find((o) => o.to.part === 'logs' && this.running(o.to));
+    if (!l) return;
+    this.access.push({ path, at: this.clock, day: this.day, logs: l.to.id });
+    if (this.order >= '08') this.say('閲覧を1件記録', { via: [l.link.id], kind: 'request' });
   }
 
   // ---- 証明書 ----
@@ -234,7 +253,8 @@ export class Sim {
     if (!req.path.startsWith('/api')) return this.fail(404, '写真が見つからない', '端末からつないだ相手', 'NGINX か Apache', i.id);
     return this.handle(app, req);
   }
-  handle(app, { method, body }) {
+  handle(app, { method, body, path }) {
+    if (path.startsWith('/api/originals')) return this.accept(app);
     if (method === 'POST' && !body.trim() && app.cfg.check === 'on') {
       this.say('空欄なので断る', { at: app.id });
       return { status: 422, note: '空欄は受け付けない', byApp: true, expected: true };
@@ -251,6 +271,8 @@ export class Sim {
     const via = store ? [store.link.id] : [];
     const rows = store ? (this.rows[store.to.id] ||= []) : (this.mem[app.id] ||= []);
     const where = store ? label(store.to) : 'メモリ';
+    const kept = this.shelfOf(app);
+    if (kept?.fail) return kept.fail;
     if (method === 'POST') {
       rows.push(body);
       this.say(`${where}に書き込む`, { via, at: app.id, kind: 'request' });
@@ -258,10 +280,61 @@ export class Sim {
         const m = this.outs(store.to.id, 'data').find((o) => o.to.part === 'disk');
         if (m) this.say('ディスクに確定', { via: [m.link.id], kind: 'request' });
       }
+      if (kept && Object.keys(kept.box).length) {
+        if (app.cfg.purge === 'on') {
+          Object.keys(kept.box).forEach((k) => delete kept.box[k]);
+          this.say(`${kept.name}の控えを捨てる`, { via: kept.via, at: app.id, kind: 'request' });
+        } else this.say(`${kept.name}の控えは、感想が増える前のまま`, { at: app.id });
+      }
       return { status: 201, note: '受付済', byApp: true };
     }
+    const key = app.cfg.cacheKey === 'photo' ? 'fuji' : `見た人${++this.seq}`;
+    if (kept?.box[key]) {
+      this.say(`${kept.name}に控えがある。そのまま返す`, { via: kept.via, at: app.id, kind: 'request' });
+      return { status: 200, note: `一覧${kept.box[key].length}件`, body: [...kept.box[key]], byApp: true };
+    }
+    if (store) this.reads++;
     this.say(`${where}から読む`, { via, at: app.id, kind: 'request' });
+    if (kept) {
+      kept.box[key] = [...rows];
+      this.say(`${kept.name}に控えを置く`, { via: kept.via, at: app.id, kind: 'request' });
+    }
     return { status: 200, note: `一覧${rows.length}件`, body: [...rows], byApp: true };
+  }
+  // 受付ロジックが一覧の控えを置く場所
+  shelfOf(app) {
+    const c = app.cfg.cache;
+    if (!c || c === 'none') return null;
+    if (c === 'memory') return { name: 'アプリのメモリ', box: (this.caches[app.id] ||= {}), via: [] };
+    const r = this.outs(app.id, 'request').find((o) => o.to.part === 'redis');
+    if (!r || !this.running(r.to)) {
+      this.bad('控えを置く Redis につながらない', { at: app.id });
+      return { fail: this.fail(500, '受付が一覧の控えを使えない', '受付ロジックから Redis への線', 'App Logic から、Linuxに載せた Redis へ、通信の線', app.id) };
+    }
+    return { name: 'Redis', box: (this.caches[r.to.id] ||= {}), via: [r.link.id] };
+  }
+  // 原版の受付。預かって受付票を残すところまでを、返事の前に済ませる
+  accept(app) {
+    if (app.cfg.jobs === 'now') {
+      this.bad('千枚を受け取ったその場で、見本を作り始める', { at: app.id });
+      return this.fail(504, '千枚の見本ができるまで、10分間返事が来ない', '受付ロジックが、見本作りをだれに頼むか', 'App Logic の「見本作り」と、RabbitMQ か データベース', app.id);
+    }
+    const d = this.outs(app.id, 'data').find((o) => o.to.part === 'disk');
+    if (!d) {
+      this.bad('預かった原版をしまう場所がない', { at: app.id });
+      return this.fail(500, '受付が原版を預かれない', '受付ロジックが原版をしまう先', 'App Logic から Disk へ、物の線', app.id);
+    }
+    this.say('原版1000枚をディスクにしまう', { via: [d.link.id], kind: 'request' });
+    const table = app.cfg.jobs === 'table';
+    const q = this.outs(app.id, 'request').find((o) => (table ? ['postgres', 'mysql'] : ['rabbit']).includes(o.to.part));
+    if (!q || !this.running(q.to)) {
+      this.bad('受付票を置く相手がいない', { at: app.id });
+      return this.fail(500, '受付が見本作りを頼めない', '受付票を置く先', table ? 'App Logic からデータベースへ、通信の線' : 'App Logic から、Linuxに載せた RabbitMQ へ、通信の線', app.id);
+    }
+    this.originals = 1000;
+    this.tickets = { box: q.to, n: 1000, safe: table ? this.outs(q.to.id, 'data').some((o) => o.to.part === 'disk') : q.to.cfg.keep === 'disk' };
+    this.say(`${label(q.to)}に受付票を1000枚入れる`, { via: [q.link.id], kind: 'request' });
+    return { status: 202, note: '1000枚を受け付けた', byApp: true };
   }
   database() {
     const app = this.part('app')[0];
@@ -271,10 +344,11 @@ export class Sim {
 
   // ---- 電源と媒体 ----
   powerCycle() {
-    const box = this.part('server', 'ec2')[0];
+    const box = this.shop();
     this.bad('閉店。店内機の電源を切る', { at: box?.id, soft: true });
     this.say('メモリ解放', { at: box?.id });
     this.mem = {};
+    this.caches = {};
     for (const db of this.part('postgres', 'mysql')) {
       if (!this.outs(db.id, 'data').some((o) => o.to.part === 'disk')) delete this.rows[db.id];
     }
@@ -335,5 +409,6 @@ export class Sim {
   }
 }
 
-const LABEL = { nginx: 'NGINX', apache: 'Apache', uvicorn: 'Uvicorn', node: 'Node.js', postgres: 'PostgreSQL', mysql: 'MySQL' };
+const LABEL = { redis: 'Redis', rabbit: 'RabbitMQ', worker: 'Worker', logs: 'Log Store', report: 'Report', prometheus: 'Prometheus', grafana: 'Grafana',
+  alertmanager: 'Alertmanager', fluent: 'Fluent Bit', container: 'Docker', compose: 'Compose', actions: 'Actions', jenkins: 'Jenkins', github: 'GitHub', nginx: 'NGINX', apache: 'Apache', uvicorn: 'Uvicorn', node: 'Node.js', postgres: 'PostgreSQL', mysql: 'MySQL' };
 const label = (i) => LABEL[i.part] || i.part;

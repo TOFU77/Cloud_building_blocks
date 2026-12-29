@@ -116,3 +116,26 @@ test('棚と盤面の部品はすべて定義と絵を持つ', () => {
   assert.equal(orders.filter((o) => o.chapter === '基礎編').length, 11);
   assert.ok(orders.every((o) => answers.some((a) => a.id === o.id)));
 });
+
+test('06〜11の故障の症状が検収手引きと一致する', () => {
+  const run = (o, i) => { const s = example(o); BREAK[o][i](s); return runOrder(o, s).checks.map((c) => c.got); };
+  assert.deepEqual(run('06', 0), ['1回', '一覧1件']);
+  assert.equal(run('06', 1)[0], '101回');
+  assert.equal(run('07', 0)[1], '999枚');
+  assert.equal(run('07', 1)[1], '1001枚');
+  assert.equal(run('08', 0)[0], '15:00');
+  assert.equal(run('08', 1)[1], '4件');
+  assert.equal(run('09', 0)[0], '知らせなし');
+  assert.equal(run('09', 1)[0], '知らせなし');
+  assert.equal(run('10', 1)[1], '0件');
+  assert.equal(run('11', 0)[0], '2回公開');
+  assert.equal(run('11', 1)[1], '指紋が違う');
+});
+
+test('前の版で保存した盤面でも、増えた設定項目が補われる', () => {
+  const s = example('05');
+  for (const i of B.list(s)) for (const k of ['cache', 'cacheKey', 'purge', 'jobs', 'daily']) delete i.cfg[k];
+  const n = startOf('06', s);
+  assert.equal(B.list(n).find((i) => i.part === 'app').cfg.cache, 'none');
+  assert.ok(runOrder('06', n).past.every((p) => p.pass));
+});

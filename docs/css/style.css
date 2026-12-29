@@ -66,17 +66,17 @@ ul, ol { list-style: none; }
 #overlay { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #overlay > * { position: absolute; left: 0; top: 0; }
 #overlay span, .key { margin: 0; }
-.chip { font-size: 12px; line-height: 18px; padding: 0 6px; background: var(--navy); border: 1px solid var(--lav); border-radius: 2px; white-space: nowrap; }
+.chip { font-size: calc(12px * var(--z, 1)); line-height: 1.5; padding: 0 6px; background: var(--navy); border: 1px solid var(--lav); border-radius: 2px; white-space: nowrap; }
 .chip > i { font-style: normal; }
 .chip.mid > i, .chip.mid { translate: -50% -50%; }
 .chip.mid > i { translate: none; }
 .chip.count { background: var(--yellow); color: var(--navy); border-color: var(--navy); font-size: 14px; }
 .chip.grant { border-color: var(--pink); color: var(--pink); }
 .chip.grant.open { border-color: var(--orange); color: var(--orange); }
-.grip { pointer-events: auto; translate: 0 -25%; display: flex; align-items: center; gap: 6px; height: 22px; padding: 0 9px 0 7px; font-size: 12px; line-height: 20px; white-space: nowrap; overflow: hidden; background: #8854f3; border-radius: 3px; cursor: grab; touch-action: none; }
+.grip { pointer-events: auto; translate: 0 -25%; display: flex; align-items: center; gap: 6px; height: calc(22px * var(--z, 1)); padding: 0 9px 0 7px; font-size: calc(12px * var(--z, 1)); line-height: 1.6; white-space: nowrap; overflow: hidden; background: #8854f3; border-radius: 3px; cursor: grab; touch-action: none; }
 .grip::before { content: ''; flex: 0 0 auto; width: 8px; height: 12px; background: radial-gradient(circle, #fff 1.2px, transparent 1.6px) 0 0 / 4px 4px; }
 .grip:hover { background: #a37bff; }
-.grip.env { height: 18px; line-height: 16px; background: #a8327f; }
+.grip.env { height: calc(18px * var(--z, 1)); line-height: 1.4; background: #a8327f; }
 .grip.env:hover { background: #cf4a9f; }
 .grabbing .grip { cursor: grabbing; }
 .key { translate: -50% -50%; border-radius: 6px; }

@@ -1,5 +1,6 @@
 // 注文の始まりの盤面、構成例、わざと壊す実験
-import { empty, clone, add, link, list, unlink } from './board.js';
+import { empty, clone, complete, add, link, list, unlink } from './board.js';
+import { LATER } from './later.js';
 
 const one = (s, ...parts) => list(s).find((i) => parts.includes(i.part));
 const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
@@ -11,9 +12,10 @@ export const SHELF = {
   '03': ['certbot', 'cert', 'cron'],
   '04': ['python', 'fastapi', 'uvicorn', 'node', 'express', 'app'],
   '05': ['postgres', 'mysql', 'backup', 'disk'],
+  ...Object.fromEntries(Object.entries(LATER).map(([o, x]) => [o, x.shelf])),
 };
 export function shelfFor(order) {
-  return Object.keys(SHELF).filter((o) => o <= order).flatMap((o) => SHELF[o]);
+  return [...new Set(Object.keys(SHELF).sort().filter((o) => o <= order).flatMap((o) => SHELF[o]))];
 }
 
 function free(s, col, row) {
@@ -30,9 +32,10 @@ export function startOf(order, delivered) {
     add(s, 'disk', { pos: [4, 5], tag: '写真入り', locked: true });
     return s;
   }
-  const s = clone(delivered);
+  const s = complete(clone(delivered));
   if (order === '03') add(s, 'ca', { pos: free(s, 7, 2), locked: true });
   if (order === '05') add(s, 'disk', { pos: free(s, 6, 5), tag: '別媒体', locked: true });
+  LATER[order]?.start?.(s);
   return s;
 }
 
@@ -78,6 +81,10 @@ export function example(order, alt = false) {
     link(s, 'data', b, db);
     link(s, 'data', b, all(s, 'disk').find((d) => d.tag === '別媒体').id);
   }
+  for (const o of Object.keys(LATER).sort().filter((x) => x <= order)) {
+    s = startOf(o, s);
+    LATER[o].solve(s, alt);
+  }
   return s;
 }
 
@@ -115,6 +122,8 @@ export const BREAK = {
     },
   ],
 };
+
+for (const [o, x] of Object.entries(LATER)) BREAK[o] = x.breaks;
 
 export function labScene(v) {
   if (v !== 'C') {

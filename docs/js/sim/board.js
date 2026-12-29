@@ -7,6 +7,11 @@ export const COLS = 28, ROWS = 16;
 
 export const empty = () => ({ seq: 0, inst: {}, links: [] });
 export const clone = (s) => JSON.parse(JSON.stringify(s));
+// 前の版で保存した盤面に、あとから増えた設定項目を補う
+export function complete(s) {
+  for (const i of Object.values(s.inst)) i.cfg = { ...defaults(i.part), ...i.cfg };
+  return s;
+}
 export const list = (s) => Object.values(s.inst);
 export const childrenOf = (s, id) => list(s).filter((i) => i.host === id);
 
