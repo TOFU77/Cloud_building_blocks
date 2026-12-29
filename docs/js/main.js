@@ -179,7 +179,7 @@ function decorate(L) {
   // 中身の箱の名札。箱の余白と同じく、掴むと中身ごと動く
   const grip = (id, b, near, cls) => {
     const p = L.pos.get(near), name = nameOf(S.inst[id]);
-    const g = el('span', { className: `grip ${cls}`, tabIndex: 0, role: 'button', title: '掴んで動かす', 'aria-label': `${name}の中身の箱。矢印キーで動かす`, style: `max-width:${Math.floor(b.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
+    const g = el('span', { className: `grip ${cls}`, tabIndex: 0, role: 'button', title: '掴んで移動させる', 'aria-label': `${name}の中身の箱。矢印キーで移動させる`, style: `max-width:${Math.floor(b.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
     g.dataset.tray = id; g.dataset.key = `${id}:tray`;
     g.addEventListener('keydown', (e) => {
       const v = ARROW[e.key];
@@ -395,7 +395,7 @@ function drawInspector() {
       const { linkKind: k } = ui; cancelModes(); change((s) => B.link(s, k, i.id, c));
     }))));
   }
-  body.push(el('div', { className: 'row' }, push(i.host ? '取り出す' : '動かす', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
+  body.push(el('div', { className: 'row' }, push(i.host ? '取り出す' : '移動させる', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
   const top = box.dataset.id === i.id ? box.scrollTop : 0;
   box.dataset.id = i.id;
   box.replaceChildren(...body.filter(Boolean));
@@ -785,7 +785,7 @@ async function boot() {
     overlay: $('overlay'), decorate, onDrop,
     onTray, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
-    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で動かす' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
+    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
