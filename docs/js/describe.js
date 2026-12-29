@@ -1,6 +1,6 @@
 // いまの盤面を、AIにも人にも読める文に直す。描画には依存しない。
 import { list, childrenOf } from './sim/board.js';
-import { spec, KINDS } from './sim/parts.js';
+import { spec, cfgAt, KINDS } from './sim/parts.js';
 
 export const REQUEST = 'システムがどういう仕組みで動くのかを解説して下さい';
 
@@ -8,7 +8,7 @@ export function describe(s, { names, order }) {
   const label = (i) => names.get(i.part).label + (i.tag ? `（${i.tag}）` : '');
   const parts = [];
   const walk = (i, depth) => {
-    const cfg = (spec(i.part).cfg || []).filter((c) => c.since <= order)
+    const cfg = cfgAt(i.part, order)
       .map((c) => `${c.label}＝${c.options.find((o) => o[0] === i.cfg[c.key])[1]}`);
     const idle = spec(i.part).mount && !i.host ? '［どこにも載っていない］' : '';
     const formal = names.get(i.part).name;

@@ -34,7 +34,42 @@ export const SPEC = {
     { key: 'dns', label: '名前の控え', since: 2, options: [
       ['fresh', '空（新しい端末）'], ['stale', '旧い回答（残り240秒）']] }] },
   server: { in: ['request'], accepts: ['linux'], machine: true },
-  ec2: { in: ['request'], accepts: ['linux'], machine: true },
+  ec2: { in: ['request'], out: ['request'], accepts: ['linux', 'sg'], machine: true },
+  vpc: { in: ['request'] },
+  sg: { mount: 'ec2', cfg: [
+    { key: 'open', label: '通す相手', since: 12, grant: true, options: [['none', 'だれも通さない'], ['check', '検査用の端末だけ'], ['all', 'お客さん全員']] }] },
+  ebs: { in: ['data'], cfg: [
+    { key: 'copy', label: '中身', since: 12, options: [['empty', '空のまま'], ['copy', '店の写真と感想を写す']] }] },
+  dns: { in: ['request'], cfg: [
+    { key: 'target', label: '案内する先', since: 13, options: [['shop', '店の展示機'], ['ec2', '外の機械（EC2）'], ['alb', 'ALB']] },
+    { key: 'ttl', label: '答えを覚えておく時間', since: 13, options: [['600', '600秒'], ['60', '60秒']] },
+    { key: 'early', label: '時間を短くするのは', since: 13, options: [['same', '切り替える当日'], ['before', '切り替えの前の日']] }] },
+  iam: { out: ['request'], cfg: [
+    { key: 'allow', label: '保管庫を使ってよい人', since: 14, grant: true, options: [['none', 'いない'], ['app', '受付と見本作りだけ'], ['any', 'だれでも']] }] },
+  acm: { in: ['request'], cfg: [
+    { key: 'region', label: '証明書を出す場所', since: 15, options: [['tokyo', '東京'], ['virginia', '米国東部（バージニア北部）']] }] },
+  rds: { in: ['request'], cfg: [
+    { key: 'sync', label: '台帳を写すとき', since: 16, options: [['run', '書込みを止めずに一度だけ写す'], ['stop', '書込みを止め、最後の1件まで写す'], ['follow', '増えた分を写し続け、最後に短く止める']] },
+    { key: 'backup', label: '自動の控え', since: 16, options: [['off', '取らない'], ['on', '取る']] }] },
+  elasticache: { in: ['request'] },
+  queue: { in: ['request'], out: ['request'] },
+  mq: { in: ['request'], out: ['request'] },
+  lambda: { in: ['request'], out: ['request'], accepts: ['report'], machine: true, cfg: [
+    { key: 'slots', label: '同時に動く数', since: 19, options: [['1', '1つ'], ['5', '5つ']] },
+    { key: 'name', label: '見本に付ける名前', since: 19, options: [['new', '作るたびに新しい名前'], ['id', '原版と同じ番号']] }] },
+  schedule: { out: ['request'], cfg: [
+    { key: 'tz', label: '始める時刻', since: 20, options: [['utc', 'UTCの6時'], ['tokyo', '日本時間の6時']] }] },
+  cloudwatch: { out: ['request'], cfg: [
+    { key: 'probe', label: '確かめに行く場所', since: 21, options: [['shop', '店の中から'], ['out', '店の外から']] },
+    { key: 'to', label: '知らせる相手', since: 21, options: [['none', '未設定'], ['phone', '店主の電話']] },
+    { key: 'log', label: '記録の受け取り', since: 21, grant: true, options: [['off', '許可しない'], ['on', '許可する']] }] },
+  ecr: { in: ['request'], cfg: [
+    { key: 'tag', label: '版の指定', since: 22, options: [['latest', 'latest（いちばん新しいもの）'], ['digest', '合格した版の指紋']] }] },
+  ecs: { out: ['request'], cfg: [
+    { key: 'swap', label: '入れ替え方', since: 22, options: [['stop', '先に今の版を止める'], ['healthy', '新しい版が元気だと分かってから']] }] },
+  fargate: { in: ['request'], accepts: ['container'], machine: true },
+  alb: { in: ['request'], out: ['request'] },
+  codebuild: { in: ['request'], out: ['request'] },
   linux: { accepts: SOFTWARE, mount: 'machine' },
   nginx: web,
   apache: web,
@@ -73,10 +108,12 @@ export const SPEC = {
   rabbit: { in: ['request'], mount: 'linux', cfg: [
     { key: 'keep', label: '受付票の置き場所', since: 7, options: [['memory', 'メモリだけ'], ['disk', 'ディスクにも残す']] }] },
   worker: { out: ['request', 'data'], mount: 'linux', cfg: [
+    { key: 'photo', label: '写真の探し方', since: 14, options: [['path', '店のディスクの場所で探す'], ['object', '保管庫の番号で探す']] },
     { key: 'ack', label: '「終わりました」と言うのは', since: 7, options: [['before', '受付票を取ったとき'], ['after', '見本を保存したあと']] },
     { key: 'name', label: '見本に付ける名前', since: 7, options: [['new', '作るたびに新しい名前'], ['id', '原版と同じ番号']] }] },
   logs: { in: ['data'], mount: 'linux' },
-  report: { in: ['request'], out: ['data'], mount: 'linux', cfg: [
+  report: { in: ['request'], out: ['data', 'request'], mount: 'linux', cfg: [
+    { key: 'src', label: '数える記録', since: 20, options: [['origin', '保管庫まで届いた分'], ['edge', '配信拠点が残した全部']] },
     { key: 'mode', label: '同じ日の報告がもうあるとき', since: 8, options: [['add', '数を足す'], ['replace', '書き直す']] }] },
   prometheus: { out: ['request'], in: ['request'], mount: 'linux', cfg: [
     { key: 'rule', label: '返事がないときの決まり', since: 9, options: [['none', '決めていない'], ['down', '2回続けて返事がなければ知らせる']] }] },
@@ -88,18 +125,25 @@ export const SPEC = {
     { key: 'deps', label: '部品の版', since: 10, options: [['loose', 'おまかせ（そのとき新しいもの）'], ['pinned', '全部書いて固定']] }] },
   image: { in: ['data'], cfg: [
     { key: 'tag', label: '版の指定', since: 10, options: [['latest', 'latest（いちばん新しいもの）'], ['digest', '指紋で指定（sha256:7c1e…）']] }] },
-  container: { out: ['data'], in: ['request'], mount: 'linux', cfg: [
+  container: { out: ['request', 'data'], in: ['request'], mount: 'linux', cfg: [
     { key: 'vol', label: '感想と写真の置き場所', since: 10, options: [['layer', 'コンテナの中'], ['volume', 'コンテナの外のディスク']] },
-    { key: 'boot', label: '起動の設定', since: 10, options: [['hand', '毎回手で打つ'], ['written', '書き残した通りに起動']] }] },
+    { key: 'boot', label: '起動の設定', since: 10, until: 11, options: [['hand', '毎回手で打つ'], ['written', '書き残した通りに起動']] },
+    { key: 'batch', label: '朝の報告など、決まった時刻の仕事', since: 12, until: 13, options: [['on', 'する'], ['off', 'しない']] },
+    { key: 'store', label: '感想を書く台帳', since: 13, until: 15, options: [['copy', '写してきた台帳'], ['main', '店にある本物の台帳']] },
+    { key: 'photo', label: '写真の探し方', since: 14, options: [['path', '店のディスクの場所で探す'], ['object', '保管庫の番号で探す']] },
+    { key: 'cache', label: '一覧の控え', since: 17, options: [['own', 'それぞれの機械のメモリ'], ['each', '共有の控えに、見るたび新しい名前で'], ['shared', '共有の控えに、写真ごとに同じ名前で']] }] },
   compose: { mount: 'linux' },
   pc: { accepts: ['git'], machine: true },
   git: { out: ['data'], mount: 'pc' },
-  github: { in: ['data'], out: ['request'] },
+  github: { in: ['data'], out: ['request'], accepts: ['actions'], machine: true },
   actions: ci,
   jenkins: ci,
   cloudfront: { out: ['request'], in: ['request'], cfg: [
-    { key: 'oac', label: 'OAC（配信元への署名）', since: 1, grant: true, options: [['off', 'OFF'], ['on', 'ON']] }] },
+    { key: 'oac', label: 'OAC（配信元への署名）', since: 1, grant: true, options: [['off', 'OFF'], ['on', 'ON']] },
+    { key: 'talk', label: '感想の一覧', since: 15, options: [['cache', '写真と同じく60秒控える'], ['pass', '控えずに受付へ届ける']] },
+    { key: 'log', label: '見られた記録', since: 15, options: [['off', '残さない'], ['on', '保管庫の別の場所に残す']] }] },
   s3: { in: ['request'], cfg: [
+    { key: 'sync', label: '原版の写し方', since: 14, options: [['once', '一度だけ写す'], ['diff', '写したあとに増えた分も写す']] },
     { key: 'public', label: '公開', since: 1, grant: true, options: [['off', 'OFF'], ['on', 'ON']] },
     { key: 'policy', label: '読出しの許可', since: 1, grant: true, options: [
       ['none', 'なし'], ['this', 'この配信元だけ'], ['any', 'だれでも']] }] },
@@ -107,7 +151,11 @@ export const SPEC = {
 
 export const spec = (part) => SPEC[part] || {};
 
+// その注文の時点で見せる設定
+export const cfgAt = (part, level) => (spec(part).cfg || []).filter((c) => c.since <= level && level <= (c.until || 99));
+
 const MOUNT_HINT = {
+  ec2: 'EC2に付けます',
   linux: 'Linuxの上に載せます', machine: '機械の上に載せます',
   pc: '店主のPCに載せます', python: 'Pythonの上に載せます', node: 'Node.jsの上に載せます', runtime: 'PythonかNode.jsの上に載せます',
 };

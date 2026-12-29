@@ -24,7 +24,7 @@ def data():
         "lesson": "申請した名前を確かめて証明書を出す役。この教材だけで通用する架空の認証局。",
     })
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
-    for n in ("orders", "answers"):
+    for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")
     layout = json.loads((SRC / "layout.json").read_text("utf8"))

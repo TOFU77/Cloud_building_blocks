@@ -81,7 +81,7 @@ ul, ol { list-style: none; }
 .grabbing .grip { cursor: grabbing; }
 .key { translate: -50% -50%; border-radius: 6px; }
 .port { pointer-events: auto; translate: -50% -50%; width: 34px; height: 34px; display: grid; place-items: center; z-index: 2; touch-action: none; }
-.port::before { content: ''; width: 14px; height: 14px; border: 3px solid var(--navy); background: var(--c); box-shadow: 0 0 0 2px var(--c); border-radius: 2px; }
+.port::before { content: ''; scale: var(--z, 1); width: 14px; height: 14px; border: 3px solid var(--navy); background: var(--c); box-shadow: 0 0 0 2px var(--c); border-radius: 2px; }
 .port.loose::before { border-radius: 50%; }
 .port:hover::before, .port[aria-pressed=true]::before { background: var(--white); }
 .port.request { --c: var(--mint); } .port.data { --c: var(--blue); }

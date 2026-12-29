@@ -3,6 +3,7 @@ import { Sim } from './engine.js';
 import { list } from './board.js';
 import { check, show } from './check.js';
 import { LATER } from './later.js';
+import { MOVE } from './move.js';
 
 const RUN = {
   '01'(m) {
@@ -87,7 +88,7 @@ const RUN = {
     ];
   },
 };
-for (const [o, x] of Object.entries(LATER)) RUN[o] = x.run;
+for (const [o, x] of Object.entries({ ...LATER, ...MOVE })) RUN[o] = x.run;
 export const PLAYABLE = Object.keys(RUN).sort();
 
 function run(order, state) {
@@ -96,10 +97,19 @@ function run(order, state) {
   return { order, pass: checks.every((c) => c.ok), checks, log: m.log };
 }
 
+// 前の注文で約束した働きが、今の机でも続いているか
+function keep(o, order, state) {
+  const m = new Sim(state, order), checks = (MOVE[o].still || MOVE[o].run)(m);
+  return { order: o, pass: checks.every((c) => c.ok), checks, log: m.log };
+}
+
 // 今回の注文に加えて、これまでの注文も同じ盤面で試す
 export function runOrder(order, state) {
   const now = run(order, state);
-  const past = PLAYABLE.filter((o) => o < order).map((o) => run(o, state));
+  // 移行編は、基礎編とは別の机。M01の「まだ店が受け持つ」はM02で役目を終える
+  const past = order[0] === 'M'
+    ? PLAYABLE.filter((o) => o[0] === 'M' && o > 'M01' && o < order).map((o) => keep(o, order, state))
+    : PLAYABLE.filter((o) => o < order).map((o) => run(o, state));
   return { ...now, past, pass: now.pass && past.every((p) => p.pass) };
 }
 

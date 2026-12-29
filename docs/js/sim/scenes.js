@@ -1,6 +1,10 @@
 // 注文の始まりの盤面、構成例、わざと壊す実験
 import { empty, clone, complete, add, link, list, unlink } from './board.js';
-import { LATER } from './later.js';
+import { LATER as BASIC } from './later.js';
+import { MOVE, desk } from './move.js';
+
+const LATER = { ...BASIC, ...MOVE };
+const chapter = (o) => (o[0] === 'M' ? 'M' : '');
 
 const one = (s, ...parts) => list(s).find((i) => parts.includes(i.part));
 const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
@@ -15,7 +19,7 @@ export const SHELF = {
   ...Object.fromEntries(Object.entries(LATER).map(([o, x]) => [o, x.shelf])),
 };
 export function shelfFor(order) {
-  return [...new Set(Object.keys(SHELF).sort().filter((o) => o <= order).flatMap((o) => SHELF[o]))];
+  return [...new Set(Object.keys(SHELF).sort().filter((o) => o <= order && chapter(o) === chapter(order)).flatMap((o) => SHELF[o]))];
 }
 
 function free(s, col, row) {
@@ -32,6 +36,7 @@ export function startOf(order, delivered) {
     add(s, 'disk', { pos: [4, 5], tag: '写真入り', locked: true });
     return s;
   }
+  if (order === 'M01') return desk();
   const s = complete(clone(delivered));
   if (order === '03') add(s, 'ca', { pos: free(s, 7, 2), locked: true });
   if (order === '05') add(s, 'disk', { pos: free(s, 6, 5), tag: '別媒体', locked: true });
@@ -41,6 +46,11 @@ export function startOf(order, delivered) {
 
 // 構成例。alt は検収手引きの別解
 export function example(order, alt = false) {
+  if (chapter(order) === 'M') {
+    let s = null;
+    for (const o of Object.keys(MOVE).sort().filter((x) => x <= order)) { s = startOf(o, s); MOVE[o].solve(s, alt); }
+    return s;
+  }
   let s = startOf('01');
   const linux = add(s, 'linux', { host: one(s, 'server').id });
   const photos = one(s, 'disk').id;
@@ -81,7 +91,7 @@ export function example(order, alt = false) {
     link(s, 'data', b, db);
     link(s, 'data', b, all(s, 'disk').find((d) => d.tag === '別媒体').id);
   }
-  for (const o of Object.keys(LATER).sort().filter((x) => x <= order)) {
+  for (const o of Object.keys(BASIC).sort().filter((x) => x <= order)) {
     s = startOf(o, s);
     LATER[o].solve(s, alt);
   }

@@ -326,7 +326,8 @@ export const LATER = {
       const pc = m.part('pc')[0], git = m.part('git').find((i) => m.running(i));
       const push = git && m.outs(git.id, 'data').find((o) => o.to.part === 'github'), hub = push?.to;
       const tell = hub && m.outs(hub.id, 'request').find((o) => ['actions', 'jenkins'].includes(o.to.part)), ci = tell?.to;
-      const ship = ci && m.running(ci) && m.outs(ci.id, 'request').find((o) => o.to.part === 'container');
+      const far = ci && m.root(ci).part === 'github';   // 貸してもらう実行機からは、店内の機械に届かない
+      const ship = ci && !far && m.running(ci) && m.outs(ci.id, 'request').find((o) => o.to.part === 'container');
       const out = [];
       let note = null;
       m.clock = '22:00';
@@ -339,8 +340,9 @@ export const LATER = {
         note = why('原稿は届いたのに、公開が始まらない', 'GitHubが、届いたことを知らせる相手', 'GitHub から Actions か Jenkins へ、通信の線', hub.id);
       } else if (!ship) {
         m.say('原稿をGitHubに届ける', { via: [push.link.id], kind: 'request' });
-        m.bad(m.running(ci) ? '公開する先がつながっていない' : `${m.label(ci)}を動かす機械がない`, { at: ci.id });
-        note = m.running(ci) ? why('テストは終わったのに、公開されない', '公開の仕事が、できた物を渡す相手', `${m.label(ci)} から Docker へ、通信の線`, ci.id)
+        m.bad(far ? 'GitHubの実行機から、店の中の機械には届かない' : m.running(ci) ? '公開する先がつながっていない' : `${m.label(ci)}を動かす機械がない`, { at: ci.id });
+        note = far ? why('テストは終わったのに、公開されない', '公開の仕事を動かす機械から、店の機械に届くか', `実行機のLinuxに載せた ${m.label(ci)}`, ci.id)
+          : m.running(ci) ? why('テストは終わったのに、公開されない', '公開の仕事が、できた物を渡す相手', `${m.label(ci)} から Docker へ、通信の線`, ci.id)
           : why('公開の仕事が、動き出さない', '公開の仕事を動かす機械', `実行機のLinuxに載せた ${m.label(ci)}`, ci.id);
       } else {
         const jobs = [['22:00', '下書き', '下書きの枝', true, false], ['22:20', '誤字のある校了版', '校了の枝', false, true], ['22:40', '直した校了版', '校了の枝', true, true]];

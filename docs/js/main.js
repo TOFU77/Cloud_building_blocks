@@ -2,10 +2,11 @@ import { BoardView } from './view.js';
 import { load, save, fresh } from './store.js';
 import { describe, REQUEST } from './describe.js';
 import { poster } from './share.js';
-import { spec, KINDS, mountHint, levelOf } from './sim/parts.js';
+import { spec, cfgAt, KINDS, mountHint, levelOf } from './sim/parts.js';
 import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
+import { bill } from './sim/move.js';
 import { SHELF, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -40,9 +41,14 @@ const GROUP = {
   キャッシュ: '写しを出す', 非同期: '仕事を預ける', 運用: '見張る・記録する', 梱包: '固めて動かす', 開発: '直して届ける', 境界: '通すか決める', 本人確認: 'だれか確かめる',
 };
 const LENS = { request: '通信', host: '実行場所', grant: '権限' };
+const METRIC = {
+  M01: ['写真の滞留', '件'], M02: ['古い住所が残る時間', '秒'], M03: ['店の写真ディスク', 'GB'], M04: ['海外で開き直す時間', 'ミリ秒'],
+  M05: ['控えから戻す時間', '分'], M06: ['混雑時の一覧', 'ミリ秒'], M07: ['箱が止まる間、受け取れない時間', '秒'], M08: ['千枚の見本', '秒'],
+  M09: ['朝の報告の遅れ', '分'], M10: ['知らせが届くまで', '秒'], M11: ['更新中に止まる時間', '秒'], M12: ['停電時の更新待ち', '分'],
+};
 const LAB_NAME = { A: '店内の機械', B: '機械を借りる（EC2）', C: '配信を任せる' };
 
-let PARTS, ORDERS, LAB, ANSWERS, NOTICE;
+let PARTS, ORDERS, LAB, ANSWERS, NOTICE, BENCH;
 const D = load();
 let S;                    // いまの盤面
 let undo = [];
@@ -117,6 +123,7 @@ function focusLinks() {
   const mine = S.links.filter((l) => l.from === ui.selected || l.to === ui.selected);
   return mine.length && S.inst[ui.selected]?.host ? new Set(mine.map((l) => l.id)) : null;
 }
+const DBS = ['postgres', 'mysql'];
 const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
 function portsOf(i) {
   // 配信ソフトが別のソフトへ転送するのは、注文04から
@@ -124,6 +131,11 @@ function portsOf(i) {
   // 受付ロジックが外へ線を出すのは、データベースを使うときだけ
   if (i.part === 'app') return D.order < '05' || D.lab.on || i.cfg.store !== 'db' ? [] : D.order < '07' ? ['request'] : spec('app').out;
   if (i.part === 'cron' && D.order < '08') return [];
+  // 移行編で初めて使う向きの端子
+  if (i.part === 'container' && D.order < 'M' || i.part === 'report' && D.order < 'M09') return ['data'];
+  // 店の写真ディスクは、M04で外れている
+  if (['worker', ...DBS].includes(i.part) && D.order >= 'M04') return spec(i.part).out.filter((k) => k !== 'data');
+  if (i.part === 'ec2' && D.lab.on) return [];
   return spec(i.part).out || [];
 }
 // 盤に重ねる札と端子
@@ -139,7 +151,7 @@ function decorate(L) {
     if (i.pos && stack.length > 1 && !open) put(id, 0.44, -0.42, el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
     if (i.tag) put(id, 0, -0.34, el('span', { className: 'chip mid', textContent: i.tag }));
     if (ui.lens === 'grant') {
-      (spec(i.part).cfg || []).filter((c) => c.grant).forEach((c, n) => {
+      cfgAt(i.part, D.lab.on ? 1 : levelOf(D.order)).filter((c) => c.grant).forEach((c, n) => {
         const v = i.cfg[c.key], t = c.options.find((o) => o[0] === v)[1];
         const wideOpen = v === 'all' || v === 'any' || (c.key === 'public' && v === 'on');
         put(id, 0, -0.32 + n * 0.24, el('span', { className: `chip mid grant${wideOpen ? ' open' : ''}`, textContent: `${c.label.replace(/（.*/, '')}：${t}` }));
@@ -326,13 +338,13 @@ function drawInspector() {
       el('button', { type: 'button', title: '絵を大きく見る', onclick: () => enlarge(i.id) }, el('img', { src: p.texture, alt: '' })),
       el('div', {}, el('h2', { textContent: p.name }),
         el('p', { className: 'sub', textContent: i.tag || p.group }),
-        ['server', 'ec2'].includes(i.part) && !i.tag && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
+        ['server', 'ec2'].includes(i.part) && !i.tag && (D.lab.on || D.order < 'M') && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
       btn('×', () => { deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
     el('p', { className: 'lesson', textContent: ROLE[i.part] || p.lesson }),
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
-  const cfg = (spec(i.part).cfg || []).filter((x) => x.since <= order);
+  const cfg = cfgAt(i.part, order);
   const set = (k, v) => { if (i.cfg[k] !== v) change((s) => { s.inst[i.id].cfg[k] = v; }); };
   if (cfg.length) body.push(el('h3', { textContent: '設定' }), el('div', { className: 'panel' }, cfg.map((c) => {
     const now = i.cfg[c.key], text = c.options.find((o) => o[0] === now)[1];
@@ -496,10 +508,22 @@ function drawResult() {
       $('history').hidden && push('履歴を読む', 'list', () => keepHistory(true))));
   }
   if (D.lab.on) body.push(...labTable());
+  if (D.order[0] === 'M' && !D.lab.on) body.push(...moveTable());
   if (exp) body.push(el('div', { className: 'row' }, btn('元の机に戻す', endExp, 'go')));
   else if (r.pass && !D.lab.on) body.push(el('div', { className: 'row' }, btn(D.delivered[D.order] ? 'この机で納品し直す' : '納品する', deliver, 'go')));
   box.replaceChildren(...body.filter(Boolean));
   box.hidden = false;
+}
+
+// 移行の前と後の、費用と性能
+function moveTable() {
+  const g = BENCH.stages.find((x) => x.id === D.order), b = bill(g, BENCH.loads, S), num = (v) => v.toLocaleString('ja-JP');
+  const [name, unit] = METRIC[g.id], tr = (h, x, y, u) => el('tr', {}, el('th', { scope: 'row', textContent: h }), el('td', { textContent: `${num(x)}${u}` }), el('td', { textContent: y === null ? '未計測' : `${num(y)}${u}` }));
+  return [el('h3', { textContent: '店主が払う月額と、速さの変化（教材用の点数）' }), el('table', { className: 'cost' },
+    el('thead', {}, el('tr', {}, el('th', {}), el('th', { scope: 'col', textContent: '移す前' }), el('th', { scope: 'col', textContent: '今の机' }))),
+    el('tbody', {}, tr('通常の月', b.before[0], b.now && b.now[0], '点'), tr('混み合う月', b.before[1], b.now && b.now[1], '点'), tr(name, g.before, b.idle ? g.before : result.pass && !b.other ? g.after_value : null, unit))),
+  b.other && el('p', { className: 'sub', textContent: 'この構成の点数は、教材では決めていません。動くかどうかだけを確かめています。' }),
+  b.left && el('p', { className: 'ng-text', textContent: '前の部品がまだ動いているので、その費用も含んでいます。' })].filter(Boolean);
 }
 
 // ---- 納品とそのあと ----
@@ -522,7 +546,7 @@ async function afterDelivery() {
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
     btn('この机で続ける', shut, 'line')),
-    !next && el('p', { className: 'sub', textContent: '移行編は準備中です。' }),
+    next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を基準の形に並べ直した机から始まります。' }),
   );
 }
 function startExp(i, f) {
@@ -733,7 +757,8 @@ const shut = () => $('dialog').close();
 
 // ---- 起動 ----
 async function boot() {
-  const [parts, orders, notice] = await Promise.all([json('parts'), json('orders'), json('notice')]);
+  const [parts, orders, notice, bench] = await Promise.all([json('parts'), json('orders'), json('notice'), json('benchmarks')]);
+  BENCH = bench;
   NOTICE = notice;
   PARTS = new Map(parts.map((p) => [p.id, p]));
   ORDERS = orders.orders; LAB = orders.lab;

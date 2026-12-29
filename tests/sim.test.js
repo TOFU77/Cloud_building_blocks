@@ -5,6 +5,7 @@ import * as B from '../docs/js/sim/board.js';
 import { runOrder, runLab, costs, PLAYABLE } from '../docs/js/sim/trials.js';
 import { example, startOf, BREAK, labScene, labSolved, shelfFor } from '../docs/js/sim/scenes.js';
 import { SPEC } from '../docs/js/sim/parts.js';
+import { bill } from '../docs/js/sim/move.js';
 
 const json = (f) => JSON.parse(readFileSync(new URL(`../docs/data/${f}.json`, import.meta.url), 'utf8'));
 const answers = json('answers').answers, { orders, lab } = json('orders'), parts = json('parts');
@@ -138,4 +139,16 @@ test('前の版で保存した盤面でも、増えた設定項目が補われ�
   const n = startOf('06', s);
   assert.equal(B.list(n).find((i) => i.part === 'app').cfg.cache, 'none');
   assert.ok(runOrder('06', n).past.every((p) => p.pass));
+});
+
+test('移行編の故障の症状と月額が、検収手引きと移行台帳に一致する', () => {
+  const got = (o, i) => { const s = example(o); BREAK[o][i](s); return runOrder(o, s).checks.map((c) => c.got).join(); };
+  const want = { M02: ['600秒', '3件'], M03: ['見えない', '読めてしまう'], M04: ['403', '古い一覧'], M05: ['足りない', '再開できない'], M06: ['食い違う', '100回'],
+    M07: ['990枚', '999枚'], M08: ['600秒', '1001枚'], M09: ['15:00', '速報2件'], M10: ['知らせなし', '読めない'], M11: ['45件', '指紋が違う'], M12: ['更新が止まる', '1台分が残る'] };
+  for (const [o, w] of Object.entries(want)) w.forEach((x, i) => assert.ok(got(o, i).includes(x), `${o} ${i}: ${got(o, i)}`));
+  const b = json('benchmarks');
+  for (const g of b.stages) {
+    assert.deepEqual(bill(g, b.loads, example(g.id)).now, g.after_cost, g.id);
+    assert.deepEqual(bill(g, b.loads, startOf(g.id, g.id === 'M01' ? null : example(PLAYABLE[PLAYABLE.indexOf(g.id) - 1]))).now, g.before_cost, g.id);
+  }
 });
