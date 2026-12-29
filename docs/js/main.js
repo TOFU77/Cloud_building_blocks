@@ -15,6 +15,17 @@ const el = (tag, props = {}, ...kids) => {
   return n;
 };
 const btn = (text, onclick, className = 'mini', more = {}) => el('button', { type: 'button', textContent: text, onclick, className, ...more });
+// 押すボタンの絵。文字と同じ色で描く
+const ICON = {
+  plug: 'M3 8h5M8 4v8h3a4 4 0 0 0 0-8zM15 8h-1', cut: 'M4 4l8 8M12 4l-8 8', move: 'M8 1v14M1 8h14M8 1L6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2',
+  shelf: 'M2 13h12M8 2v7M8 9L5 6M8 9l3-3', bulb: 'M6 13h4M5 9a4 4 0 1 1 6 0c-1 1-1 1-1 2H6c0-1 0-1-1-2z', list: 'M3 4h10M3 8h10M3 12h7', play: 'M4 3l9 5-9 5z', back: 'M3 7h7a3 3 0 0 1 0 6H6M3 7l3-3M3 7l3 3',
+};
+const push = (text, icon, onclick, more = {}) => {
+  const b = btn('', onclick, 'push', more);
+  b.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${ICON[icon]}"/></svg>`;
+  b.append(text);
+  return b;
+};
 const json = async (f) => {
   const r = await fetch(`data/${f}.json`);
   if (!r.ok) throw new Error(`${f}.json ${r.status}`);
@@ -35,7 +46,7 @@ let S;                    // いまの盤面
 let undo = [];
 let exp = null;           // わざと壊す実験。{ backup, wrong }
 let result = null, stale = false, hint = 0, playing = null, shelfTab = null, logAt = -1;
-const ui = { selected: null, expanded: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null };
+const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null };
 let view;
 
 const orderOf = (id) => ORDERS.find((o) => o.id === id);
@@ -77,19 +88,17 @@ function enter() {
   stopPlay(); cancelModes(); closeResult();
   exp = null; undo = []; logAt = -1; result = null;
   S = openBoard();
-  Object.assign(ui, { selected: null, expanded: null });
+  ui.selected = null;
+  view.memo.clear();
   shelfTab = null;
   save(D); render();
-  view.reveal(B.list(S).filter((i) => i.pos).map((i) => i.id));
+  view.reveal([...view.L.pos.keys()]);
   event(D.lab.on ? `比較 ${D.lab.variant}　${LAB_NAME[D.lab.variant]}` : 'RUNを押すと、今の机のまま試験します');
 }
 
 // ---- 描画 ----
 function render() {
-  if (ui.expanded && !S.inst[ui.expanded]) ui.expanded = null;
-  let expanded = ui.expanded;
-  if (ui.lens === 'host' && !expanded) expanded = B.list(S).find((i) => spec(i.part).machine)?.id || null;
-  view.update(S, { ...ui, expanded, focusLinks: focusLinks() });
+  view.update(S, { ...ui, focusLinks: focusLinks() });
   const n = D.lab.on ? `比較 ${D.lab.variant}` : `${D.order} / ${ORDERS.filter((o) => o.chapter === orderOf(D.order).chapter).length}`;
   $('order').replaceChildren(n, el('small', { textContent: D.lab.on ? '写真配信' : orderOf(D.order).title }));
   $('order').setAttribute('aria-label', `${n}　注文の全文と検収条件を開く`);
@@ -103,15 +112,19 @@ function focusLinks() {
   const mine = S.links.filter((l) => l.from === ui.selected || l.to === ui.selected);
   return mine.length && S.inst[ui.selected]?.host ? new Set(mine.map((l) => l.id)) : null;
 }
+const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
 function portsOf(i) {
+  // 配信ソフトが別のソフトへ転送するのは、注文04から
+  if (['nginx', 'apache'].includes(i.part) && (D.lab.on || D.order < '04')) return ['data'];
   // 受付ロジックが外へ線を出すのは、データベースを使うときだけ
   return i.part === 'app' && i.cfg.store !== 'db' ? [] : spec(i.part).out || [];
 }
+// 盤に重ねる札と端子
 function decorate(L) {
   const out = [];
   const put = (id, dx, dy, e, more = {}) => out.push({ id, dx, dy, el: e, ...more });
   for (const [id, p] of L.pos) {
-    const i = S.inst[id], stack = B.subtree(S, id), open = L.tray?.root === id;
+    const i = S.inst[id], stack = B.subtree(S, id), open = L.trays.some((t) => t.root === id);
     const k = el('button', { type: 'button', className: 'key', tabIndex: 0, 'aria-label': `${nameOf(i)}${stack.length > 1 && i.pos ? `、${stack.length - 1}個を載せている` : ''}`, onclick: () => tap(id) });
     k.dataset.key = id;
     k.style.pointerEvents = 'none';
@@ -131,9 +144,15 @@ function decorate(L) {
       if (linked && ui.selected !== id && !(ui.linkFrom === id && ui.linkKind === kind)) return;
       const b = el('button', { type: 'button', className: `port ${kind}`, title: `${KINDS[kind].name}の線を引く`, 'aria-label': `${nameOf(i)}から${KINDS[kind].name}の線を引く`, 'aria-pressed': ui.linkFrom === id && ui.linkKind === kind });
       b.dataset.key = `${id}:${kind}`;
-      portDrag(b, id, kind, p);
-      put(id, kind === 'request' ? 0.55 : 0.2, kind === 'request' ? 0 : 0.6, b);
+      portDrag(b, id, kind);
+      put(id, ...PORT_AT[kind], b);
     });
+  }
+  if (view?.linkDrag && ui.linkFrom && !ui.snap) {
+    const p = L.pos.get(ui.linkFrom), [, end] = view.linkDrag;
+    const h = el('button', { type: 'button', className: `port ${ui.linkKind} loose`, title: '線の先を引いて、相手につなぐ', 'aria-label': '線の先' });
+    portDrag(h, ui.linkFrom, ui.linkKind);
+    put(ui.linkFrom, end[0] - p[0], end[1] - p[1], h, { y: 0.4 });
   }
   return out;
 }
@@ -149,55 +168,70 @@ function startLink(id, kind) {
 }
 function finishLink(id) {
   const { linkFrom: from, linkKind: kind } = ui;
-  const collapsed = S.inst[id].pos && view.L.tray?.root !== id;
-  const pool = (collapsed ? B.subtree(S, id) : [S.inst[id]]).filter((i) => ui.candidates.has(i.id));
-  let to = pool.find((i) => i.id === id) || (pool.length === 1 && pool[0]);
-  if (!to && pool.length > 1) { ui.expanded = id; render(); say('この中のどれにつなぎますか'); return; }
-  if (!to) { say(B.canLink(S, kind, from, id).why, true); return; }
+  // 機械や実行環境に落としたときは、中でつなげる相手が一つならそれを選ぶ
+  const pool = ui.candidates.has(id) ? [S.inst[id]] : B.subtree(S, id).filter((i) => ui.candidates.has(i.id));
+  if (pool.length > 1) { say('この中のどれにつなぎますか。部品を直接選んでください', true); return false; }
+  const to = pool[0];
+  if (!to) { say(B.canLink(S, kind, from, id).why, true); return false; }
   cancelModes();
   change((s) => B.link(s, kind, from, to.id));
   event(`${nameOf(S.inst[from])}と${nameOf(to)}をつないだ`);
+  return true;
 }
-function portDrag(b, id, kind, from) {
-  let start = null, moved = false;
+// 端子からでも、途中で離した線の先からでも引ける
+function portDrag(b, id, kind) {
   b.addEventListener('pointerdown', (e) => {
+    if (e.button) return;
     e.preventDefault();
-    start = [e.clientX, e.clientY]; moved = false;
-    const again = ui.linkFrom === id && ui.linkKind === kind;
+    const again = ui.linkFrom === id && ui.linkKind === kind && !view.linkDrag;
+    let moved = false, aim = null;
+    // 描き直しで端子の要素が消えても指を追えるように、盤が受け取る
+    $('board').setPointerCapture(e.pointerId);
     const move = (ev) => {
-      if (!moved && Math.hypot(ev.clientX - start[0], ev.clientY - start[1]) < 6) return;
-      if (!moved) { moved = true; startLink(id, kind); }
-      view.linkDrag = [from, view.toBoard(...view.local(ev))];
-      view.route(); view.draw();
+      if (ev.pointerId !== e.pointerId || (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6)) return;
+      if (!moved) { moved = true; if (ui.linkFrom !== id || ui.linkKind !== kind) startLink(id, kind); }
+      aim = view.aim(...view.local(ev), id, ui.candidates, PORT_AT[kind]);
+      view.linkDrag = aim.line;
+      if (aim.snap !== ui.snap) { ui.snap = aim.snap; render(); } else { view.route(); view.draw(); }
+      if (aim.snap) say(`離すと${nameOf(S.inst[aim.snap])}につながる`);
+      else say(ui.candidates.size ? '光っている部品の近くで離す' : 'つなげる相手がまだ盤にありません', !ui.candidates.size);
     };
     const up = (ev) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-      view.linkDrag = null;
-      if (!moved) { if (again) { cancelModes(); render(); } else startLink(id, kind); return; }
-      const hit = ev.type === 'pointerup' && view.hit(...view.local(ev));
-      if (hit && hit !== id) finishLink(hit); else { cancelModes(); render(); }
+      if (ev.pointerId !== e.pointerId) return;
+      ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => removeEventListener(t, i ? up : move));
+      if (!moved) { if (again) { cancelModes(); render(); } else if (!view.linkDrag) startLink(id, kind); return; }
+      if (!ui.linkKind) return;   // 途中で Esc
+      const { snap, over } = aim;
+      ui.snap = null;
+      if (snap) { finishLink(snap); return; }
+      if (over && over !== id && finishLink(over)) return;
+      // つながらなかった線は消さずに残す。続きは、線の先を引くか、相手を押す
+      if (over === id) view.linkDrag = null;
+      const why = over && over !== id ? $('hover').textContent : '線を残しました。光っている相手を押すか、線の先を引いてください（空いた所を押すと取消）';
+      render();
+      say(why, !!(over && over !== id));
     };
-    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    ['pointermove', 'pointerup', 'pointercancel'].forEach((t, i) => addEventListener(t, i ? up : move));
   });
   b.addEventListener('click', (e) => { if (e.detail === 0) startLink(id, kind); });   // キーボードから
 }
 
 // ---- 選ぶ・置く ----
 function cancelModes() {
-  Object.assign(ui, { linkKind: null, linkFrom: null, candidates: null });
+  Object.assign(ui, { linkKind: null, linkFrom: null, candidates: null, snap: null });
+  view.linkDrag = null;
   if (ui.carry) { ui.carry = null; view.setCarry(null); }
   hush();
 }
-const isStack = (id) => B.childrenOf(S, id).length > 0;
 function select(id, focus = true) {
-  const root = B.rootOf(S, id);
   ui.selected = id;
-  ui.expanded = isStack(root.id) ? root.id : null;
   if (!wide()) { closeResult(); $('shelf').hidden = true; }
   render();
-  if (focus) bringIn(view.L.tray ? [id, ...view.L.tray.at.keys()] : [id]);
+  // 広い画面では、同じ機械の中身も小窓に隠れないように寄せる
+  const near = wide() && view.L.trays.find((t) => t.root === id || t.at.has(id));
+  if (focus) bringIn(near ? [id, near.root, ...near.at.keys()] : [id]);
 }
-function deselect() { ui.selected = null; ui.expanded = null; $('inspector').hidden = true; }
+function deselect() { ui.selected = null; $('inspector').hidden = true; }
 function bringIn(ids) {
   const r = !$('inspector').hidden, l = !$('result').hidden;
   view.reveal(ids, wide()
@@ -207,13 +241,13 @@ function bringIn(ids) {
 function tap(id, info) {
   if (ui.carry) { if (info) dropCarry(info.target); return; }
   if (ui.linkKind) { if (id) finishLink(id); else { cancelModes(); render(); } return; }
-  if (id) { stopPlay(); select(id); } else if (ui.selected || ui.expanded) { deselect(); render(); }
+  if (id) { stopPlay(); select(id); } else if (ui.selected) { deselect(); render(); }
 }
 function startCarry(part, id = null) {
   cancelModes();
   const now = id && S.inst[id].pos;
   const near = [view.center[0], view.center[1] - (wide() ? 0.5 : 1)];
-  const c = now ? { col: now[0], row: now[1] } : B.freeCell(S, near.map(Math.floor));
+  const c = now ? { col: now[0], row: now[1] } : B.freeCell(S, near.map(Math.floor), (col, row) => view.trayAt(col + 0.5, row + 0.5));
   ui.carry = { part, id, target: { col: c.col, row: c.row } };
   if (!wide()) $('inspector').hidden = true;
   render();
@@ -267,25 +301,44 @@ function drawInspector() {
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
-  for (const c of (spec(i.part).cfg || []).filter((x) => x.since <= order)) {
-    body.push(el('h3', { textContent: c.label }), el('div', { className: 'seg', role: 'group', 'aria-label': c.label },
-      c.options.map(([v, t]) => act2(btn(t, () => { if (i.cfg[c.key] !== v) change((s) => { s.inst[i.id].cfg[c.key] = v; }); }, '', { 'aria-pressed': i.cfg[c.key] === v }), `${c.key}:${v}`))));
-  }
+  const cfg = (spec(i.part).cfg || []).filter((x) => x.since <= order);
+  const set = (k, v) => { if (i.cfg[k] !== v) change((s) => { s.inst[i.id].cfg[k] = v; }); };
+  if (cfg.length) body.push(el('h3', { textContent: '設定' }), el('div', { className: 'panel' }, cfg.map((c) => {
+    const now = i.cfg[c.key], text = c.options.find((o) => o[0] === now)[1];
+    // する・しないの設定は切り替えスイッチ、選ぶ設定はラジオボタン
+    if (c.options.length === 2 && c.options[0][0] === 'off') {
+      const on = now === 'on';
+      const b = el('button', { type: 'button', className: 'switch', role: 'switch', 'aria-checked': on, 'aria-label': `${c.label}：${text}`, onclick: () => set(c.key, on ? 'off' : 'on') },
+        el('span', { className: 'name' }, c.label, el('small', { textContent: text })), el('span', { className: 'track' }, el('span', { className: 'knob' })));
+      return act2(b, c.key);
+    }
+    const box = el('div', { className: 'radios', role: 'radiogroup', 'aria-label': c.label }, el('span', { className: 'name', textContent: c.label }),
+      c.options.map(([v, t]) => act2(el('button', { type: 'button', role: 'radio', 'aria-checked': v === now, tabIndex: v === now ? 0 : -1, onclick: () => set(c.key, v) }, el('span', { className: 'bullet' }), t), `${c.key}:${v}`)));
+    box.addEventListener('keydown', (e) => {
+      const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+      if (!d) return;
+      e.preventDefault();
+      const n = c.options.length, k = (c.options.findIndex((o) => o[0] === now) + d + n) % n;
+      set(c.key, c.options[k][0]);
+      $('inspector').querySelector(`[data-act="${c.key}:${c.options[k][0]}"]`)?.focus();
+    });
+    return box;
+  })));
   const outs = S.links.filter((l) => l.from === i.id), ins = S.links.filter((l) => l.to === i.id);
   const ports = portsOf(i);
   if (outs.length || ins.length || ports.length) {
     body.push(el('h3', { textContent: 'つながり' }), el('ul', { className: 'wires' },
       outs.map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { textContent: `${nameOf(S.inst[l.to])}${KINDS[l.kind].verb}` }),
-        btn('外す', () => change((s) => B.unlink(s, l.id)), 'mini', { 'aria-label': `${nameOf(S.inst[l.to])}への線を外す` }))),
+        push('外す', 'cut', () => change((s) => B.unlink(s, l.id)), { 'aria-label': `${nameOf(S.inst[l.to])}への線を外す` }))),
       ins.map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { className: 'sub', textContent: `${nameOf(S.inst[l.from])}から来る` })))),
-    el('div', { className: 'seg' }, ports.map((k) => act2(btn(`${KINDS[k].name}の線を引く`, () => startLink(i.id, k), ''), `link:${k}`))));
+    el('div', { className: 'keys' }, ports.map((k) => act2(push(`${KINDS[k].name}の線を引く`, 'plug', () => startLink(i.id, k), { 'data-kind': k }), `link:${k}`))));
   }
   if (ui.linkFrom === i.id) {
-    body.push(el('h3', { textContent: 'つなぐ相手' }), el('div', { className: 'seg' }, [...ui.candidates].map((c) => btn(nameOf(S.inst[c]), () => {
+    body.push(el('h3', { textContent: 'つなぐ相手' }), el('div', { className: 'keys' }, [...ui.candidates].map((c) => push(nameOf(S.inst[c]), 'plug', () => {
       const { linkKind: k } = ui; cancelModes(); change((s) => B.link(s, k, i.id, c));
-    }, ''))));
+    }))));
   }
-  body.push(el('div', { className: 'row' }, btn('動かす', () => startCarry(i.part, i.id)), !i.locked && btn('棚に戻す', () => putAway(i.id))));
+  body.push(el('div', { className: 'row' }, push('動かす', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
   const top = box.dataset.id === i.id ? box.scrollTop : 0;
   box.dataset.id = i.id;
   box.replaceChildren(...body.filter(Boolean));
@@ -356,28 +409,22 @@ async function run() {
   await play(result.log);
   if (!result) return;
   if (first) shelfTab = null;
-  ui.pulse = null; ui.expanded = null;
+  ui.pulse = null;
   render(); drawResult();
-  bringIn(B.list(S).filter((i) => i.pos).map((i) => i.id));
+  bringIn([...view.L.pos.keys()]);
 }
 async function play(log) {
   const me = (playing = { skip: false, stop: false });
   const alive = () => !me.skip && !me.stop;
   $('run').textContent = 'とばす';
+  view.reveal([...view.L.pos.keys()]);
   const wait = (ms) => new Promise((r) => { const t0 = performance.now(); const f = () => (alive() && performance.now() - t0 < ms ? setTimeout(f, 40) : r()); f(); });
   for (let k = 0; k < log.length && alive(); k++) {
     const e = log[k];
     logAt = k; event(e.text, !e.ok && !e.soft, e.clock); drawHistory();
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
-    const inside = links.flatMap((l) => [l.from, l.to]).concat(e.at || []).map((i) => S.inst[i]).filter((i) => i?.host);
-    const root = inside.length ? B.rootOf(S, inside[0].id).id : ui.expanded;
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
-    if (root !== ui.expanded || pulse !== ui.pulse || ui.pulseBad !== bad) {
-      const opened = root !== ui.expanded;
-      Object.assign(ui, { expanded: root, pulse, pulseBad: bad });
-      render();
-      if (opened) view.reveal([...view.L.pos.keys()]);
-    }
+    if (pulse !== ui.pulse || ui.pulseBad !== bad) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
     for (const l of links) await view.flow(l.id, { rev: e.rev, bad, color: bad ? COLOR.orange : e.rev ? COLOR.white : COLOR.yellow }, alive);
     await wait(links.length ? 120 : 620);
   }
@@ -413,9 +460,9 @@ function drawResult() {
     const steps = [['起きていること', fail.symptom], ['調べる場所', fail.where], ['関係する部品', fail.part]];
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
     body.push(el('div', { className: 'row' },
-      hint < 3 ? btn(hint ? '次の手がかり' : '手がかりを見る', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && btn(`${nameOf(S.inst[fail.id])}を開く`, () => select(fail.id)),
-      !D.lab.on && btn('部品棚を開く', () => toggleShelf(true)),
-      btn('履歴を読む', () => showHistory(true))));
+      hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id)),
+      !D.lab.on && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
+      push('履歴を読む', 'list', () => showHistory(true))));
   }
   if (D.lab.on) body.push(...labTable());
   if (exp) body.push(el('div', { className: 'row' }, btn('元の机に戻す', endExp, 'go')));
@@ -439,7 +486,7 @@ async function afterDelivery() {
     el('p', { className: 'letter', textContent: o.reflection }),
     a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: '別解' }), el('dd', { textContent: a.alternative }))),
     a && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
-    a && el('div', { className: 'seg' }, a.failures.map((f, i) => btn(f.wrong, () => startExp(i, f), ''))),
+    a && el('div', { className: 'keys' }, a.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
     el('div', { className: 'row' }, next
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
@@ -562,9 +609,8 @@ function labTable() {
 // ---- AIに解説してもらうための画像 ----
 async function makePoster() {
   await view.ready(B.list(S).map((i) => i.part));
-  const machine = B.list(S).find((i) => spec(i.part).machine && isStack(i.id))?.id || null;
   const chips = B.list(S).filter((i) => i.tag).map((i) => [i.id, i.tag]);
-  const board = view.snapshot(S, { selected: null, expanded: machine, lens: 'request' }, chips);
+  const board = view.snapshot(S, { selected: null, lens: 'request' }, chips);
   render();
   const o = orderOf(D.order);
   return poster({
@@ -643,7 +689,7 @@ async function boot() {
   view = new BoardView($('board'), {
     overlay: $('overlay'), decorate, onDrop,
     onTap: tap, onHold: enlarge, canDrag: () => !playing,
-    onGrab: () => { closeResult(); $('inspector').hidden = true; if (ui.expanded && ui.expanded === view.drag.id) { ui.expanded = null; } },
+    onGrab: () => { closeResult(); $('inspector').hidden = true; },
     onHover: (c, t) => (c.ok ? say(t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
@@ -659,7 +705,7 @@ async function boot() {
   $('plus').onclick = () => view.setZoom(view.zoom * 1.2);
   $('minus').onclick = () => view.setZoom(view.zoom / 1.2);
   $('fit').onclick = () => view.fitAll();
-  $('zoom').onclick = () => { view.setZoom(0.85); view.reveal(ui.selected ? [ui.selected] : B.list(S).filter((i) => i.pos).map((i) => i.id)); };
+  $('zoom').onclick = () => { view.setZoom(0.85); view.reveal(ui.selected ? [ui.selected] : [...view.L.pos.keys()]); };
   $('dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) shut(); });
   addEventListener('keydown', (e) => {
     if (e.key === 'F12' && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (!e.repeat) askAI(); return; }

@@ -106,10 +106,10 @@ export function linkTargets(s, kind, from) {
   return list(s).filter((i) => canLink(s, kind, from, i.id).ok);
 }
 
-export function freeCell(s, near = [4, 3]) {
+export function freeCell(s, near = [4, 3], taken = () => false) {
   let best = null;
   for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (at(s, col, row)) continue;
+    if (at(s, col, row) || taken(col, row)) continue;
     const d = Math.hypot(col - near[0], row - near[1]);
     if (!best || d < best.d) best = { d, col, row };
   }

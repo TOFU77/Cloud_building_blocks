@@ -21,7 +21,7 @@ function clearOf(paths, tiles) {
 test('どの注文でも、広げた内訳は他の部品と重ならず、線は部品を横切らない', () => {
   for (const o of PLAY) for (const alt of [false, true]) {
     const s = example(o, alt), before = JSON.stringify(s);
-    const L = arrange(s, list(s).find((i) => i.part === 'server').id);
+    const L = arrange(s);
     assert.equal(L.pos.size, list(s).length);
     const ps = [...L.pos.values()];
     ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => assert.ok(Math.abs(a[0] - b[0]) >= 1 || Math.abs(a[1] - b[1]) >= 1)));
@@ -36,7 +36,7 @@ test('50個を置いて動かしても、すべての線が追従する', () => 
   const s = empty(), ids = [];
   for (let i = 0; i < 50; i++) ids.push(add(s, i % 2 ? 's3' : 'cloudfront', { pos: [(i % 10) * 2 + 1, Math.floor(i / 10) * 3 + 1] }));
   for (let i = 0; i < 48; i += 2) assert.ok(link(s, 'request', ids[i], ids[i + 1 + (i % 4 ? 0 : 2) % 49]).ok);
-  const draw = (st) => { const L = arrange(st, null), ps = [...L.pos.values()], e = ends(st, L), r = routes(e, ps); assert.equal(r.size, e.length); clearOf(r, ps); return [e, r]; };
+  const draw = (st) => { const L = arrange(st), ps = [...L.pos.values()], e = ends(st, L), r = routes(e, ps); assert.equal(r.size, e.length); clearOf(r, ps); return [e, r]; };
   draw(s);
   const moved = clone(s);
   assert.ok(place(moved, 'cloudfront', { col: 26, row: 14 }, ids[0]).ok);
@@ -45,4 +45,17 @@ test('50個を置いて動かしても、すべての線が追従する', () => 
   const l = moved.links[0], p = r.get(l.id);
   assert.ok(Math.abs(p[0][0] - 26.5) + Math.abs(p[0][1] - 14.5) === 0.5);
   assert.equal(e.length, 24);
+});
+
+test('載せた部品はいつも見え、足しても機械を動かしても、広げた場所は土台から離れない', () => {
+  const s = example('01'), memo = new Map(), srv = list(s).find((i) => i.part === 'server');
+  const nginx = list(s).find((i) => i.part === 'nginx').id;
+  const a = arrange(s, memo).pos.get(nginx);
+  assert.ok(a);
+  assert.deepEqual(arrange(s, memo).pos.get(nginx), a);
+  assert.ok(place(s, 'certbot', { on: srv.id }).ok);
+  assert.deepEqual(arrange(s, memo).pos.get(nginx), a);
+  assert.ok(place(s, 'server', { col: 14, row: 8 }, srv.id).ok);
+  const b = arrange(s, memo).pos.get(nginx);
+  assert.deepEqual([b[0] - a[0], b[1] - a[1]], [10, 6]);
 });

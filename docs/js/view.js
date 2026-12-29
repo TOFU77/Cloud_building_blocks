@@ -7,8 +7,51 @@ export const COLOR = {
   navy: 0x000871, deep: 0x04034d, violet: 0x8854f3, blue: 0x639bff, mint: 0x63ffba,
   orange: 0xff8c5c, pink: 0xff79ae, yellow: 0xfff982, white: 0xffffff, cyan: 0x5fe8ff,
 };
-const WIRE = { request: COLOR.mint, data: COLOR.blue };
-const TILT = (24 * Math.PI) / 180, TILE = 0.92, FACE = 0.86, THICK = 0.2, LIFT = 0.55;
+// 線は編んだ被覆のケーブル。通信は斜めの編み目、物は縦横の網目にして、色が見分けにくくても区別できる
+const WIRE = {
+  request: { tip: COLOR.mint, dark: '#0f8f78', mid: '#35d9a4', light: '#b9ffe2', weave: 'braid' },
+  data: { tip: COLOR.blue, dark: '#2a49b8', mid: '#639bff', light: '#d3e2ff', weave: 'net' },
+};
+const CABLE = 0.15;
+const wireMats = {};
+function wireMat(kind, dim) {
+  const key = kind + dim;
+  if (wireMats[key]) return wireMats[key];
+  const k = WIRE[kind], n = 64, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d');
+  g.fillStyle = k.dark; g.fillRect(0, 0, n, n);
+  const strand = (color, width, dir) => {
+    g.strokeStyle = color; g.lineWidth = width;
+    for (let i = -n; i <= n * 2; i += n / 2) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + dir * n, n); g.stroke(); }
+  };
+  if (k.weave === 'braid') {
+    strand(k.mid, 13, 1); strand(k.dark, 19, -1); strand(k.mid, 13, -1);
+    strand(k.light, 4, -1);
+    // 上下が入れ替わって見えるように、交点の半分だけ反対向きの糸を上に出す
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+      g.save(); g.beginPath(); g.rect(x * 32 + (y ? 0 : 16) - 8, y * 32 + 8, 16, 16); g.clip();
+      strand(k.dark, 19, 1); strand(k.mid, 13, 1); strand(k.light, 4, 1); g.restore();
+    }
+  } else {
+    for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
+      const up = (x + y) % 2;
+      g.fillStyle = up ? k.mid : k.light;
+      g.fillRect(x * 16 + (up ? 1 : 4), y * 16 + (up ? 4 : 1), up ? 14 : 8, up ? 8 : 14);
+    }
+  }
+  // 両端を暗くして、丸い断面に見せる
+  const shade = g.createLinearGradient(0, 0, 0, n);
+  shade.addColorStop(0, 'rgba(2,2,58,.75)'); shade.addColorStop(0.3, 'rgba(2,2,58,0)');
+  shade.addColorStop(0.7, 'rgba(2,2,58,0)'); shade.addColorStop(1, 'rgba(2,2,58,.75)');
+  g.fillStyle = shade; g.fillRect(0, 0, n, n);
+  const t = new T.CanvasTexture(c);
+  t.wrapS = T.RepeatWrapping; t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+  const m = new T.MeshBasicMaterial({ map: t, side: T.DoubleSide, color: dim ? 0x55559a : 0xffffff });
+  m.userData.keep = true;
+  return (wireMats[key] = m);
+}
+const TILT = (24 * Math.PI) / 180, TILE = 0.92, FACE = 0.86, THICK = 0.2, LIFT = 0.55, LINK_Y = 0.4;
 const flat = (color, o = {}) => new T.MeshBasicMaterial({ color, ...o });
 
 function roundRect(w, r) {
@@ -39,6 +82,7 @@ export class BoardView {
     this.tilt = TILT;
     this.center = [7, 4];
     this.drag = null;
+    this.memo = new Map();   // 中身を広げた場所
     this.tiles = new Map();
     this.wires = new Map();
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
@@ -109,7 +153,7 @@ export class BoardView {
   update(state, ui) {
     this.state = state;
     this.ui = ui;
-    this.L = arrange(state, ui.expanded);
+    this.L = arrange(state, this.memo);
     const keep = new Set(this.L.pos.keys());
     for (const [id, t] of this.tiles) if (!keep.has(id) || t.userData.part !== state.inst[id].part) {
       this.layers.tile.remove(t); t.getObjectByName('face').material.dispose(); this.tiles.delete(id);
@@ -120,11 +164,12 @@ export class BoardView {
       if (!t) { t = this.makeTile(i.part); t.userData.part = i.part; this.tiles.set(id, t); this.layers.tile.add(t); }
       t.position.set(x, 0, z);
       t.scale.setScalar(1);
-      const inside = ui.candidates && subtree(state, id).some((c) => ui.candidates.has(c.id));
+      const inside = ui.candidates && subtree(state, id).some((c) => ui.candidates.has(c.id) && (c.id === id || !this.L.pos.has(c.id)));
       const rim = t.getObjectByName('rim');
-      const on = ui.selected === id || ui.pulse === id;
+      const on = (ui.candidates ? ui.linkFrom : ui.selected) === id || ui.pulse === id;
       rim.visible = on || !!inside;
-      rim.material.color.set(ui.selected === id ? COLOR.yellow : ui.pulse === id ? (ui.pulseBad ? COLOR.orange : COLOR.yellow) : COLOR.mint);
+      if (ui.snap === id) t.scale.setScalar(1.08);
+      rim.material.color.set(ui.snap === id || ui.linkFrom === id || (ui.selected === id && !ui.candidates) ? COLOR.yellow : ui.pulse === id ? (ui.pulseBad ? COLOR.orange : COLOR.yellow) : COLOR.mint);
       t.getObjectByName('face').material.color.set(ui.candidates && !inside && id !== ui.linkFrom ? 0x6a6a9a : 0xffffff);
     }
     this.marks();
@@ -132,7 +177,7 @@ export class BoardView {
     this.overlay();
     this.draw();
   }
-  clear(g) { for (const c of [...g.children]) { g.remove(c); c.geometry !== GEO.quad && c.geometry?.dispose?.(); c.material?.dispose?.(); } }
+  clear(g) { for (const c of [...g.children]) { g.remove(c); c.geometry !== GEO.quad && c.geometry?.dispose?.(); if (!c.material?.userData.keep) c.material?.dispose?.(); } }
   rect(g, x, z, w, h, color, y, opacity = 1) {
     const m = new T.Mesh(GEO.quad, flat(color, { transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
     m.scale.set(w, 1, h); m.position.set(x + w / 2, y, z + h / 2);
@@ -153,8 +198,7 @@ export class BoardView {
   marks() {
     const g = this.layers.mark;
     this.clear(g);
-    const t = this.L.tray;
-    if (t) {
+    for (const t of this.L.trays) {
       const root = this.L.pos.get(t.root);
       const m = 0.08;
       this.rect(g, t.x - m, t.y - m, t.w + 2 * m, t.h + 2 * m, 0x2b1b96, 0.004, 0.9);
@@ -206,14 +250,23 @@ export class BoardView {
     const g = this.layers.wire;
     this.clear(g);
     if (this.ui.lens !== 'request') return;
-    for (const e of ends) this.wire(g, this.paths.get(e.id), WIRE[e.kind], this.ui.focusLinks && !this.ui.focusLinks.has(e.id), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]] });
-    if (this.linkDrag) {
-      const [a, b] = this.linkDrag;
-      this.wire(g, [a, [b[0], a[1]], b], WIRE[this.ui.linkKind], false, { lift: 0.6 });
-    }
+    for (const e of ends) this.wire(g, this.paths.get(e.id), e.kind, this.ui.focusLinks && !this.ui.focusLinks.has(e.id), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]] });
+    if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.linkKind, false, { lift: LINK_Y });
   }
-  wire(g, pts, color, dim, { lift = 0, way = [1, 0] } = {}) {
-    const w = 0.045, o = 0.04;
+  // 二点を結ぶ帯。u を長さ方向にとり、編み目の大きさを一定に保つ
+  strip(g, a, b, w, mat, y) {
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (len < 0.001) return;
+    const nx = (-(b[1] - a[1]) / len) * (w / 2), nz = ((b[0] - a[0]) / len) * (w / 2), u = len / CABLE;
+    const q = new T.BufferGeometry();
+    q.setAttribute('position', new T.Float32BufferAttribute([a[0] - nx, 0, a[1] - nz, b[0] - nx, 0, b[1] - nz, b[0] + nx, 0, b[1] + nz, a[0] + nx, 0, a[1] + nz], 3));
+    q.setAttribute('uv', new T.Float32BufferAttribute([0, 0, u, 0, u, 1, 0, 1], 2));
+    q.setIndex([0, 1, 2, 0, 2, 3]);
+    const m = new T.Mesh(q, mat);
+    m.position.y = y;
+    g.add(m);
+  }
+  wire(g, pts, kind, dim, { lift = 0, way = [1, 0] } = {}) {
     let y = 0.012 + lift;
     const len = pts.slice(1).reduce((n, p, i) => n + Math.abs(p[0] - pts[i][0]) + Math.abs(p[1] - pts[i][1]), 0);
     if (len < 0.2) {   // 隣り合う部品は、継ぎ目の上に短い線を渡す
@@ -221,19 +274,26 @@ export class BoardView {
       pts = dx ? [[x - dx, z], [x + dx, z]] : [[x, z - dz], [x, z + dz]];
       y = THICK + 0.03;
     }
-    const c = dim ? 0x3b3a8c : color;
-    const seg = (a, b, t, col, yy) => this.rect(g, Math.min(a[0], b[0]) - t / 2, Math.min(a[1], b[1]) - t / 2, Math.abs(a[0] - b[0]) + t, Math.abs(a[1] - b[1]) + t, col, yy);
-    for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], w + o * 2, 0x02023a, y);
-    for (let i = 1; i < pts.length; i++) seg(pts[i - 1], pts[i], w, c, y + 0.002);
-    const e = pts.at(-1), p = pts.at(-2), dx = Math.sign(e[0] - p[0]), dz = Math.sign(e[1] - p[1]);
-    const s = 0.1, tri = new T.BufferGeometry();
-    tri.setAttribute('position', new T.Float32BufferAttribute([
-      e[0] + dx * 0.02, 0, e[1] + dz * 0.02,
-      e[0] - dx * s * 1.5 - dz * s, 0, e[1] - dz * s * 1.5 - dx * s,
-      e[0] - dx * s * 1.5 + dz * s, 0, e[1] - dz * s * 1.5 + dx * s], 3));
-    const m = new T.Mesh(tri, flat(c, { side: T.DoubleSide }));
-    m.position.y = y + 0.004;
-    g.add(m);
+    const edge = flat(0x02023a, { side: T.DoubleSide }), mat = wireMat(kind, dim), half = CABLE / 2;
+    const e = pts.at(-1), p = pts.at(-2), L = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, dx = (e[0] - p[0]) / L, dz = (e[1] - p[1]) / L;
+    const head = Math.min(0.2, L * 0.7);
+    for (const [w, m, h] of [[CABLE + 0.05, edge, 0], [CABLE, mat, 0.003]]) {
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i], n = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / n, uz = (b[1] - a[1]) / n;
+        const back = i > 1 ? w / 2 : 0, fore = i < pts.length - 1 ? w / 2 : -head * 0.8;
+        this.strip(g, [a[0] - ux * back, a[1] - uz * back], [b[0] + ux * fore, b[1] + uz * fore], w, m, y + h + i * 0.0002);
+      }
+    }
+    // 差込口の形をした矢印
+    const tri = (len, wide, color, h) => {
+      const q = new T.BufferGeometry(), bx = e[0] - dx * len, bz = e[1] - dz * len;
+      q.setAttribute('position', new T.Float32BufferAttribute([e[0], 0, e[1], bx - dz * wide, 0, bz + dx * wide, bx + dz * wide, 0, bz - dx * wide], 3));
+      const m = new T.Mesh(q, flat(color, { side: T.DoubleSide }));
+      m.position.y = y + h;
+      g.add(m);
+    };
+    tri(head + 0.04, half + 0.1, 0x02023a, 0.006);
+    tri(head, half + 0.05, dim ? 0x4a4a92 : WIRE[kind].tip, 0.008);
   }
 
   // 粒を線に沿って流す。終わるか止められるまで待つ
@@ -243,7 +303,7 @@ export class BoardView {
     const pts = rev ? [...p].reverse() : p;
     const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
     const len = seg.reduce((a, b) => a + b, 0);
-    const g = this.layers.fx, beads = [0, 1, 2].map(() => this.rect(g, 0, 0, 0.1, 0.1, color, 0.03));
+    const g = this.layers.fx, beads = [0, 1, 2].map(() => this.rect(g, 0, 0, 0.15, 0.15, color, 0.03));
     const where = (d) => {
       d = Math.max(0, Math.min(len, d));
       for (let i = 0; i < seg.length; i++) {
@@ -358,8 +418,8 @@ export class BoardView {
   snapshot(state, ui, chips) {
     const old = { W: this.W, H: this.H, center: this.center, zoom: this.zoom, tilt: this.tilt, state: this.state, ui: this.ui, r: this.gl.getPixelRatio() };
     this.update(state, ui);
-    const ps = [...this.L.pos.values()], t = this.L.tray;
-    const xs = ps.map((p) => p[0]).concat(t ? [t.x, t.x + t.w] : []), ys = ps.map((p) => p[1]).concat(t ? [t.y, t.y + t.h] : []);
+    const ps = [...this.L.pos.values()], ts = this.L.trays;
+    const xs = ps.map((p) => p[0]).concat(ts.flatMap((t) => [t.x, t.x + t.w])), ys = ps.map((p) => p[1]).concat(ts.flatMap((t) => [t.y, t.y + t.h]));
     const x0 = Math.min(...xs) - 0.9, x1 = Math.max(...xs) + 0.9, y0 = Math.min(...ys) - 0.9, y1 = Math.max(...ys) + 0.9;
     const px = Math.min(150, 1600 / (x1 - x0), 1100 / (y1 - y0));
     this.gl.setPixelRatio(1);
@@ -415,17 +475,40 @@ export class BoardView {
     for (const [id, p] of this.L.pos) if (Math.abs(p[0] - x) <= 0.47 && Math.abs(p[1] - z) <= 0.5) return id;
     return null;
   }
+  // 引いている線の先。つなげる部品が近ければ、そこに吸い付く
+  aim(px, py, from, candidates, port) {
+    const over = this.hit(px, py), [x, z] = this.toBoard(px, py, THICK);
+    let best = over && candidates.has(over) ? over : null, d = 1.05;
+    if (!best) for (const id of candidates) {
+      const p = this.L.pos.get(shown(this.state, this.L, id)), n = p ? Math.hypot(p[0] - x, p[1] - z) : 9;
+      if (n < d) { d = n; best = id; }
+    }
+    const a = this.L.pos.get(from);
+    let end = this.toBoard(px, py, LINK_Y);
+    if (best) {
+      const p = this.L.pos.get(shown(this.state, this.L, best)), k = 0.46 / Math.max(Math.abs(a[0] - p[0]), Math.abs(a[1] - p[1]), 0.46);
+      end = [p[0] + (a[0] - p[0]) * k, p[1] + (a[1] - p[1]) * k];
+    }
+    // 掴んだ端子から線が出る。端子とは高さが違うので、見かけの位置を合わせる
+    const start = [a[0] + port[0], a[1] + port[1] + (LINK_Y - THICK) * Math.tan(this.tilt)];
+    return { snap: best, over, line: [start, end] };
+  }
+  hitCell(x, z, moving) {
+    for (const [id, p] of this.L.pos) if (!moving.has(id) && Math.abs(p[0] - x) <= 0.5 && Math.abs(p[1] - z) <= 0.5) return id;
+    return this.trayAt(x, z, moving);
+  }
   local(e) { const r = this.host.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
   target(px, py, movingId, part) {
     if (px < 0 || py < 0 || px > this.W || py > this.H) return { target: null, check: { ok: false, why: '盤の外です' } };
     const moving = movingId ? new Set(subtree(this.state, movingId).map((i) => i.id)) : new Set();
     const [x, z] = this.toBoard(px, py);
-    let on = null;
-    for (const [id, p] of this.L.pos) if (!moving.has(id) && Math.abs(p[0] - x) <= 0.5 && Math.abs(p[1] - z) <= 0.5) on = id;
-    const t = this.L.tray;
-    if (!on && t && !moving.has(t.root) && x > t.x && x < t.x + t.w && z > t.y && z < t.y + t.h) on = t.root;
+    const on = this.hitCell(x, z, moving);
     const target = on ? { on, col: Math.floor(x), row: Math.floor(z) } : { col: Math.floor(x), row: Math.floor(z) };
     return { target, check: canPlace(this.state, part, target, movingId) };
+  }
+  // 広げた中身の余白も、その機械の上とみなす
+  trayAt(x, z, moving = new Set()) {
+    return this.L.trays.find((t) => !moving.has(t.root) && x > t.x && x < t.x + t.w && z > t.y && z < t.y + t.h)?.root || null;
   }
   // 棚からも盤からも同じ手つきで掴む
   grab(part, id, e) {
@@ -475,6 +558,9 @@ export class BoardView {
     if (this.carryMesh) { this.layers.tile.remove(this.carryMesh); this.carryMesh = null; }
     this.carry = c;
     if (c) {
+      const { col, row } = c.target, moving = new Set(c.id ? subtree(this.state, c.id).map((i) => i.id) : []);
+      const on = this.hitCell(col + 0.5, row + 0.5, moving);
+      c.target = { col, row, ...(on && { on }) };
       c.check = canPlace(this.state, c.part, c.target, c.id);
       const m = (this.carryMesh = this.makeTile(c.part));
       m.position.set(c.target.col + 0.5, LIFT, c.target.row + 0.5);

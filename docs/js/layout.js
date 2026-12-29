@@ -4,8 +4,9 @@ import { spec } from './sim/parts.js';
 
 const PITCH = 1.5, WIDE = 4;   // 内訳の盆は、線が見えるように1.5マスおきに並べる
 
-// 選んだ機械の内訳を、近くの空いた場所に広げる
-function tray(s, root) {
+// 載せた部品を、土台の近くの空いた場所にいつも広げておく。
+// 前に広げた場所（土台からのずれ）が空いていれば、そこから動かさない
+function tray(s, root, others, memo) {
   const rows = [], bands = [];
   const os = childrenOf(s, root.id);
   const flat = [];
@@ -24,13 +25,17 @@ function tray(s, root) {
   const cw = Math.ceil(w), ch = Math.ceil(h);
   const loose = list(s).filter((i) => i.pos);
   const [rc, rr] = root.pos;
+  const last = memo.get(root.id);
   let best = null;
   for (let y = 0; y + ch <= ROWS; y++) for (let x = 0; x + cw <= COLS; x++) {
     if (loose.some((i) => i.pos[0] >= x && i.pos[0] < x + cw && i.pos[1] >= y && i.pos[1] < y + ch)) continue;
-    const d = Math.hypot(x + cw / 2 - rc - 0.5, (y + ch / 2 - rr - 0.5) * 1.3) + (y < rr ? 0.4 : 0);
+    if (others.some((t) => x < t.x + t.w && t.x < x + cw && y < t.y + t.h && t.y < y + ch)) continue;
+    const d = last ? Math.hypot(x - rc - last[0], y - rr - last[1])
+      : Math.hypot(x + cw / 2 - rc - 0.5, (y + ch / 2 - rr - 0.5) * 1.3) + (y < rr ? 0.4 : 0);
     if (!best || d < best.d) best = { d, x, y };
   }
   if (!best) return null;
+  memo.set(root.id, [best.x - rc, best.y - rr]);
   const at = new Map();
   rows.forEach((r, j) => r.forEach((i, k) => at.set(i.id, [best.x + PITCH * (k + 0.5), best.y + PITCH * (j + 0.5)])));
   return {
@@ -39,15 +44,19 @@ function tray(s, root) {
   };
 }
 
-export function arrange(s, expandedId) {
+export function arrange(s, memo = new Map()) {
   const pos = new Map();
   for (const i of list(s)) if (i.pos) pos.set(i.id, [i.pos[0] + 0.5, i.pos[1] + 0.5]);
-  const root = expandedId && s.inst[expandedId] ? rootOf(s, expandedId) : null;
-  const t = root && root.pos ? tray(s, root) : null;
-  if (t) for (const [id, p] of t.at) pos.set(id, p);
-  return { pos, tray: t };
+  const trays = [];
+  for (const root of list(s)) {
+    const t = root.pos && tray(s, root, trays, memo);
+    if (!t) continue;
+    trays.push(t);
+    for (const [id, p] of t.at) pos.set(id, p);
+  }
+  return { pos, trays };
 }
-// 描かれていない部品（重ねた中身）は、いちばん下の土台で代表する
+// 盤が埋まって広げられないときだけ、中身はいちばん下の土台で代表する
 export const shown = (s, L, id) => (L.pos.has(id) ? id : rootOf(s, id).id);
 
 // ---- 配線の経路。1/4マスの格子を、部品を避けて直角に進む ----
