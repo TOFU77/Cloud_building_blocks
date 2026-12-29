@@ -7,6 +7,8 @@ import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
+import { pathOf } from './sim/path.js';
+import { rivals, plan, swap } from './sim/swap.js';
 import { SHELF, chapter, shelfFor, startOf, example, BREAK, labScene } from './sim/scenes.js';
 
 const $ = (id) => document.getElementById(id);
@@ -20,7 +22,7 @@ const btn = (text, onclick, className = 'mini', more = {}) => el('button', { typ
 // 押すボタンの絵。文字と同じ色で描く
 const ICON = {
   plug: 'M3 8h5M8 4v8h3a4 4 0 0 0 0-8zM15 8h-1', cut: 'M4 4l8 8M12 4l-8 8', move: 'M8 1v14M1 8h14M8 1L6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2',
-  shelf: 'M2 13h12M8 2v7M8 9L5 6M8 9l3-3', bulb: 'M6 13h4M5 9a4 4 0 1 1 6 0c-1 1-1 1-1 2H6c0-1 0-1-1-2z', list: 'M3 4h10M3 8h10M3 12h7', play: 'M4 3l9 5-9 5z', back: 'M3 7h7a3 3 0 0 1 0 6H6M3 7l3-3M3 7l3 3',
+  swap: 'M2 5h11l-3-3M14 11H3l3 3', eye: 'M2 12c0-5 12 1 12-8M2 12l2-2M2 12l2 2', shelf: 'M2 13h12M8 2v7M8 9L5 6M8 9l3-3', bulb: 'M6 13h4M5 9a4 4 0 1 1 6 0c-1 1-1 1-1 2H6c0-1 0-1-1-2z', list: 'M3 4h10M3 8h10M3 12h7', play: 'M4 3l9 5-9 5z', back: 'M3 7h7a3 3 0 0 1 0 6H6M3 7l3-3M3 7l3 3',
 };
 const push = (text, icon, onclick, more = {}) => {
   const b = btn('', onclick, 'push', more);
@@ -54,11 +56,16 @@ let S;                    // いまの盤面
 let undo = [];
 let exp = null;           // わざと壊す実験。{ backup, wrong }
 let result = null, stale = false, hint = 0, playing = null, shelfTab = null, logAt = -1;
-const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null };
-let view;
+const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, candidates: null, pulse: null, top: false, fold: false, open: new Set(), path: false, pick: null };
+let view, before = null, route = null;   // before: TOPや経路を押す前の視点
 
 const orderOf = (id) => ORDERS.find((o) => o.id === id);
 const nameOf = (i) => PARTS.get(i.part).label + (i.tag ? `（${i.tag}）` : '');
+// 同じ名前の部品が盤にいくつもあるときは、載っている機械の名前を添える
+const fullName = (i) => {
+  const root = i.host && B.rootOf(S, i.id);
+  return root && B.list(S).filter((q) => q.part === i.part && q.tag === i.tag).length > 1 ? `${nameOf(root)}の${nameOf(i)}` : nameOf(i);
+};
 const wide = () => innerWidth > 760;
 // 横に余裕がある画面では、履歴を右の枠に常設する。狭い画面では、必要なときだけ下に重ねる
 const FRAME = matchMedia('(min-width: 1000px)');
@@ -99,7 +106,9 @@ function enter() {
   exp = null; undo = []; logAt = -1; result = null;
   S = openBoard();
   ui.selected = null;
-  view.memo.clear();
+  view.forget(); ui.spots = null;
+  ui.open.clear(); ui.pick = null; before = null;
+  if (!late()) ui.path = false;
   shelfTab = null;
   save(D); render(); drawHistory();
   recent = [];
@@ -108,8 +117,24 @@ function enter() {
 }
 
 // ---- 描画 ----
+// 部品が増えてくる注文05から、まとめて見る道具を出す
+const late = () => !D.lab.on && D.order >= '05';
+// 今回の経路。試験の前や、机を変えたあとは、いまの机で通る道だけを示し、足りない物は言わない
+function currentPath() {
+  if (!ui.path || !late()) return null;
+  if (result && !stale) return pathOf(S, playing ? result.log.slice(0, logAt + 1) : result.log, playing ? logAt : ui.pick);
+  const p = pathOf(S, runOrder(D.order, B.clone(S)).log.map((e) => ({ ...e, ok: true })));
+  return { ...p, stop: null, end: null, note: '' };
+}
 function render() {
-  view.update(S, { ...ui, focusLinks: focusLinks() });
+  ui.fold = ui.top && late() && !D.noFold;
+  if (!ui.fold) ui.spots = null; else ui.spots ||= D.places[D.order] || view.tidy(S);   // 動かしたことがなければ、詰めて並べる
+  route = currentPath();
+  view.update(S, { ...ui, path: route, places: ui.spots || {}, focusLinks: focusLinks() });
+  $('path').hidden = !late();
+  $('path').setAttribute('aria-pressed', ui.path);
+  $('foldSw').hidden = !(ui.top && late());
+  $('foldSw').setAttribute('aria-checked', !D.noFold);
   const n = D.lab.on ? `比較 ${D.lab.variant}` : `${D.order} / ${ORDERS.filter((o) => o.chapter === orderOf(D.order).chapter).length}`;
   $('order').replaceChildren(n, el('small', { textContent: D.lab.on ? '写真配信' : orderOf(D.order).title }));
   $('order').setAttribute('aria-label', `${n}　注文の全文と検収条件を開く`);
@@ -143,24 +168,27 @@ function portsOf(i) {
   return spec(i.part).out || [];
 }
 const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+// 端子の位置。台座の中の小さな絵では、絵の縁に合わせる
+const portAt = (id, kind, p = view.L.pos.get(id)) => (view && view.L.box.get(id) !== p ? PORT_AT[kind].map((v) => v * p[2]) : atEdge(S.inst[id].part, PORT_AT[kind]));
 // 盤に重ねる札と端子
 function decorate(L) {
   const out = [];
   const put = (id, dx, dy, e, more = {}) => out.push({ id, dx, dy, el: e, ...more });
   for (const [id, p] of L.pos) {
     const i = S.inst[id], stack = B.subtree(S, id), open = L.trays.some((t) => t.root === id);
+    const mini = L.box.get(id) !== p;   // 台座の中の小さな絵
     const k = el('button', { type: 'button', className: 'key', tabIndex: 0, 'aria-label': `${nameOf(i)}${stack.length > 1 && i.pos ? `、${stack.length - 1}個を載せている` : ''}`, onclick: () => tap(id) });
     k.dataset.key = id;
     k.style.pointerEvents = 'none';
-    if (i.host) k.addEventListener('keydown', (e) => {
+    if (i.host && !ui.fold) k.addEventListener('keydown', (e) => {
       const v = ARROW[e.key];
       if (!v || ui.carry || ui.linkKind || playing) return;
       e.preventDefault();
       view.nudge(id, v);
     });
     put(id, 0, 0, k, { trim: 0.04 });
-    if (i.pos && stack.length > 1 && !open) put(id, ...atEdge(i.part, [0.44, -0.42]), el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
-    if (i.tag) put(id, ...atEdge(i.part, [0, -0.34]), el('span', { className: 'chip mid', textContent: i.tag }));
+    if (i.pos && stack.length > 1 && !open && !mini) put(id, ...atEdge(i.part, [0.44, -0.42]), el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
+    if (i.tag && !mini) put(id, ...atEdge(i.part, [0, -0.34]), el('span', { className: 'chip mid', textContent: i.tag }));
     if (ui.lens === 'grant') {
       cfgAt(i.part, D.lab.on ? 1 : levelOf(D.order)).filter((c) => c.grant).forEach((c, n) => {
         const v = i.cfg[c.key], t = c.options.find((o) => o[0] === v)[1];
@@ -168,14 +196,16 @@ function decorate(L) {
         put(id, 0, atEdge(i.part, [-0.32])[0] + n * 0.24, el('span', { className: `chip mid grant${wideOpen ? ' open' : ''}`, textContent: `${c.label.replace(/（.*/, '')}：${t}` }));
       });
     }
-    if (ui.lens !== 'request' || ui.carry || playing) continue;
+    if (route && id === (route.stop || route.end)) put(id, 0, p[2] / 2 - (mini ? 0 : 0.02), el('span', { className: `chip mid note${route.stop ? ' bad' : ''}`, textContent: route.note }));
+    else if (mini && ui.pulse === id && ui.pulseBad) put(id, 0, 0, el('span', { className: 'chip mid note bad', textContent: '×' }));
+    if (ui.lens !== 'request' || ui.carry || playing || (mini && ui.selected !== id && ui.linkFrom !== id)) continue;
     portsOf(i).forEach((kind) => {
       const linked = S.links.some((l) => l.from === id && l.kind === kind);
       if (linked && ui.selected !== id && !(ui.linkFrom === id && ui.linkKind === kind)) return;
       const b = el('button', { type: 'button', className: `port ${kind}`, title: `${KINDS[kind].name}の線を引く`, 'aria-label': `${nameOf(i)}から${KINDS[kind].name}の線を引く`, 'aria-pressed': ui.linkFrom === id && ui.linkKind === kind });
       b.dataset.key = `${id}:${kind}`;
       portDrag(b, id, kind);
-      put(id, ...atEdge(i.part, PORT_AT[kind]), b);
+      put(id, ...portAt(id, kind, p), b);
     });
   }
   // 中身の箱の名札。箱の余白と同じく、掴むと中身ごと動く
@@ -191,7 +221,12 @@ function decorate(L) {
     });
     put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
   };
-  for (const t of L.trays) {
+  for (const b of L.blocks) out.push({ at: [b.x, b.y, b.n], dx: 0, dy: 0, trim: 0, el: el('div', { className: `block${route && !b.ids.some((x) => route.parts.has(x)) ? ' dim' : ''}`, title: '長押しで中身の一覧' }, el('b', { textContent: blockName(b) }), el('p', { textContent: b.ids.map((x) => nameOf(S.inst[x])).join('・') })) });
+  if (ui.lens === 'request') for (const w of L.bundles || []) out.push({ at: w.at, dx: 0, dy: 0, el: el('button', { type: 'button', className: 'chip mid bundle', textContent: `${w.ids.length}本`, title: '束ねた線の行き先を見る', onclick: () => bundleDialog(w.ids) }) });
+  if (ui.fold) for (const t of L.trays) {
+    const p = [t.x - 0.08, t.y - 0.08], name = nameOf(S.inst[t.root]);
+    out.push({ at: p, dx: 0, dy: 0, y: 0, el: el('button', { type: 'button', className: 'grip', textContent: `${name}を畳む`, onclick: () => openBlock(t.root, false) }) });
+  } else for (const t of L.trays) {
     grip(t.root, { x: t.x - 0.08, y: t.y - 0.08, w: t.w }, t.root, '');
     for (const b of t.bands) grip(b.id, { x: b.x + 0.06, y: b.y + 0.06, w: b.w - 0.12 }, b.id, 'env');
   }
@@ -202,6 +237,89 @@ function decorate(L) {
     put(ui.linkFrom, end[0] - p[0], end[1] - p[1], h, { y: 0.4 });
   }
   return out;
+}
+
+// ---- 畳んだ盤 ----
+function blockName(b) {
+  const root = S.inst[b.root];
+  return b.work ? b.work + (root.tag ? `（${root.tag}）` : '') : root.tag || nameOf(root);
+}
+function openBlock(root, on = true) {
+  if (on) ui.open.add(root); else ui.open.delete(root);
+  render();
+  view.reveal(B.subtree(S, root).map((i) => i.id));
+}
+function blockDialog(b) {
+  dialog(el('h2', { textContent: blockName(b) }),
+    el('ul', { className: 'members' }, b.ids.map((id) => el('li', {}, el('img', { src: PARTS.get(S.inst[id].part).texture, alt: '' }), el('div', {}, el('b', { textContent: nameOf(S.inst[id]) }), el('p', { className: 'sub', textContent: ROLE[S.inst[id].part] || '' }))))),
+    el('div', { className: 'row' }, btn('この機械だけ開く', () => { shut(); openBlock(b.root); }, 'go'), btn('閉じる', shut, 'line')));
+}
+function bundleDialog(ids) {
+  dialog(el('h2', { textContent: `束ねた線 ${ids.length}本` }), el('p', { className: 'lesson', textContent: '見やすいように一本にまとめて描いています。線は一本ずつ別々のままです。' }),
+    el('ul', { className: 'wires' }, ids.map((id) => S.links.find((l) => l.id === id)).map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { textContent: `${fullName(S.inst[l.from])} が ${fullName(S.inst[l.to])}${KINDS[l.kind].verb}` }), push('見る', 'list', () => { shut(); select(l.from); })))),
+    el('div', { className: 'row' }, btn('閉じる', shut, 'go')));
+}
+const eye = () => ({ center: [...view.center], zoom: view.zoom });
+const look = (v) => { if (!v) return; view.zoom = v.zoom; view.center = v.center; view.move(); };
+function toggleTop() {
+  if (playing) stopPlay();
+  cancelModes();
+  ui.top = !ui.top;
+  if (ui.top) before = eye(); else ui.open.clear();
+  $('top').setAttribute('aria-pressed', ui.top);
+  view.setTop(ui.top);
+  render();
+  if (ui.fold) showAll(); else if (!ui.top) { look(before); before = null; }
+}
+function showAll() { view.zoom = 1; view.reveal([...view.L.pos.keys()], { l: 0, r: 0, t: 52, b: 40 }); }
+let beforePath = null;
+function showPath() { if (!route?.parts.size) return; view.zoom = Math.max(view.zoom, 0.85); bringIn([...route.parts]); }
+function togglePath(on = !ui.path) {
+  if (on === ui.path) { render(); return; }
+  if (on) beforePath = eye(); else ui.pick = null;
+  ui.path = on;
+  render();
+  if (!on) { look(beforePath); beforePath = null; }
+}
+
+// ---- 置換 ----
+const swapsFor = (i) => (late() && D.tried[D.order] ? rivals(i.part, shelfFor(D.order)) : []);
+function swapDialog(id, part = null) {
+  const old = S.inst[id], name = nameOf(old);
+  if (!part) {
+    const list = swapsFor(old);
+    if (list.length === 1) { swapDialog(id, list[0]); return; }
+    dialog(el('h2', { textContent: `${name}の仕事を、どれに任せるか` }), el('ul', { className: 'members' }, list.map((p) => el('li', {}, el('img', { src: PARTS.get(p).texture, alt: '' }), el('div', {}, el('b', { textContent: PARTS.get(p).name }), el('p', { className: 'sub', textContent: ROLE[p] || '' })), btn('選ぶ', () => swapDialog(id, p), 'line')))));
+    return;
+  }
+  const p = plan(S, id, part, levelOf(D.order)), to = PARTS.get(part).name, take = new Set(p.lines.filter((l) => l.ok).map((l) => l.id));
+  const say1 = (l) => (l.out ? `${name} が ${fullName(S.inst[l.other])}${KINDS[l.kind].verb}` : `${fullName(S.inst[l.other])} が ${name}${KINDS[l.kind].verb}`);
+  const costs = D.order[0] === 'M' ? swapCost(id, part, p) : [];
+  dialog(
+    el('h2', { textContent: `${name} から ${to} へ` }),
+    el('p', { className: 'lesson', textContent: `${to}を置き、選んだ線をつなぎ替えます。${name}は残ります。中のデータは写りません。` }),
+    el('h3', { textContent: '今の線' }),
+    p.lines.length ? el('ul', { className: 'moves' }, p.lines.map((l) => el('li', { className: l.ok ? '' : 'ng' }, l.ok
+      ? el('label', {}, el('input', { type: 'checkbox', checked: true, onchange: (e) => (e.target.checked ? take.add(l.id) : take.delete(l.id)) }), el('b', { textContent: '✓ 引き継ぐ' }), el('span', { textContent: say1(l) }))
+      : el('div', {}, el('b', { textContent: '× つなげない' }), el('span', {}, say1(l), el('small', { textContent: `${l.why}。この線は${name}に残ります` })))))) : el('p', { className: 'sub', textContent: 'つながっている線はありません。' }),
+    (p.set.length || p.loose) && el('h3', { textContent: '置いたあとに決めること' }),
+    (p.set.length || p.loose) && el('ul', { className: 'moves' }, p.loose && el('li', { className: 'todo' }, el('div', {}, el('b', { textContent: '△ 決める' }), el('span', { textContent: `実行場所（${mountHint(part)}）` }))), p.set.map((c) => el('li', { className: 'todo' }, el('div', {}, el('b', { textContent: '△ 決める' }), el('span', {}, c.label, el('small', { textContent: `はじめは「${c.now}」` })))))),
+    ...costs,
+    el('div', { className: 'row' }, btn('つなぎ替える', () => {
+      shut();
+      const r = change((s) => swap(s, id, part, [...take]));
+      event(`${name}の線${take.size}本を${PARTS.get(part).label}へつなぎ替えた`);
+      select(r.id);
+    }, 'go'), btn('やめる', shut, 'line')));
+}
+function swapCost(id, part, p) {
+  const g = BENCH.stages.find((x) => x.id === D.order), t = B.clone(S);
+  swap(t, id, part, p.lines.filter((l) => l.ok).map((l) => l.id));
+  const a = bill(g, BENCH.loads, S), b = bill(g, BENCH.loads, t), cell = (v) => el('td', { textContent: v == null ? '未測定' : `${v.toLocaleString('ja-JP')}点` });
+  return [el('h3', { textContent: '店主が払う月額（教材用の点数）' }), el('table', { className: 'cost' }, el('thead', {}, el('tr', {}, el('th', {}), el('th', { scope: 'col', textContent: '今の机' }), el('th', { scope: 'col', textContent: 'つなぎ替えた机' }))),
+    el('tbody', {}, ['通常の月', '混み合う月'].map((h, k) => el('tr', {}, el('th', { scope: 'row', textContent: h }), cell(a.now?.[k]), cell(b.now?.[k]))))),
+  b.left && el('p', { className: 'sub', textContent: '前の部品がまだ動いているので、その費用も含んでいます。' }),
+  el('p', { className: 'sub', textContent: '速さは未測定です。RUNで確かめます。' })];
 }
 
 // ---- 配線 ----
@@ -237,7 +355,7 @@ function portDrag(b, id, kind) {
     const move = (ev) => {
       if (ev.pointerId !== e.pointerId || (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6)) return;
       if (!moved) { moved = true; if (ui.linkFrom !== id || ui.linkKind !== kind) startLink(id, kind); }
-      aim = view.aim(...view.local(ev), id, ui.candidates, atEdge(S.inst[id].part, PORT_AT[kind]));
+      aim = view.aim(...view.local(ev), id, ui.candidates, portAt(id, kind));
       view.linkDrag = aim.line;
       if (aim.snap !== ui.snap) { ui.snap = aim.snap; render(); } else { view.route(); view.draw(); }
       if (aim.snap) say(`離すと${nameOf(S.inst[aim.snap])}につながる`);
@@ -292,9 +410,10 @@ function tap(id, info) {
 }
 function startCarry(part, id = null) {
   cancelModes();
-  const now = id && S.inst[id].pos, n = sizeOf(part);
+  const q = id && S.inst[id].pos && view.L.pos.get(id), now = q && [q[0] - q[2] / 2, q[1] - q[2] / 2];
   const near = [view.center[0], view.center[1] - (wide() ? 0.5 : 1)];
-  const c = now ? { col: now[0], row: now[1] } : B.freeCell(S, near.map(Math.floor), (col, row) => view.trayAt(col + n / 2, row + n / 2), n);
+  const c = now ? { col: now[0], row: now[1] } : view.spot(part, near.map(Math.floor));
+  if (!c) return;
   ui.carry = { part, id, target: { col: c.col, row: c.row } };
   if (!wide()) $('inspector').hidden = true;
   render();
@@ -302,12 +421,24 @@ function startCarry(part, id = null) {
 }
 function dropCarry(target) {
   if (!target) return;
-  const { part, id } = ui.carry, r = B.canPlace(S, part, target, id);
+  const { part, id } = ui.carry, r = view.can(part, target, id);
+  if (!r.ok && target.on && !id && swapsFor(S.inst[target.on]).includes(part)) { cancelModes(); render(); swapDialog(target.on, part); return; }
   if (!r.ok) { say(r.why, true); return; }
   cancelModes();
   putDown(part, target, id);
 }
 function putDown(part, target, id) {
+  if (ui.fold && !target.on) {   // 畳んだ盤での置き場所と、詳しい盤での置き場所を、別々に決める
+    const at = [target.col, target.row];
+    if (!(id && S.inst[id].pos)) {
+      const c = view.home(part, at), r = change((s) => B.place(s, part, { col: c.col, row: c.row }, id));
+      if (!r.ok) { render(); return; }
+      id = r.id;
+    }
+    onFold({ ...view.L.spots, [id]: at });
+    select(id);
+    return;
+  }
   const r = change((s) => B.place(s, part, target, id));
   if (!r.ok) { render(); return; }
   if (r.host) event(`${PARTS.get(part).label}を${nameOf(S.inst[r.host])}に載せた`);
@@ -324,12 +455,15 @@ function onTray(pins, moved) {
   }
   render();
 }
+// 畳んだ盤での置き場所だけを残す。机は変わらないので、戻すの対象にも試験の対象にもならない
+function onFold(spots) { ui.spots = D.places[D.order] = spots; save(D); render(); }
 function onDrop(good, raw) {
   hush();
   const shelf = $('shelf').getBoundingClientRect(), e = raw.last;
   const back = !$('shelf').hidden && e && e.clientY > shelf.top && e.clientY < shelf.bottom;
   if (back) { if (raw.id) putAway(raw.id); else render(); return; }
   if (raw.settled) { onTray(...raw.settled); return; }
+  if (!good && !raw.id && raw.target?.on && swapsFor(S.inst[raw.target.on]).includes(raw.part)) { render(); swapDialog(raw.target.on, raw.part); return; }
   if (good) putDown(raw.part, raw.target, raw.id); else render();
 }
 function putAway(id) {
@@ -397,6 +531,8 @@ function drawInspector() {
       const { linkKind: k } = ui; cancelModes(); change((s) => B.link(s, k, i.id, c));
     }))));
   }
+  const root = B.rootOf(S, i.id).id, inBlock = ui.fold && view.L.blocks.some((b) => b.root === root), others = swapsFor(i);
+  if (inBlock || others.length) body.push(el('div', { className: 'row' }, others.length > 0 && act2(push('置換', 'swap', () => swapDialog(i.id), { title: '同じ仕事を、別の部品に任せる' }), 'swap'), inBlock && act2(push('この機械だけ開く', 'list', () => openBlock(root)), 'open')));
   body.push(el('div', { className: 'row' }, push(i.host ? '取り出す' : '移動させる', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
   const top = box.dataset.id === i.id ? box.scrollTop : 0;
   box.dataset.id = i.id;
@@ -462,7 +598,7 @@ async function run() {
   if (playing) { playing.skip = true; return; }
   cancelModes(); closeResult(); deselect();
   result = D.lab.on ? runLab(D.lab.variant, S) : runOrder(D.order, S);
-  hint = 0; logAt = -1; stale = false;
+  hint = 0; logAt = -1; stale = false; ui.pick = null;
   const first = !D.lab.on && !D.tried[D.order];
   if (D.lab.on) D.lab.tested[D.lab.variant] = true; else D.tried[D.order] = true;
   save(D);
@@ -484,7 +620,7 @@ async function play(log) {
     logAt = k; event(e.text, !e.ok && !e.soft, e.clock); drawHistory();
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
-    if (pulse !== ui.pulse || ui.pulseBad !== bad) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
+    if (pulse !== ui.pulse || ui.pulseBad !== bad || ui.path) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
     for (const l of links) await view.flow(l.id, { rev: e.rev, ok: e.ok, fwd: e.fwd, bad }, alive);
     await wait(links.length ? 120 : 620);
   }
@@ -521,6 +657,7 @@ function drawResult() {
     body.push(el('div', { className: 'row' },
       hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id)),
       !D.lab.on && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
+      late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
       $('history').hidden && push('履歴を読む', 'list', () => keepHistory(true))));
   }
   if (D.lab.on) body.push(...labTable());
@@ -747,7 +884,7 @@ function drawHistory() {
     btn('×', () => keepHistory(false), 'close', { 'aria-label': '履歴を閉じる' }))),
   log.length && stale ? el('p', { className: 'sub', textContent: '机を変える前の試験の記録です。RUNを押すと、今の机で試し直します。' }) : '',
   log.length ? el('ol', {}, log.map((e, k) => el('li', { className: `${!e.ok && !e.soft ? 'bad' : ''}${k === logAt ? ' now' : ''}` }, el('time', { textContent: e.clock }),
-    btn(e.text, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; select(id); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }),
+    btn(e.text, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; if (!stale) ui.pick = k; select(id); if (ui.path && !stale) showPath(); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }),
   copyright());
   box.querySelector('.now')?.scrollIntoView({ block: 'nearest' });
 }
@@ -785,9 +922,9 @@ async function boot() {
   FRAME.addEventListener('change', dock);
   view = new BoardView($('board'), {
     overlay: $('overlay'), decorate, onDrop,
-    onTray, onTap: tap, onHold: enlarge, canDrag: () => !playing,
+    onTray, onFold, onBlock: blockDialog, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
-    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
+    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で移動させる' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : !c.ok && t?.on && view.drag && !view.drag.id && swapsFor(S.inst[t.on]).includes(view.drag.part) ? say(`離すと、${nameOf(S.inst[t.on])}からの置換を確かめる`) : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
@@ -795,20 +932,22 @@ async function boot() {
   $('run').onclick = run;
   $('undo').onclick = goBack;
   $('order').onclick = orderDialog;
-  $('top').onclick = (e) => { const on = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', on); view.setTop(on); };
+  $('top').onclick = toggleTop;
+  $('path').onclick = () => togglePath();
+  $('foldSw').onclick = () => { D.noFold = !D.noFold; save(D); ui.open.clear(); render(); if (ui.fold) showAll(); };
   $('shelfBtn').onclick = () => toggleShelf();
   $('event').onclick = $('hist').onclick = $('ticker').onclick = () => keepHistory($('history').hidden);
   $('lens').onclick = () => { const k = Object.keys(LENS); ui.lens = k[(k.indexOf(ui.lens) + 1) % k.length]; cancelModes(); render(); };
   $('plus').onclick = () => view.setZoom(view.zoom * 1.2);
   $('minus').onclick = () => view.setZoom(view.zoom / 1.2);
-  $('fit').onclick = () => view.fitAll();
+  $('fit').onclick = () => (ui.fold ? showAll() : view.fitAll());
   $('zoom').onclick = () => { view.setZoom(0.85); view.reveal(ui.selected ? [ui.selected] : [...view.L.pos.keys()]); };
   $('dialog').addEventListener('click', (e) => { if (e.target === e.currentTarget) shut(); });
   addEventListener('keydown', (e) => {
     if (e.key === 'F12' && !e.ctrlKey && !e.shiftKey && !e.altKey) { e.preventDefault(); if (!e.repeat) askAI(); return; }
     if ($('dialog').open) return;
     if (e.key === 'Escape') {
-      if (view.drag || view.pull) view.release(true);
+      if (view.drag || view.pull || view.slide) view.release(true);
       else if (ui.carry || ui.linkKind) { cancelModes(); render(); }
       else if (!$('history').hidden && !FRAME.matches) showHistory(false);
       else if (ui.selected) { deselect(); render(); }

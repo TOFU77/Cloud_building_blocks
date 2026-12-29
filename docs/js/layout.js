@@ -127,14 +127,15 @@ function tray(s, root, others, memo, pull, walls) {
 const centre = (i, [x, y]) => { const n = sizeOf(i.part); return [x + n / 2, y + n / 2, n]; };
 
 // pos: 部品の中心と一辺。moved: 伸びた箱に押し出された、何も載せていない部品の新しいマス
-export function arrange(s, memo = new Map(), pull = null) {
+// more: ほかに避ける範囲
+export function arrange(s, memo = new Map(), pull = null, more = []) {
   const pos = new Map(), moved = new Map(), trays = [];
   const roots = list(s).filter((i) => i.pos), mine = pull?.fix && rootOf(s, pull.id);
   for (const i of roots) pos.set(i.id, centre(i, i.pos));
   const loose = mine ? roots.filter((i) => i !== mine && !childrenOf(s, i.id).length) : [];
   // 中身を掴んでいる機械は最後に広げ、よその箱を動かさない
   for (const root of mine ? [...roots.filter((i) => i !== mine), mine] : roots) {
-    const walls = roots.filter((i) => root !== mine || !loose.includes(i)).map(cell);
+    const walls = roots.filter((i) => root !== mine || !loose.includes(i)).map(cell).concat(more);
     const t = tray(s, root, trays, memo, pull, walls);
     if (!t) continue;
     trays.push(t);
@@ -156,7 +157,7 @@ export function arrange(s, memo = new Map(), pull = null) {
       pos.set(i.id, centre(i, [best.c.x, best.c.y]));
     }
   }
-  return { pos, trays, moved };
+  return { pos, trays, moved, box: pos, solid: [...pos.values()], blocks: [] };
 }
 // 盤が埋まって広げられないときだけ、中身はいちばん下の土台で代表する
 export const shown = (s, L, id) => (L.pos.has(id) ? id : rootOf(s, id).id);
@@ -187,8 +188,9 @@ class Heap {
   }
 }
 
+// prev: 前に引いた結果。両端が動かず、通り道もふさがれていない線は、前の形のまま残す
 // ends: [{ id, from:[x,y], to:[x,y] }]、tiles: 部品の中心と一辺の一覧 → Map(id → 折れ点の列)
-export function routes(ends, tiles) {
+export function routes(ends, tiles, prev = null) {
   const cost = new Float32Array(GW * GH).fill(1);
   for (const [cx, cy, n = 1] of tiles) {
     const h = n / 2;
@@ -199,18 +201,21 @@ export function routes(ends, tiles) {
     }
   }
   const used = new Float32Array(GW * GH), taken = new Set();   // taken: もう線が挿さっている口
-  const out = new Map();
-  for (const e of ends) {
-    const path = search(e.from, e.to, cost, used, taken);
+  const out = new Map(), raw = (out.raw = new Map()), sum = (path) => path.reduce((n, k) => n + cost[k], 0), sig = (e) => String([e.from, e.to]);
+  const kept = new Map(ends.map((e) => [e.id, prev?.raw.get(e.id)]).filter(([, r], i) => r && r.sig === sig(ends[i]) && sum(r.path) <= r.sum));
+  for (const e of [...ends.filter((q) => kept.has(q.id)), ...ends.filter((q) => !kept.has(q.id))]) {
+    const path = kept.get(e.id)?.path || search(e.from, e.to, cost, used, taken);
     if (!path) continue;
+    raw.set(e.id, { sig: sig(e), path, sum: sum(path) });
     for (const n of path) used[n] += 9;
     taken.add(path[0]).add(path.at(-1));
     out.set(e.id, corners(path));
   }
   return out;
 }
-// 線が出入りできる場所。1マスの部品は各辺の中央、2マスの部品は各辺に半マスおきで3か所
-const mids = ([cx, cy, n = 1]) => (n === 1 ? [0] : [0, -0.5, 0.5]).flatMap((o) => DIRS.map(([dx, dy], d) => [Math.round((cx + (dx * n) / 2 + dy * o) * Q), Math.round((cy + (dy * n) / 2 + dx * o) * Q), d]));
+// 線が出入りできる場所。1マスの部品は各辺の中央、大きな部品は各辺に半マスおき（2マスで3か所、3マスで5か所）
+const SLOTS = { 1: [0], 2: [0, -0.5, 0.5], 3: [0, -0.5, 0.5, -1, 1] };
+const mids = ([cx, cy, n = 1]) => SLOTS[n].flatMap((o) => DIRS.map(([dx, dy], d) => [Math.round((cx + (dx * n) / 2 + dy * o) * Q), Math.round((cy + (dy * n) / 2 + dx * o) * Q), d]));
 
 function search(from, to, cost, used, taken) {
   const shared = (n) => (taken.has(n) ? 25 : 0);

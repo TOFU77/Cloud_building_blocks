@@ -88,6 +88,23 @@ ul, ol { list-style: none; }
 #hover { position: absolute; left: 50%; top: 12px; translate: -50% 0; padding: 4px 14px; background: var(--navy); border: 2px solid var(--mint); border-radius: 3px; width: max-content; max-width: 92%; z-index: 4; pointer-events: none; }
 #hover.bad { border-color: var(--orange); color: var(--orange); }
 
+/* 畳んだ盤の台座。文字は盤の倍率に合わせて伸び縮みする */
+.block { display: flex; flex-direction: column; justify-content: space-between; padding: calc(var(--cell) * .08) calc(var(--cell) * .1); text-align: center; line-height: 1.25; }
+.block b { font-size: calc(var(--cell) * .155); font-weight: 700; color: var(--yellow); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.block p { font-size: calc(var(--cell) * .115); color: var(--white); word-break: keep-all; overflow-wrap: anywhere; display: flex; flex-direction: column; justify-content: flex-end; }
+.block.dim { opacity: .45; }
+.chip.note { background: var(--mint); color: var(--navy); border-color: var(--navy); font-weight: 700; z-index: 3; }
+.chip.note.bad { background: var(--orange); }
+.chip.bundle { pointer-events: auto; background: var(--navy); min-height: 0; }
+.chip.bundle:hover { border-color: var(--yellow); color: var(--yellow); }
+#foldSw { position: absolute; left: 12px; top: 10px; z-index: 2; width: auto; min-height: 36px; padding: 3px 12px; font-size: 14px; background: var(--navy); border: 1px solid var(--violet); border-radius: 3px; }
+.members li { display: flex; gap: 12px; align-items: center; padding: 6px 0; } .members li + li { border-top: 1px dashed var(--violet); }
+.members img { width: 64px; height: 64px; border: 2px solid var(--lav); flex: 0 0 auto; } .members li > div { flex: 1; min-width: 0; }
+.moves li { padding: 6px 0; } .moves li + li { border-top: 1px dashed var(--violet); }
+.moves li > * { display: flex; gap: 10px; align-items: baseline; } .moves b { flex: 0 0 auto; color: var(--mint); font-weight: 700; }
+.moves .ng b { color: var(--orange); } .moves .todo b { color: var(--yellow); }
+.moves small { display: block; color: var(--lav); font-size: 14px; } .moves input { width: 20px; height: 20px; accent-color: var(--mint); align-self: center; flex: 0 0 auto; }
+
 #ask { position: absolute; left: 12px; bottom: 10px; z-index: 2; padding: 3px 12px; min-height: 32px; font-size: 14px; background: var(--navy); color: var(--lav); border: 1px solid var(--violet); border-radius: 3px; }
 #ask:hover { color: var(--yellow); border-color: var(--yellow); }
 #ask .sp { display: none; }

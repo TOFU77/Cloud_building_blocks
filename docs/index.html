@@ -10,8 +10,8 @@
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=35172bdd">
-<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=e41fb78b", "./js/layout.js": "./js/layout.js?v=2d68edcb", "./js/roles.js": "./js/roles.js?v=6762421e", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/board.js": "./js/sim/board.js?v=71eb60c5", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=319b194d", "./js/sim/extra.js": "./js/sim/extra.js?v=67bb54e1", "./js/sim/later.js": "./js/sim/later.js?v=a4a2ea07", "./js/sim/move.js": "./js/sim/move.js?v=2dad9125", "./js/sim/parts.js": "./js/sim/parts.js?v=a6e1f575", "./js/sim/scenes.js": "./js/sim/scenes.js?v=53bc6b64", "./js/sim/trials.js": "./js/sim/trials.js?v=0853259d", "./js/store.js": "./js/store.js?v=b7a30051", "./js/view.js": "./js/view.js?v=191ad57c"}}</script>
+<link rel="stylesheet" href="css/style.css?v=0165439c">
+<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=e41fb78b", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/layout.js": "./js/layout.js?v=d0f8d711", "./js/roles.js": "./js/roles.js?v=6762421e", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/board.js": "./js/sim/board.js?v=71eb60c5", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=319b194d", "./js/sim/extra.js": "./js/sim/extra.js?v=67bb54e1", "./js/sim/later.js": "./js/sim/later.js?v=a4a2ea07", "./js/sim/move.js": "./js/sim/move.js?v=2dad9125", "./js/sim/parts.js": "./js/sim/parts.js?v=a6e1f575", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/scenes.js": "./js/sim/scenes.js?v=53bc6b64", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=0853259d", "./js/store.js": "./js/store.js?v=0d0b8c60", "./js/view.js": "./js/view.js?v=9f551328"}}</script>
 </head>
 <body>
 <header class="bar top">
@@ -27,6 +27,7 @@
 <main id="board" aria-label="作業台">
   <div id="overlay"></div>
   <button id="ask" class="no-board"><span class="pc">F12を押してからお手元のAIへペーストすると動作解説してくれます</span><span class="sp">画像にしてAIに聞く</span></button>
+  <button id="foldSw" class="no-board switch" role="switch" title="TOPで、機械ごとに一つの台座へ畳んで見せる" hidden><span class="name">機械ごとにまとめる</span><span class="track"><span class="knob"></span></span></button>
   <p id="hover" role="status" hidden></p>
   <aside id="inspector" class="card no-board" aria-label="部品の説明" hidden></aside>
   <aside id="result" class="card no-board" aria-label="試験の結果" hidden></aside>
@@ -40,6 +41,7 @@
   <button id="event" class="event" aria-expanded="false" aria-controls="history"></button>
   <div class="right">
     <button id="hist" class="line" aria-pressed="false" aria-controls="history" title="右の枠のイベント履歴を開け閉めする">履歴</button>
+    <button id="path" class="line" aria-pressed="false" title="今回の注文で通る道だけを目立たせる" hidden>経路</button>
     <button id="lens" class="line" title="盤に重ねて見る関係を切り替える"></button>
     <button id="fit" class="line" title="盤の全体を見る">全体</button>
     <button id="minus" class="line sq" aria-label="縮小">−</button>
@@ -49,6 +51,6 @@
 </footer>
 <dialog id="dialog"></dialog>
 <noscript>この教材はJavaScriptで動きます。</noscript>
-<script type="module" src="js/main.js?v=0e2f0b82"></script>
+<script type="module" src="js/main.js?v=0e17a856"></script>
 </body>
 </html>

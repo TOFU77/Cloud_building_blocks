@@ -3,6 +3,7 @@ import * as T from '../vendor/three.module.js';
 import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
 import { sizeOf } from './sim/parts.js';
 import { arrange, shown, routes } from './layout.js';
+import { fold, nearFree, compact } from './fold.js';
 
 export const COLOR = {
   navy: 0x000871, deep: 0x04034d, violet: 0x8854f3, blue: 0x639bff, mint: 0x63ffba,
@@ -41,14 +42,23 @@ function slab(w, r, depth) {
 }
 // EDGE はマスの縁から部品の縁までの隙間。絵はどの部品も同じ大きさで、大きな部品は台座だけが広い
 const GEO = { card: slab(1 - 2 * EDGE, 0.05, 0), face: new T.PlaneGeometry(FACE, FACE).rotateX(-Math.PI / 2), quad: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) };
-for (const n of [1, 2]) {
+for (const n of [1, 2, 3]) {
   const w = n - 2 * EDGE;
   GEO[n] = { body: slab(w, 0.05, THICK), rim: slab(w + 0.1, 0.08, 0), shadow: slab(w + 0.04, 0.06, 0), plate: slab(w - 0.08, 0.04, 0) };
 }
 const over = ([cx, cz, n], x, z, slack = 0) => Math.abs(cx - x) <= n / 2 - slack && Math.abs(cz - z) <= n / 2;
 const MAT = {
-  side: flat(0x7a4be0), top: flat(0xb99cff), plate: flat(0x1a1580), shadow: flat(0x01012c, { transparent: true, opacity: 0.6, depthWrite: false }),
+  side: flat(0x7a4be0), top: flat(0xb99cff), plate: flat(0x1a1580), held: flat(COLOR.yellow), shadow: flat(0x01012c, { transparent: true, opacity: 0.6, depthWrite: false }),
 };
+
+// 折れ線の、長さで見た真ん中
+function middle(pts) {
+  const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
+  let d = seg.reduce((a, b) => a + b, 0) / 2, i = 0;
+  while (i < seg.length - 1 && d > seg[i]) d -= seg[i++];
+  const f = seg[i] ? d / seg[i] : 0;
+  return [0, 1].map((k) => pts[i][k] + (pts[i + 1][k] - pts[i][k]) * f);
+}
 
 export class BoardView {
   constructor(host, hooks) {
@@ -60,6 +70,8 @@ export class BoardView {
     this.drag = null;
     this.memo = new Map();   // 中身を広げた場所
     this.tiles = new Map();
+    this.slide = null;       // 畳んだ盤で掴んでいるもの
+    this.last = {};          // 前に引いた線の形
     this.wires = new Map();
     this.reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const r = (this.gl = new T.WebGLRenderer({ antialias: true }));
@@ -116,15 +128,15 @@ export class BoardView {
     }
     return this.maps.get(part);
   }
-  makeTile(part) {
-    const g = new T.Group(), geo = GEO[sizeOf(part)];
+  makeTile(part, mini = false) {
+    const big = mini ? 1 : sizeOf(part), g = new T.Group(), geo = GEO[big];
     const sh = new T.Mesh(geo.shadow, MAT.shadow); sh.position.set(0.05, 0.03, 0.12); sh.name = 'shadow';
     const rim = new T.Mesh(geo.rim, flat(COLOR.yellow)); rim.name = 'rim'; rim.visible = false; rim.position.y = 0.05;
     const body = new T.Mesh(geo.body, [MAT.top, MAT.side]);
     const face = new T.Mesh(GEO.face, new T.MeshBasicMaterial({ map: this.map(part) }));
     face.position.y = THICK + 0.01; face.name = 'face';
     g.add(sh, rim, body, face);
-    if (sizeOf(part) > 1) { const plate = new T.Mesh(geo.plate, MAT.plate); plate.position.y = THICK + 0.004; const card = new T.Mesh(GEO.card, MAT.top); card.position.y = THICK + 0.007; g.add(plate, card); }
+    if (big > 1) { const plate = new T.Mesh(geo.plate, MAT.plate); plate.position.y = THICK + 0.004; const card = new T.Mesh(GEO.card, MAT.top); card.position.y = THICK + 0.007; g.add(plate, card); }
     return g;
   }
 
@@ -132,31 +144,35 @@ export class BoardView {
   update(state, ui) {
     this.state = state;
     this.ui = ui;
-    this.L = arrange(state, this.memo, this.pull);
+    this.detail = arrange(state, this.memo, this.pull);
+    this.L = ui.fold ? fold(state, this.detail, { places: ui.places, open: ui.open, pull: this.slide }) : this.detail;
+    const mini = new Set(this.L.blocks.flatMap((b) => b.ids));
+    const lit = ui.path && new Set([...ui.path.parts].flatMap((id) => [id, rootOf(state, id)?.id]));
     const keep = new Set(this.L.pos.keys());
-    for (const [id, t] of this.tiles) if (!keep.has(id) || t.userData.part !== state.inst[id].part) {
+    for (const [id, t] of this.tiles) if (!keep.has(id) || t.userData.part !== state.inst[id].part || t.userData.mini !== mini.has(id)) {
       this.layers.tile.remove(t); t.getObjectByName('face').material.dispose(); this.tiles.delete(id);
     }
-    for (const [id, [x, z]] of this.L.pos) {
+    for (const [id, [x, z, n]] of this.L.pos) {
       const i = state.inst[id];
       let t = this.tiles.get(id);
-      if (!t) { t = this.makeTile(i.part); t.userData.part = i.part; this.tiles.set(id, t); this.layers.tile.add(t); }
-      t.position.set(x, 0, z);
-      t.scale.setScalar(1);
+      if (!t) { t = this.makeTile(i.part, mini.has(id)); t.userData.part = i.part; t.userData.mini = mini.has(id); this.tiles.set(id, t); this.layers.tile.add(t); }
+      const size = mini.has(id) ? n : 1;
+      t.position.set(x, mini.has(id) ? THICK : 0, z);
+      t.scale.setScalar(size);
       const inside = ui.candidates && subtree(state, id).some((c) => ui.candidates.has(c.id) && (c.id === id || !this.L.pos.has(c.id)));
       const rim = t.getObjectByName('rim');
       const on = (ui.candidates ? ui.linkFrom : ui.selected) === id || ui.pulse === id;
       rim.visible = on || !!inside;
-      if (ui.snap === id) t.scale.setScalar(1.08);
+      if (ui.snap === id) t.scale.setScalar(size * 1.08);
       rim.material.color.set(ui.snap === id || ui.linkFrom === id || (ui.selected === id && !ui.candidates) ? COLOR.yellow : ui.pulse === id ? (ui.pulseBad ? COLOR.orange : COLOR.yellow) : COLOR.mint);
-      t.getObjectByName('face').material.color.set(ui.candidates && !inside && id !== ui.linkFrom ? 0x6a6a9a : 0xffffff);
+      t.getObjectByName('face').material.color.set((ui.candidates && !inside && id !== ui.linkFrom) || (lit && !ui.candidates && !lit.has(id)) ? 0x6a6a9a : 0xffffff);
     }
     this.marks();
     this.route();
     this.overlay();
     this.draw();
   }
-  clear(g) { for (const c of [...g.children]) { g.remove(c); c.geometry !== GEO.quad && c.geometry?.dispose?.(); if (!c.material?.userData.keep) c.material?.dispose?.(); } }
+  clear(g) { for (const c of [...g.children]) { g.remove(c); if (c.userData.keep) continue; c.geometry !== GEO.quad && c.geometry?.dispose?.(); if (!c.material?.userData.keep) c.material?.dispose?.(); } }
   rect(g, x, z, w, h, color, y, opacity = 1) {
     const m = new T.Mesh(GEO.quad, flat(color, { transparent: opacity < 1, opacity, depthWrite: opacity === 1 }));
     m.scale.set(w, 1, h); m.position.set(x + w / 2, y, z + h / 2);
@@ -177,6 +193,13 @@ export class BoardView {
   marks() {
     const g = this.layers.mark;
     this.clear(g);
+    for (const b of this.L.blocks) {
+      const c = [b.x + b.n / 2, b.y + b.n / 2], put = (geo, mat, y, dx = 0, dz = 0) => { const m = new T.Mesh(geo, mat); m.userData.keep = true; m.position.set(c[0] + dx, y, c[1] + dz); g.add(m); };
+      put(GEO[b.n].shadow, MAT.shadow, 0.03, 0.05, 0.12);
+      if (this.slide?.key === b.key) put(GEO[b.n].rim, MAT.held, 0.05);
+      put(GEO[b.n].body, [MAT.top, MAT.side], 0);
+      put(GEO[b.n].plate, MAT.plate, THICK + 0.004);
+    }
     for (const t of this.L.trays) {
       const root = this.L.pos.get(t.root);
       const m = 0.08;
@@ -202,7 +225,7 @@ export class BoardView {
     }
     if (d?.target) {
       const { ok } = d.check;
-      const on = d.target.on || (d.check.host && cellAt(this.state, d.target.col, d.target.row)?.id);
+      const on = d.target.on || (!this.ui.fold && d.check.host && cellAt(this.state, d.target.col, d.target.row)?.id);
       const p = on && this.L.pos.get(shown(this.state, this.L, on));
       const n = p ? p[2] : sizeOf(d.part), [x, z] = p ? [p[0] - n / 2, p[1] - n / 2] : [d.target.col, d.target.row];
       const c = ok ? COLOR.cyan : COLOR.orange, y = p ? THICK + 0.05 : 0.02;
@@ -223,18 +246,23 @@ export class BoardView {
     const s = this.state, L = this.L, ends = [];
     for (const l of s.links) {
       const a = shown(s, L, l.from), b = shown(s, L, l.to);
-      if (a !== b) ends.push({ id: l.id, kind: l.kind, from: L.pos.get(a), to: L.pos.get(b) });
+      if (a !== b && L.box.get(a) !== L.box.get(b)) ends.push({ id: l.id, kind: l.kind, from: L.box.get(a), to: L.box.get(b), ids: [l.id] });
     }
-    const key = JSON.stringify([ends, [...L.pos.values()]]);
+    // 畳んだ盤では、同じ台座どうしを結ぶ同じ種類の線を、一本に束ねて描く。線そのものは別々のまま
+    if (this.ui.fold) for (let k = 0; k < ends.length; k++) for (let j = ends.length - 1; j > k; j--) if (ends[k].kind === ends[j].kind && ends[k].from === ends[j].from && ends[k].to === ends[j].to) ends[k].ids.push(...ends.splice(j, 1)[0].ids);
+    const key = JSON.stringify([ends, L.solid]);
     if (key !== this.routeKey) {
       this.routeKey = key;
-      this.paths = routes(ends, [...L.pos.values()]);
-      for (const e of ends) if (!this.paths.has(e.id)) this.paths.set(e.id, [e.from, e.to]);
+      const mode = this.ui.fold ? 'fold' : 'flat', drawn = (this.last[mode] = routes(ends, L.solid, this.last[mode]));
+      this.paths = new Map();
+      for (const e of ends) for (const id of e.ids) this.paths.set(id, drawn.get(e.id) || [e.from, e.to]);
     }
     const g = this.layers.wire;
     this.clear(g);
     if (this.ui.lens !== 'request') return;
-    for (const e of ends) this.wire(g, this.paths.get(e.id), e.kind, this.ui.focusLinks && !this.ui.focusLinks.has(e.id), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]], plugged: [e.from, e.to] });
+    L.bundles = ends.filter((e) => e.ids.length > 1).map((e) => ({ ids: e.ids, at: middle(this.paths.get(e.id)) }));
+    const f = this.ui.focusLinks, r = this.ui.path?.links, dim = (e) => (f ? !e.ids.some((id) => f.has(id)) : r ? !e.ids.some((id) => r.has(id)) : false);
+    for (const e of [...ends].sort((a, b) => dim(b) - dim(a))) this.wire(g, this.paths.get(e.id), e.kind, dim(e), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]], plugged: [e.from, e.to] });
     if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.linkKind, false, { lift: LINK_Y });
   }
   // 二点を結ぶ帯。u を長さ方向にとり、編み目の大きさを一定に保つ
@@ -325,21 +353,23 @@ export class BoardView {
 
   // 書類を線に沿って流す。返事や転送は、送り出す側で判を押してから出る。終わるか止められるまで待つ
   async flow(linkId, { rev, ok, fwd, bad }, alive) {
-    const p = this.paths?.get(linkId);
+    let p = this.paths?.get(linkId);
+    const l = this.state.links.find((x) => x.id === linkId), inner = !p && l && this.L.pos.has(l.from) && this.L.pos.has(l.to);
+    if (inner) p = [this.L.pos.get(l.from), this.L.pos.get(l.to)].map((q) => q.slice(0, 2));   // 台座の中のやりとりは、絵から絵へ
     if (!p || this.reduced.matches || this.ui.lens !== 'request') return;
     let pts = rev ? [...p].reverse() : p;
-    if (pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0) < 0.6) {   // 隣り合う部品では、絵の上まで動かして見せる
-      const l = this.state.links.find((x) => x.id === linkId), [a, b] = [l.from, l.to].map((id) => this.L.pos.get(shown(this.state, this.L, id)));
+    if (!inner && pts.slice(1).reduce((n, q, i) => n + Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]), 0) < 0.6) {   // 隣り合う部品では、絵の上まで動かして見せる
+      const [a, b] = [l.from, l.to].map((id) => this.L.pos.get(shown(this.state, this.L, id)));
       const at = (f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
       pts = rev ? [at(0.8), at(0.2)] : [at(0.2), at(0.8)];
     }
     const seg = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
     const len = seg.reduce((a, b) => a + b, 0);
-    const g = this.layers.fx, SIZE = 0.66, lean = (THICK + 0.1) * Math.tan(this.tilt);
+    const g = this.layers.fx, SIZE = inner ? 0.36 : 0.66, high = inner ? 0.6 : THICK + 0.1, lean = high * Math.tan(this.tilt);
     const packet = new T.Mesh(GEO.quad, kitMat('packet-blank'));
     packet.renderOrder = 3; packet.scale.set(SIZE, 1, SIZE);
     g.add(packet);
-    const put = ([x, z]) => packet.position.set(x, THICK + 0.1, z + lean);
+    const put = ([x, z]) => packet.position.set(x, high, z + lean);
     const show = async (name, ms) => {
       if (!alive()) return;
       packet.material = kitMat(`packet-${name}`); this.draw();
@@ -410,7 +440,7 @@ export class BoardView {
   }
   // 使っている範囲が入るように寄せる。遠すぎるときだけ縮める
   reveal(ids, pad = { l: 0, r: 0, t: 0, b: 0 }) {
-    const ps = ids.map((i) => this.L.pos.get(i)).filter(Boolean);
+    const ps = ids.map((i) => this.L.box.get(i)).filter(Boolean);
     if (!ps.length) return;
     const lo = (k) => Math.min(...ps.map((p) => p[k] - p[2] / 2)), hi = (k) => Math.max(...ps.map((p) => p[k] + p[2] / 2));
     const x0 = lo(0) - 0.4, x1 = hi(0) + 0.45, y0 = lo(1) - 0.3, y1 = hi(1) + 0.3;
@@ -502,13 +532,14 @@ export class BoardView {
     this.placeOverlay();
   }
   placeOverlay() {
+    this.hooks.overlay.style.setProperty('--cell', `${this.cell}px`);
     this.hooks.overlay.style.setProperty('--z', Math.min(1, Math.max(0.6, this.zoom / 0.8)));   // 縮めたときは、札も小さくする
     for (const i of this.items || []) {
-      const p = this.L.pos.get(i.id);
+      const p = i.at || this.L.pos.get(i.id);
       if (!p) continue;
       const [x, y] = this.toScreen(p[0] + i.dx, p[1] + i.dy, i.y ?? THICK);
       i.el.style.transform = `translate(${x}px,${y}px)`;
-      if (i.trim) i.el.style.width = i.el.style.height = `${this.cell * (p[2] - i.trim)}px`;
+      if (i.trim != null) i.el.style.width = i.el.style.height = `${this.cell * (p[2] - i.trim)}px`;
     }
     this.hooks.onLayout?.();
   }
@@ -549,16 +580,36 @@ export class BoardView {
     const on = this.hitCell(x, z, moving);
     const n = sizeOf(part), cell = [Math.round(x - n / 2), Math.round(z - n / 2)];
     let target = { ...(on && { on }), col: cell[0], row: cell[1] };
-    if (!on && n > 1 && !canPlace(this.state, part, target, movingId).ok) {   // 大きな部品の端がかかるだけなら、すぐ隣の空きに寄せる
-      const c = freeCell(this.state, cell, () => false, n, movingId);
-      if (c && c.d < 2) target = { col: c.col, row: c.row };
+    if (!on && (n > 1 || this.ui.fold) && !this.can(part, target, movingId).ok) {   // 大きな部品の端がかかるだけなら、すぐ隣の空きに寄せる
+      const c = this.ui.fold ? nearFree(this.L, cell, n, movingId) : Object.values(freeCell(this.state, cell, () => false, n, movingId) || {}).slice(1);
+      if (c?.length && Math.hypot(c[0] - cell[0], c[1] - cell[1]) < 2) target = { col: c[0], row: c[1] };
     }
-    return { target, check: canPlace(this.state, part, target, movingId) };
+    return { target, check: this.can(part, target, movingId) };
   }
   // 広げた中身の余白も、その機械の上とみなす
   trayAt(x, z, moving = new Set()) {
-    return this.L.trays.find((t) => !moving.has(t.root) && x > t.x && x < t.x + t.w && z > t.y && z < t.y + t.h)?.root || null;
+    return this.L.trays.find((t) => !moving.has(t.root) && x > t.x && x < t.x + t.w && z > t.y && z < t.y + t.h)?.root || this.blockAt(x, z)?.root || null;
   }
+  blockAt(x, z) { return this.L.blocks.find((b) => x > b.x && x < b.x + b.n && z > b.y && z < b.y + b.n) || null; }
+  // 置けるかどうか。畳んだ盤では、見えている並びで決める
+  can(part, target, id = null) {
+    if (!this.ui.fold || target.on) return canPlace(this.state, part, target, id);
+    const at = nearFree(this.L, [target.col, target.row], sizeOf(part), id);
+    return at && at[0] === target.col && at[1] === target.row ? { ok: true } : { ok: false, why: 'ほかの部品と重なります' };
+  }
+  // 棚から取った部品の、最初の置き場所
+  spot(part, near) {
+    const n = sizeOf(part);
+    if (this.ui.fold) { const at = nearFree(this.L, near, n); return at && { col: at[0], row: at[1] }; }
+    return freeCell(this.state, near, (col, row) => this.trayAt(col + n / 2, row + n / 2), n);
+  }
+  // 畳んだ盤で置いた部品の、詳しい盤での置き場所
+  home(part, near) {
+    const n = sizeOf(part), box = (c, r) => this.detail.trays.some((t) => c < t.x + t.w && t.x < c + n && r < t.y + t.h && t.y < r + n);
+    return freeCell(this.state, near, box, n) || freeCell(this.state, near, () => false, n);
+  }
+  tidy(state) { return compact(fold(state, arrange(state, this.memo))); }
+  forget() { this.memo.clear(); this.last = {}; this.slide = null; }
   // 棚からも盤からも同じ手つきで掴む
   grab(part, id, e) {
     const mesh = id ? this.tiles.get(id) : this.makeTile(part);
@@ -669,7 +720,21 @@ export class BoardView {
     p.at = at;
     this.update(this.state, this.ui);
   }
+  // 畳んだ盤で、台座や単体の部品を動かす。詳しい盤の並びは変えない
+  slideTo(e) {
+    const s = this.slide, [x, z] = this.toBoard(...this.local(e)), at = [Math.round(x + s.dx), Math.round(z + s.dz)];
+    if (at[0] === s.at[0] && at[1] === s.at[1]) return;
+    s.at = at;
+    this.update(this.state, this.ui);
+  }
   release(cancel) {
+    if (this.slide) {
+      const spots = this.L.spots;
+      this.slide = null;
+      this.host.classList.remove('grabbing');
+      if (cancel) this.update(this.state, this.ui); else this.hooks.onFold(spots);
+      return;
+    }
     if (this.pull && !this.drag) {
       const now = this.settled(this.pull);
       this.pull = null;
@@ -696,9 +761,9 @@ export class BoardView {
       const n = sizeOf(c.part), h = n / 2;
       // 大きな部品は、覆っているマスのどれかに載せ先があれば、そこを選ぶ
       const ons = [[h, h], ...(n > 1 ? [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]] : [])].map(([a, b]) => this.hitCell(col + a, row + b, moving)).filter(Boolean);
-      const on = ons.find((q) => canPlace(this.state, c.part, { on: q }, c.id).ok) || ons[0];
+      const on = ons.find((q) => canPlace(this.state, c.part, { on: q }, c.id).ok) || this.hitCell(col + h, row + h, moving);
       c.target = { col, row, ...(on && { on }) };
-      c.check = canPlace(this.state, c.part, c.target, c.id);
+      c.check = this.can(c.part, c.target, c.id);
       const m = (this.carryMesh = this.makeTile(c.part));
       m.position.set(c.target.col + h, LIFT, c.target.row + h);
       m.scale.setScalar(1.08);
@@ -728,6 +793,8 @@ export class BoardView {
       const tray = e.target.closest('.grip')?.dataset.tray || (!id && this.boxAt(...this.toBoard(x, y)));
       press = { x, y, id: e.target.closest('.grip') ? null : id, tray, c: [...this.center], moved: false, e };
       if (press.id) hold = setTimeout(() => { if (press && !press.moved) { stop(); this.hooks.onHold(id); } }, 550);
+      press.block = this.blockAt(...this.toBoard(x, y));
+      if (!press.id && press.block) { press.id = press.block.root; hold = setTimeout(() => { if (press && !press.moved) { const b = press.block; stop(); this.hooks.onBlock(b); } }, 550); }
     });
     el.addEventListener('pointermove', (e) => {
       if (live.has(e.pointerId)) live.set(e.pointerId, this.local(e));
@@ -738,12 +805,21 @@ export class BoardView {
       }
       if (this.drag?.pointer === e.pointerId) { this.dragTo(e); return; }
       if (this.pull?.pointer === e.pointerId) { this.pullTo(e); return; }
+      if (this.slide?.pointer === e.pointerId) { this.slideTo(e); return; }
       if (!press) return;
       const [x, y] = this.local(e), dx = x - press.x, dy = y - press.y;
       if (!press.moved && Math.hypot(dx, dy) < 6) return;
       press.moved = true;
       clearTimeout(hold);
-      if (press.id && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
+      const key = this.ui.fold && (press.block?.key || (press.id && this.state.inst[press.id].pos ? press.id : null));
+      if (this.ui.fold && !key) { press.id = press.tray = null; }   // 開いた機械の中身は、詳しい盤で並べる
+      if (key && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
+        const at = this.L.spots[key], [bx, bz] = this.toBoard(press.x, press.y);
+        this.slide = { key, at, fix: { ...this.L.spots }, pointer: e.pointerId, dx: at[0] - bx, dz: at[1] - bz };
+        press = null;
+        this.host.classList.add('grabbing');
+        this.slideTo(e);
+      } else if (press.id && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
         const id = press.id; press = null;
         this.grab(this.state.inst[id].part, id, e);
       } else if (press.tray && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
@@ -757,7 +833,7 @@ export class BoardView {
     const up = (e, cancel) => {
       live.delete(e.pointerId);
       if (live.size < 2) pinch = null;
-      if ((this.drag || this.pull)?.pointer === e.pointerId) { this.release(cancel); stop(); return; }
+      if ((this.drag || this.pull || this.slide)?.pointer === e.pointerId) { this.release(cancel); stop(); return; }
       if (press && !press.moved && !cancel) {
         const [x, z] = this.toBoard(press.x, press.y);
         this.hooks.onTap(press.id, { ...this.target(press.x, press.y, this.carry?.id, this.carry?.part || 'webui'), col: Math.floor(x), row: Math.floor(z) });
