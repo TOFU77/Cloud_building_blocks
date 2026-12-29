@@ -539,7 +539,7 @@ function orderDialog() {
         change(() => { S = B.clone(D.starts[D.order]); }); deselect(); render();
         event('注文の始まりの状態に戻した。「戻す」で取り消せます');
       }, 'line')),
-    el('details', {}, el('summary', { textContent: '注文の一覧' }), orderList()), copyright());
+    el('details', {}, el('summary', { textContent: '注文の一覧' }), orderList()));
 }
 function orderList() {
   const item = (o) => {
@@ -566,9 +566,10 @@ function credit() {
     el('p', {}, '© 2026 福田徹 · ', a('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.ja', 'license noopener noreferrer'),
       '。オリジナルの文章・図版・データに適用します（第三者の権利とプログラムを除く）。範囲は', a('LICENSE', 'https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE'), 'に記しています。'));
 }
-function copyright() {
+// 履歴の一番下に置く。履歴が増えると下へ押し出される
+function copyright(notice = true) {
   return el('div', { className: 'copy' }, credit(),
-    ...noticeBody(),
+    ...(notice ? noticeBody() : []),
     el('p', {}, '性能や費用の数値、店や住所は教材のための架空のものです。実際の設計や見積もりには、各サービスの公式資料をご確認ください。内容の正確性や継続的な提供は保証していません。'),
     el('p', {}, '使用しているもの：', a('three.js', 'vendor/LICENSE-three.txt'), '（MIT）。進みぐあいは、この端末のブラウザだけに保存します。'),
     el('p', {}, btn('進みぐあいをすべて消す', (e) => {
@@ -584,7 +585,7 @@ function labIntro() {
     letter(LAB.message, '町の写真館', '店主'),
     el('p', { textContent: '3案をそれぞれRUNで試すと、比較表が埋まります。C案は設定が足りず、そのままでは写真が届きません。' }),
     el('div', { className: 'row' }, VARIANTS.map((v) => btn(`${v}　${LAB_NAME[v]}`, () => { shut(); D.lab.variant = v; D.lab.on = true; enter(); }, v === D.lab.variant ? 'go' : 'line'))),
-    el('h3', { textContent: '注文の一覧' }), orderList(), copyright());
+    el('h3', { textContent: '注文の一覧' }), orderList());
 }
 function labTable() {
   const rows = costs(LAB, D.lab.unit);
@@ -674,7 +675,8 @@ function drawHistory() {
     btn('×', () => keepHistory(false), 'close', { 'aria-label': '履歴を閉じる' }))),
   log.length && stale ? el('p', { className: 'sub', textContent: '机を変える前の試験の記録です。RUNを押すと、今の机で試し直します。' }) : '',
   log.length ? el('ol', {}, log.map((e, k) => el('li', { className: `${!e.ok && !e.soft ? 'bad' : ''}${k === logAt ? ' now' : ''}` }, el('time', { textContent: e.clock }),
-    btn(e.text, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; select(id); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }));
+    btn(e.text, () => { const l = S.links.find((x) => x.id === e.via[0]); const id = e.at || (l && (e.rev ? l.from : l.to)); if (id && S.inst[id] && !playing) { logAt = k; select(id); drawHistory(); } }, '')))) : el('p', { className: 'sub', textContent: 'RUNを押すと、試験で起きたことがここに順に並びます。' }),
+  copyright());
   box.querySelector('.now')?.scrollIntoView({ block: 'nearest' });
 }
 function showHistory(on) {
@@ -715,7 +717,7 @@ async function boot() {
     onHover: (c, t) => (c.ok ? say(t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
-  $('notice').onclick = () => dialog(...noticeBody(true), el('div', { className: 'copy' }, credit()), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
+  $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
   $('ask').onclick = askAI;
   $('run').onclick = run;
   $('undo').onclick = goBack;

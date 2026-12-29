@@ -153,7 +153,12 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 @media (prefers-reduced-motion: reduce) { #ticker .new { animation: none; } }
 
 /* 履歴 */
-#history { left: 50%; translate: -50% 0; bottom: 50px; width: min(620px, calc(100% - 24px)); max-height: min(46%, 340px); padding: 0 14px 10px; }
+#history { left: 50%; translate: -50% 0; bottom: 50px; width: min(620px, calc(100% - 24px)); max-height: min(46%, 340px); padding: 0 14px 10px; display: flex; flex-direction: column; }
+#history > * { flex: 0 0 auto; }
+#history .copy { margin-top: auto; font-size: 12px; line-height: 1.55; }
+#history ol { margin-bottom: 20px; }
+#history .credit { gap: 10px; }
+#history .credit img { width: 56px; height: 56px; border-radius: 12px; }
 #history li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; line-height: 1.5; padding: 2px 0; }
 #history li button { text-align: left; }
 #history li button:hover { color: var(--yellow); }
