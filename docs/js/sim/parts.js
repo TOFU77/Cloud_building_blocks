@@ -159,6 +159,10 @@ export const SPEC = {
 
 export const spec = (part) => SPEC[part] || {};
 
+// 盤の上での一辺のマス数。線が集まる部品は大きい。つないだ数では変えない（線を引いただけで隣を押さないように）
+const BIG = new Set(['container', 's3', 'disk']);
+export const sizeOf = (part) => (BIG.has(part) ? 2 : 1);
+
 // その注文の時点で見せる設定
 export const cfgAt = (part, level) => (spec(part).cfg || []).filter((c) => c.since <= level && level <= (c.until || 99));
 

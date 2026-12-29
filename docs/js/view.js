@@ -1,6 +1,7 @@
 // 盤面の描画と指の動き。視点と倍率はここだけが持ち、試験の判定には渡さない。
 import * as T from '../vendor/three.module.js';
-import { COLS, ROWS, list, subtree, rootOf, canPlace, at as cellAt } from './sim/board.js';
+import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
+import { sizeOf } from './sim/parts.js';
 import { arrange, shown, routes } from './layout.js';
 
 export const COLOR = {
@@ -23,7 +24,7 @@ function kitMat(name, dim = false) {
   return (kit[key] = m);
 }
 const PACKETS = ['blank', 'stamp', 'ok-hit', 'ok', 'ng-hit', 'ng', 'fwd-hit', 'fwd'];
-const TILT = (24 * Math.PI) / 180, TILE = 0.92, FACE = 0.86, THICK = 0.2, LIFT = 0.55, LINK_Y = 0.4;
+const TILT = (24 * Math.PI) / 180, EDGE = 0.04, FACE = 0.86, THICK = 0.2, LIFT = 0.55, LINK_Y = 0.4;
 const flat = (color, o = {}) => new T.MeshBasicMaterial({ color, ...o });
 
 function roundRect(w, r) {
@@ -38,12 +39,15 @@ function slab(w, r, depth) {
   g.rotateX(-Math.PI / 2);
   return g;
 }
-const GEO = {
-  body: slab(TILE, 0.05, THICK), rim: slab(TILE + 0.1, 0.08, 0), shadow: slab(TILE + 0.04, 0.06, 0),
-  face: new T.PlaneGeometry(FACE, FACE).rotateX(-Math.PI / 2), quad: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
-};
+// EDGE はマスの縁から部品の縁までの隙間。絵はどの部品も同じ大きさで、大きな部品は台座だけが広い
+const GEO = { card: slab(1 - 2 * EDGE, 0.05, 0), face: new T.PlaneGeometry(FACE, FACE).rotateX(-Math.PI / 2), quad: new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2) };
+for (const n of [1, 2]) {
+  const w = n - 2 * EDGE;
+  GEO[n] = { body: slab(w, 0.05, THICK), rim: slab(w + 0.1, 0.08, 0), shadow: slab(w + 0.04, 0.06, 0), plate: slab(w - 0.08, 0.04, 0) };
+}
+const over = ([cx, cz, n], x, z, slack = 0) => Math.abs(cx - x) <= n / 2 - slack && Math.abs(cz - z) <= n / 2;
 const MAT = {
-  side: flat(0x7a4be0), top: flat(0xb99cff), shadow: flat(0x01012c, { transparent: true, opacity: 0.6, depthWrite: false }),
+  side: flat(0x7a4be0), top: flat(0xb99cff), plate: flat(0x1a1580), shadow: flat(0x01012c, { transparent: true, opacity: 0.6, depthWrite: false }),
 };
 
 export class BoardView {
@@ -113,13 +117,14 @@ export class BoardView {
     return this.maps.get(part);
   }
   makeTile(part) {
-    const g = new T.Group();
-    const sh = new T.Mesh(GEO.shadow, MAT.shadow); sh.position.set(0.05, 0.03, 0.12); sh.name = 'shadow';
-    const rim = new T.Mesh(GEO.rim, flat(COLOR.yellow)); rim.name = 'rim'; rim.visible = false; rim.position.y = 0.05;
-    const body = new T.Mesh(GEO.body, [MAT.top, MAT.side]);
+    const g = new T.Group(), geo = GEO[sizeOf(part)];
+    const sh = new T.Mesh(geo.shadow, MAT.shadow); sh.position.set(0.05, 0.03, 0.12); sh.name = 'shadow';
+    const rim = new T.Mesh(geo.rim, flat(COLOR.yellow)); rim.name = 'rim'; rim.visible = false; rim.position.y = 0.05;
+    const body = new T.Mesh(geo.body, [MAT.top, MAT.side]);
     const face = new T.Mesh(GEO.face, new T.MeshBasicMaterial({ map: this.map(part) }));
     face.position.y = THICK + 0.01; face.name = 'face';
     g.add(sh, rim, body, face);
+    if (sizeOf(part) > 1) { const plate = new T.Mesh(geo.plate, MAT.plate); plate.position.y = THICK + 0.004; const card = new T.Mesh(GEO.card, MAT.top); card.position.y = THICK + 0.007; g.add(plate, card); }
     return g;
   }
 
@@ -191,19 +196,19 @@ export class BoardView {
     }
     const d = this.drag || this.carry;
     if (d?.follow) {
-      const [x, z] = this.L.pos.get(d.id);
-      this.rect(g, x - 0.5, z - 0.5, 1, 1, COLOR.cyan, 0.02, 0.22);
-      this.frame(g, x - 0.5, z - 0.5, 1, 1, COLOR.cyan, 0.03, 0.05, 0.2);
+      const [x, z, n] = this.L.pos.get(d.id);
+      this.rect(g, x - n / 2, z - n / 2, n, n, COLOR.cyan, 0.02, 0.22);
+      this.frame(g, x - n / 2, z - n / 2, n, n, COLOR.cyan, 0.03, 0.05, 0.2);
     }
     if (d?.target) {
       const { ok } = d.check;
       const on = d.target.on || (d.check.host && cellAt(this.state, d.target.col, d.target.row)?.id);
       const p = on && this.L.pos.get(shown(this.state, this.L, on));
-      const [x, z] = p ? [p[0] - 0.5, p[1] - 0.5] : [d.target.col, d.target.row];
+      const n = p ? p[2] : sizeOf(d.part), [x, z] = p ? [p[0] - n / 2, p[1] - n / 2] : [d.target.col, d.target.row];
       const c = ok ? COLOR.cyan : COLOR.orange, y = p ? THICK + 0.05 : 0.02;
-      this.rect(g, x, z, 1, 1, c, y, p ? 0.35 : 0.22);
-      this.frame(g, x, z, 1, 1, c, y + 0.01, 0.05, 0.2);
-      if (!ok) this.cross(g, x + 0.5, z + 0.5, y + 0.02);
+      this.rect(g, x, z, n, n, c, y, p ? 0.35 : 0.22);
+      this.frame(g, x, z, n, n, c, y + 0.01, 0.05, 0.2);
+      if (!ok) this.cross(g, x + n / 2, z + n / 2, y + 0.02);
     }
   }
   cross(g, x, z, y) {
@@ -279,7 +284,7 @@ export class BoardView {
       const v = [e[0] - c[0], e[1] - c[1]], side = Math.abs(v[0]) > Math.abs(v[1]);   // どの辺から入るか
       const o = side ? [Math.sign(v[0]), 0] : [0, Math.sign(v[1])];
       // 斜め上から見ると、上の辺は厚みの分だけ奥へずれて見える
-      const r = TILE / 2 - deep + (o[1] < 0 ? THICK * Math.tan(this.tilt) : 0);
+      const r = c[2] / 2 - EDGE - deep + (o[1] < 0 ? THICK * Math.tan(this.tilt) : 0);
       return { p: side ? [c[0] + o[0] * r, e[1]] : [e[0], c[1] + o[1] * r], side };
     };
     const a = seat(pts[0], from, 0.045), b = seat(pts.at(-1), to, 35 * PX), n = pts.length;
@@ -290,7 +295,7 @@ export class BoardView {
     let y = 0.012 + lift;
     const len = pts.slice(1).reduce((n, p, i) => n + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
     if (len < 0.2) {   // 隣り合う部品は、継ぎ目の上に短い線を渡す
-      const [x, z] = pts[0], dx = Math.sign(Math.round(way[0])) * 0.2, dz = Math.sign(Math.round(way[1])) * 0.2;
+      const [x, z] = pts[0], side = Math.abs(way[0]) > Math.abs(way[1]), dx = side ? Math.sign(way[0]) * 0.2 : 0, dz = side ? 0 : Math.sign(way[1]) * 0.2;
       pts = dx ? [[x - dx, z], [x + dx, z]] : [[x, z - dz], [x, z + dz]];
       y = THICK + 0.03;
     } else if (plugged) pts = this.plugIn(pts, plugged);
@@ -407,8 +412,8 @@ export class BoardView {
   reveal(ids, pad = { l: 0, r: 0, t: 0, b: 0 }) {
     const ps = ids.map((i) => this.L.pos.get(i)).filter(Boolean);
     if (!ps.length) return;
-    const x0 = Math.min(...ps.map((p) => p[0])) - 0.9, x1 = Math.max(...ps.map((p) => p[0])) + 0.95;
-    const y0 = Math.min(...ps.map((p) => p[1])) - 0.8, y1 = Math.max(...ps.map((p) => p[1])) + 0.8;
+    const lo = (k) => Math.min(...ps.map((p) => p[k] - p[2] / 2)), hi = (k) => Math.max(...ps.map((p) => p[k] + p[2] / 2));
+    const x0 = lo(0) - 0.4, x1 = hi(0) + 0.45, y0 = lo(1) - 0.3, y1 = hi(1) + 0.3;
     const w = Math.max(100, this.W - pad.l - pad.r), h = Math.max(100, this.H - pad.t - pad.b), c1 = this.cell / this.zoom;
     const need = Math.min(w / (x1 - x0) / c1, h / (y1 - y0) / c1);
     if (need < this.zoom) this.zoom = Math.max(0.38, need);
@@ -456,7 +461,8 @@ export class BoardView {
     const old = { W: this.W, H: this.H, center: this.center, zoom: this.zoom, tilt: this.tilt, state: this.state, ui: this.ui, r: this.gl.getPixelRatio() };
     this.update(state, ui);
     const ps = [...this.L.pos.values()], ts = this.L.trays;
-    const xs = ps.map((p) => p[0]).concat(ts.flatMap((t) => [t.x, t.x + t.w])), ys = ps.map((p) => p[1]).concat(ts.flatMap((t) => [t.y, t.y + t.h]));
+    const ext = (k) => ps.flatMap((p) => [p[k] - (p[2] - 1) / 2, p[k] + (p[2] - 1) / 2]);
+    const xs = ext(0).concat(ts.flatMap((t) => [t.x, t.x + t.w])), ys = ext(1).concat(ts.flatMap((t) => [t.y, t.y + t.h]));
     const x0 = Math.min(...xs) - 0.9, x1 = Math.max(...xs) + 0.9, y0 = Math.min(...ys) - 0.9, y1 = Math.max(...ys) + 0.9;
     const px = Math.min(150, 1600 / (x1 - x0), 1100 / (y1 - y0));
     this.gl.setPixelRatio(1);
@@ -473,7 +479,7 @@ export class BoardView {
     for (const [id, text] of chips) {
       const p = this.L.pos.get(id);
       if (!p) continue;
-      const [x, y] = this.toScreen(p[0], p[1] - 0.34, THICK), w = g.measureText(text).width + 16;
+      const [x, y] = this.toScreen(p[0], p[1] - (p[2] - 1) / 2 - 0.34, THICK), w = g.measureText(text).width + 16;
       g.fillStyle = '#cdbcff'; g.fillRect(x - w / 2 - 2, y - 15, w + 4, 30);
       g.fillStyle = '#000871'; g.fillRect(x - w / 2, y - 13, w, 26);
       g.fillStyle = '#fff'; g.fillText(text, x, y + 1);
@@ -502,7 +508,7 @@ export class BoardView {
       if (!p) continue;
       const [x, y] = this.toScreen(p[0] + i.dx, p[1] + i.dy, i.y ?? THICK);
       i.el.style.transform = `translate(${x}px,${y}px)`;
-      if (i.size) i.el.style.width = i.el.style.height = `${this.cell * i.size}px`;
+      if (i.trim) i.el.style.width = i.el.style.height = `${this.cell * (p[2] - i.trim)}px`;
     }
     this.hooks.onLayout?.();
   }
@@ -510,29 +516,29 @@ export class BoardView {
   // ---- 指の動き ----
   hit(px, py) {
     const [x, z] = this.toBoard(px, py, THICK);
-    for (const [id, p] of this.L.pos) if (Math.abs(p[0] - x) <= 0.47 && Math.abs(p[1] - z) <= 0.5) return id;
+    for (const [id, p] of this.L.pos) if (over(p, x, z, 0.03)) return id;
     return null;
   }
   // 引いている線の先。つなげる部品が近ければ、そこに吸い付く
   aim(px, py, from, candidates, port) {
-    const over = this.hit(px, py), [x, z] = this.toBoard(px, py, THICK);
-    let best = over && candidates.has(over) ? over : null, d = 1.05;
+    const touch = this.hit(px, py), [x, z] = this.toBoard(px, py, THICK);
+    let best = touch && candidates.has(touch) ? touch : null, d = 1.05;
     if (!best) for (const id of candidates) {
-      const p = this.L.pos.get(shown(this.state, this.L, id)), n = p ? Math.hypot(p[0] - x, p[1] - z) : 9;
+      const p = this.L.pos.get(shown(this.state, this.L, id)), n = p ? Math.hypot(p[0] - x, p[1] - z) - (p[2] - 1) / 2 : 9;
       if (n < d) { d = n; best = id; }
     }
     const a = this.L.pos.get(from);
     let end = this.toBoard(px, py, LINK_Y);
     if (best) {
-      const p = this.L.pos.get(shown(this.state, this.L, best)), k = 0.46 / Math.max(Math.abs(a[0] - p[0]), Math.abs(a[1] - p[1]), 0.46);
+      const p = this.L.pos.get(shown(this.state, this.L, best)), r = p[2] / 2 - EDGE, k = r / Math.max(Math.abs(a[0] - p[0]), Math.abs(a[1] - p[1]), r);
       end = [p[0] + (a[0] - p[0]) * k, p[1] + (a[1] - p[1]) * k];
     }
     // 掴んだ端子から線が出る。端子とは高さが違うので、見かけの位置を合わせる
     const start = [a[0] + port[0], a[1] + port[1] + (LINK_Y - THICK) * Math.tan(this.tilt)];
-    return { snap: best, over, line: [start, end] };
+    return { snap: best, over: touch, line: [start, end] };
   }
   hitCell(x, z, moving) {
-    for (const [id, p] of this.L.pos) if (!moving.has(id) && Math.abs(p[0] - x) <= 0.5 && Math.abs(p[1] - z) <= 0.5) return id;
+    for (const [id, p] of this.L.pos) if (!moving.has(id) && over(p, x, z)) return id;
     return this.trayAt(x, z, moving);
   }
   local(e) { const r = this.host.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
@@ -541,7 +547,12 @@ export class BoardView {
     const moving = movingId ? new Set(subtree(this.state, movingId).map((i) => i.id)) : new Set();
     const [x, z] = this.toBoard(px, py);
     const on = this.hitCell(x, z, moving);
-    const target = on ? { on, col: Math.floor(x), row: Math.floor(z) } : { col: Math.floor(x), row: Math.floor(z) };
+    const n = sizeOf(part), cell = [Math.round(x - n / 2), Math.round(z - n / 2)];
+    let target = { ...(on && { on }), col: cell[0], row: cell[1] };
+    if (!on && n > 1 && !canPlace(this.state, part, target, movingId).ok) {   // 大きな部品の端がかかるだけなら、すぐ隣の空きに寄せる
+      const c = freeCell(this.state, cell, () => false, n, movingId);
+      if (c && c.d < 2) target = { col: c.col, row: c.row };
+    }
     return { target, check: canPlace(this.state, part, target, movingId) };
   }
   // 広げた中身の余白も、その機械の上とみなす
@@ -596,9 +607,9 @@ export class BoardView {
   otherHost(d, x, z) {
     const s = this.state, own = this.L.trays.find((t) => t.spot.has(d.id)), inside = (b) => x > b.x && x < b.x + b.w && z > b.y && z < b.y + b.h;
     const other = this.L.trays.find((t) => t !== own && inside(t));
-    if (other) return [...other.at].find(([, p]) => Math.abs(p[0] - x) <= 0.5 && Math.abs(p[1] - z) <= 0.5)?.[0] || other.bands.find(inside)?.id || other.root;
+    if (other) return [...other.at].find(([, p]) => over(p, x, z))?.[0] || other.bands.find(inside)?.id || other.root;
     // 押し出される前のマスで見る。受け入れない部品なら、載せずに押し出す
-    const under = Object.values(s.inst).find((i) => i.pos && i.id !== own.root && inside({ x: i.pos[0], y: i.pos[1], w: 1, h: 1 }));
+    const under = Object.values(s.inst).find((i) => i.pos && i.id !== own.root && inside(area(i)));
     if (under && (canPlace(s, d.part, { on: under.id }, d.id).ok || this.L.trays.some((t) => t.root === under.id))) return under.id;
     // 同じ機械の中の、別の実行環境
     const band = own.bands.find(inside)?.id;
@@ -682,11 +693,14 @@ export class BoardView {
     this.carry = c;
     if (c) {
       const { col, row } = c.target, moving = new Set(c.id ? subtree(this.state, c.id).map((i) => i.id) : []);
-      const on = this.hitCell(col + 0.5, row + 0.5, moving);
+      const n = sizeOf(c.part), h = n / 2;
+      // 大きな部品は、覆っているマスのどれかに載せ先があれば、そこを選ぶ
+      const ons = [[h, h], ...(n > 1 ? [[0.5, 0.5], [1.5, 0.5], [0.5, 1.5], [1.5, 1.5]] : [])].map(([a, b]) => this.hitCell(col + a, row + b, moving)).filter(Boolean);
+      const on = ons.find((q) => canPlace(this.state, c.part, { on: q }, c.id).ok) || ons[0];
       c.target = { col, row, ...(on && { on }) };
       c.check = canPlace(this.state, c.part, c.target, c.id);
       const m = (this.carryMesh = this.makeTile(c.part));
-      m.position.set(c.target.col + 0.5, LIFT, c.target.row + 0.5);
+      m.position.set(c.target.col + h, LIFT, c.target.row + h);
       m.scale.setScalar(1.08);
       m.getObjectByName('rim').visible = true;
       this.layers.tile.add(m);

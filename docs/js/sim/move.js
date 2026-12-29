@@ -173,7 +173,7 @@ const ORDER = {
     shelf: ['s3', 'iam'],
     solve(s) {
       const v = add(s, 's3', { pos: free(s, 13, 9), cfg: { sync: 'diff' } });
-      link(s, 'request', add(s, 'iam', { pos: free(s, 13, 11), cfg: { allow: 'app' } }), v);
+      link(s, 'request', add(s, 'iam', { pos: free(s, 13, 12), cfg: { allow: 'app' } }), v);
       for (const i of [...outside(s), ...all(s, 'worker')]) { i.cfg.photo = 'object'; link(s, 'request', i.id, v); }
     },
     run(m) {

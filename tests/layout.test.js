@@ -1,19 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { empty, add, link, list, clone, place } from '../docs/js/sim/board.js';
+import { empty, add, link, list, clone, place, canPlace, complete } from '../docs/js/sim/board.js';
 import { arrange, routes, shown } from '../docs/js/layout.js';
 import { example, PLAY } from './helpers.js';
 
 const ends = (s, L) => s.links.map((l) => [l.id, shown(s, L, l.from), shown(s, L, l.to)])
   .filter(([, a, b]) => a !== b).map(([id, a, b]) => ({ id, from: L.pos.get(a), to: L.pos.get(b) }));
 
+const apart = (a, b) => Math.abs(a[0] - b[0]) >= (a[2] + b[2]) / 2 || Math.abs(a[1] - b[1]) >= (a[2] + b[2]) / 2;
 function clearOf(paths, tiles) {
   for (const p of paths.values()) for (let i = 1; i < p.length; i++) {
     const [a, b] = [p[i - 1], p[i]];
     assert.ok(a[0] === b[0] || a[1] === b[1], '直角に曲がる');
     for (let f = 0; f <= 1; f += 0.02) {
       const x = a[0] + (b[0] - a[0]) * f, y = a[1] + (b[1] - a[1]) * f;
-      for (const [cx, cy] of tiles) assert.ok(Math.abs(x - cx) > 0.47 || Math.abs(y - cy) > 0.47, '部品を横切らない');
+      for (const [cx, cy, n] of tiles) assert.ok(Math.abs(x - cx) > n / 2 - 0.03 || Math.abs(y - cy) > n / 2 - 0.03, '部品を横切らない');
     }
   }
 }
@@ -24,7 +25,7 @@ test('どの注文でも、広げた内訳は他の部品と重ならず、線�
     const L = arrange(s);
     assert.equal(L.pos.size, list(s).length);
     const ps = [...L.pos.values()];
-    ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => assert.ok(Math.abs(a[0] - b[0]) >= 1 || Math.abs(a[1] - b[1]) >= 1)));
+    ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => assert.ok(apart(a, b))));
     const e = ends(s, L), r = routes(e, ps);
     assert.equal(r.size, e.length);
     clearOf(r, ps);
@@ -75,6 +76,7 @@ test('中身の箱は手で動かした場所に留まり、ふさがってい�
 
 test('実行環境の領域は箱の中で動かせ、箱はそれを囲み、中の部品と重ならない', () => {
   const s = example('05'), py = list(s).find((i) => i.part === 'python');
+  list(s).find((i) => i.tag === '別媒体').pos = [1, 13];   // 伸びる先をあけておく
   const before = arrange(s).trays[0], b0 = before.bands[0];
   const memo = new Map([[before.root, [before.ax - s.inst[before.root].pos[0], before.ay - s.inst[before.root].pos[1]]]]);
   for (const at of [[0, 4.5], [1, 6], [0, 0], [-40, 3], [3, 1.5]]) {
@@ -105,15 +107,15 @@ test('中身を動かすと箱がついて来て、載せていない部品だ�
         const own = new Set([id, ...list(s).filter((i) => i.host === id && t.bands.some((b) => b.id === id)).map((i) => i.id)]);
         for (const [k, p] of L0.pos) if (!own.has(k) && !L.moved.has(k)) assert.deepEqual(L.pos.get(k), p, `${msg} で ${k} は動かない`);
         const ps = [...L.pos];
-        ps.forEach(([, a], i) => ps.slice(i + 1).forEach(([, b]) => assert.ok(Math.abs(a[0] - b[0]) >= 1 || Math.abs(a[1] - b[1]) >= 1, msg)));
-        for (const [k, p] of L.pos) if (!now.spot.has(k)) assert.ok(p[0] + 0.5 <= now.x || p[0] - 0.5 >= now.x + now.w || p[1] + 0.5 <= now.y || p[1] - 0.5 >= now.y + now.h, `${msg} ${k} は箱の外`);
+        ps.forEach(([, a], i) => ps.slice(i + 1).forEach(([, b]) => assert.ok(apart(a, b), msg)));
+        for (const [k, p] of L.pos) if (!now.spot.has(k)) assert.ok(p[0] + p[2] / 2 <= now.x || p[0] - p[2] / 2 >= now.x + now.w || p[1] + p[2] / 2 <= now.y || p[1] - p[2] / 2 >= now.y + now.h, `${msg} ${k} は箱の外`);
         for (const k of L.moved.keys()) assert.ok(!s.inst[k].host && !list(s).some((i) => i.host === k));
         pushed += L.moved.size;
         const want = L0.pos.get(id), got = L.pos.get(id);
         if (got[0] - want[0] !== d[0] || got[1] - want[1] !== d[1]) clamped++;
         for (const [k, p] of now.spot) s.inst[k].tray = [p.x - p.ox, p.y - p.oy];
         s.inst[t.root].tray = [now.ax - c, now.ay - r];
-        for (const [k, p] of L.moved) s.inst[k].pos = p;
+        for (const [k, p] of L.moved) s.inst[k].pos = p.slice();
         const after = arrange(s, new Map(memo));
         for (const [k, p] of L.pos) assert.deepEqual(after.pos.get(k), p, `${msg} 離したあとの ${k}`);
       }
@@ -133,4 +135,30 @@ test('中身を並べ替えたあとも、部品を足せて、動かしてい�
   const after = arrange(s).pos;
   for (const [id, p] of before) assert.deepEqual(after.get(id), p);
   assert.equal(after.size, before.size + 1);
+});
+
+test('Container・S3・Diskは2x2で、重なる置き方は断り、前の版の机は重なりをほどいて開く', () => {
+  const s = empty(), v = add(s, 's3', { pos: [5, 5] }), w = add(s, 'webui', { pos: [6, 6] });
+  assert.notDeepEqual(s.inst[w].pos, [6, 6]);   // ふさがっていれば隣へ
+  assert.equal(canPlace(s, 'disk', { col: 4, row: 4 }).ok, false);
+  assert.equal(canPlace(s, 'disk', { col: 27, row: 1 }).ok, false);
+  assert.ok(canPlace(s, 's3', { col: 5, row: 4 }, v).ok);
+  assert.deepEqual(arrange(s).pos.get(v), [6, 6, 2]);
+  for (const o of PLAY) {
+    const old = example(o), big = list(old).filter((i) => i.pos && ['s3', 'disk', 'container'].includes(i.part));
+    big.forEach((b) => { const n = list(old).find((i) => i.pos && i !== b && !big.includes(i)); if (n) b.pos = [n.pos[0] - 1, n.pos[1]]; });
+    const ps = [...arrange(complete(old)).pos.values()];
+    ps.forEach((a, i) => ps.slice(i + 1).forEach((b) => assert.ok(apart(a, b), o)));
+    assert.equal(ps.length, list(old).length);
+  }
+});
+
+test('線が集まる2x2の部品では、線が差し込み口を分け合わない', () => {
+  for (const o of PLAY) {
+    const s = example(o), L = arrange(s), e = ends(s, L), r = routes(e, [...L.pos.values()]);
+    for (const [id, p] of L.pos) if (p[2] === 2) {
+      const at = e.flatMap((x, k) => { const l = s.links.find((q) => q.id === x.id), w = r.get(x.id); return l.from === id ? [w[0]] : l.to === id ? [w.at(-1)] : []; }).map(String);
+      assert.equal(new Set(at).size, at.length, `${o} ${id} ${at.join(' / ')}`);
+    }
+  }
 });

@@ -42,7 +42,7 @@ export function startOf(order, delivered) {
   if (EXTRA[order]) { const x = empty(); EXTRA[order].start(x); return x; }
   const s = complete(clone(delivered));
   if (order === '03') add(s, 'ca', { pos: free(s, 7, 2), locked: true });
-  if (order === '05') add(s, 'disk', { pos: free(s, 6, 5), tag: '別媒体', locked: true });
+  if (order === '05') add(s, 'disk', { pos: free(s, 7, 5), tag: '別媒体', locked: true });
   LATER[order]?.start?.(s);
   return s;
 }

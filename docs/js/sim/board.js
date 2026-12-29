@@ -1,16 +1,16 @@
 // 盤面の状態と操作。描画にも試験にも依存しない。
-//   inst[id] = { id, part, pos:[列,行] | null, host: 載せ先のid | null, cfg, tag, locked }
+//   inst[id] = { id, part, pos:左上の[列,行] | null, host: 載せ先のid | null, cfg, tag, locked }
 //   links[]  = { id, kind, from, to }
-import { SPEC, spec, defaults, mountHint, KINDS } from './parts.js';
+import { SPEC, spec, defaults, mountHint, KINDS, sizeOf } from './parts.js';
 
 export const COLS = 28, ROWS = 16;
 
 export const empty = () => ({ seq: 0, inst: {}, links: [] });
 export const clone = (s) => JSON.parse(JSON.stringify(s));
-// 前の版で保存した盤面に、あとから増えた設定項目を補う
+// 前の版で保存した盤面に、あとから増えた設定項目を補い、大きくなった部品の重なりをほどく
 export function complete(s) {
   for (const i of Object.values(s.inst)) i.cfg = { ...defaults(i.part), ...i.cfg };
-  return s;
+  return spread(s);
 }
 export const list = (s) => Object.values(s.inst);
 export const childrenOf = (s, id) => list(s).filter((i) => i.host === id);
@@ -25,11 +25,29 @@ export function rootOf(s, id) {
   while (i && i.host) i = s.inst[i.host];
   return i;
 }
-export const at = (s, col, row) => list(s).find((i) => i.pos && i.pos[0] === col && i.pos[1] === row);
-export const inBoard = (col, row) => col >= 0 && row >= 0 && col < COLS && row < ROWS;
+// 盤に置いた部品が占める範囲
+export const area = (i) => ({ x: i.pos[0], y: i.pos[1], w: sizeOf(i.part), h: sizeOf(i.part) });
+export const hits = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const under = (s, col, row, n, but = null) => list(s).filter((i) => i.pos && i.id !== but && hits(area(i), { x: col, y: row, w: n, h: n }));
+export const at = (s, col, row) => under(s, col, row, 1)[0];
+export const inBoard = (col, row, n = 1) => col >= 0 && row >= 0 && col + n <= COLS && row + n <= ROWS;
+function spread(s) {
+  for (const i of list(s)) if (i.pos && sizeOf(i.part) > 1) {
+    const [col, row] = i.pos, n = sizeOf(i.part);
+    if (inBoard(col, row, n) && !under(s, col, row, n, i.id).length) continue;
+    const c = freeCell(s, i.pos, () => false, n, i.id);
+    if (c) i.pos = [c.col, c.row];
+  }
+  return s;
+}
 
 export function add(s, part, opt = {}) {
-  const id = `${part}-${++s.seq}`;
+  const id = `${part}-${++s.seq}`, n = sizeOf(part);
+  // 指定の場所がふさがっていれば、いちばん近い空きに置く
+  if (opt.pos && (!inBoard(...opt.pos, n) || under(s, ...opt.pos, n).length)) {
+    const c = freeCell(s, opt.pos, () => false, n);
+    if (c) opt = { ...opt, pos: [c.col, c.row] };
+  }
   s.inst[id] = {
     id, part, pos: opt.pos || null, host: opt.host || null,
     cfg: { ...defaults(part), ...opt.cfg },
@@ -58,11 +76,10 @@ export function findHost(s, part, targetId, movingId = null) {
 // 置けるかどうか。target は { col, row } か { on: id }
 export function canPlace(s, part, target, movingId = null) {
   if (target.on) return findHost(s, part, target.on, movingId);
-  const { col, row } = target;
-  if (!inBoard(col, row)) return { ok: false, why: '盤の外です' };
-  const o = at(s, col, row);
-  if (o && o.id !== movingId) return findHost(s, part, o.id, movingId);
-  return { ok: true };
+  const { col, row } = target, n = sizeOf(part);
+  if (!inBoard(col, row, n)) return { ok: false, why: '盤の外です' };
+  const tries = under(s, col, row, n, movingId).map((o) => findHost(s, part, o.id, movingId));
+  return tries.find((r) => r.ok) || (n > 1 && tries.length ? { ok: false, why: 'ほかの部品と重なります' } : tries[0]) || { ok: true };
 }
 
 export function place(s, part, target, movingId = null) {
@@ -114,10 +131,11 @@ export function linkTargets(s, kind, from) {
   return list(s).filter((i) => canLink(s, kind, from, i.id).ok);
 }
 
-export function freeCell(s, near = [4, 3], taken = () => false) {
+// n マス四方が空いている、いちばん近い場所
+export function freeCell(s, near = [4, 3], taken = () => false, n = 1, but = null) {
   let best = null;
-  for (let row = 0; row < ROWS; row++) for (let col = 0; col < COLS; col++) {
-    if (at(s, col, row) || taken(col, row)) continue;
+  for (let row = 0; row + n <= ROWS; row++) for (let col = 0; col + n <= COLS; col++) {
+    if (under(s, col, row, n, but).length || taken(col, row)) continue;
     const d = Math.hypot(col - near[0], row - near[1]);
     if (!best || d < best.d) best = { d, col, row };
   }

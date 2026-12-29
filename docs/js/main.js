@@ -2,7 +2,7 @@ import { BoardView } from './view.js';
 import { load, save, fresh } from './store.js';
 import { describe, REQUEST } from './describe.js';
 import { poster } from './share.js';
-import { spec, cfgAt, KINDS, mountHint, levelOf } from './sim/parts.js';
+import { spec, cfgAt, KINDS, mountHint, levelOf, sizeOf } from './sim/parts.js';
 import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
@@ -65,7 +65,7 @@ const FRAME = matchMedia('(min-width: 1000px)');
 
 // ---- 保存と読み出し ----
 function openBoard() {
-  if (D.lab.on) return (D.lab.boards[D.lab.variant] ||= labScene(D.lab.variant));
+  if (D.lab.on) return B.complete(D.lab.boards[D.lab.variant] ||= labScene(D.lab.variant));
   if (!D.boards[D.order]) {
     D.starts[D.order] ||= startOf(D.order, D.delivered[prevOf(D.order)]);
     D.boards[D.order] = B.clone(D.starts[D.order]);
@@ -125,6 +125,8 @@ function focusLinks() {
 }
 const DBS = ['postgres', 'mysql'];
 const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
+// 1マスの部品の縁に合わせた位置を、大きな部品の縁へずらす
+const atEdge = (part, at) => at.map((v) => v + (Math.sign(v) * (sizeOf(part) - 1)) / 2);
 function portsOf(i) {
   if (i.part === 's3' && (D.order !== 'EX03' || D.lab.on)) return [];   // 保管庫が自分から知らせるのは、この注文だけ
   if (D.order[0] === 'E' && !D.lab.on) return (spec(i.part).out || []).filter((k) => k === 'request');
@@ -156,14 +158,14 @@ function decorate(L) {
       e.preventDefault();
       view.nudge(id, v);
     });
-    put(id, 0, 0, k, { size: 0.96 });
-    if (i.pos && stack.length > 1 && !open) put(id, 0.44, -0.42, el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
-    if (i.tag) put(id, 0, -0.34, el('span', { className: 'chip mid', textContent: i.tag }));
+    put(id, 0, 0, k, { trim: 0.04 });
+    if (i.pos && stack.length > 1 && !open) put(id, ...atEdge(i.part, [0.44, -0.42]), el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
+    if (i.tag) put(id, ...atEdge(i.part, [0, -0.34]), el('span', { className: 'chip mid', textContent: i.tag }));
     if (ui.lens === 'grant') {
       cfgAt(i.part, D.lab.on ? 1 : levelOf(D.order)).filter((c) => c.grant).forEach((c, n) => {
         const v = i.cfg[c.key], t = c.options.find((o) => o[0] === v)[1];
         const wideOpen = v === 'all' || v === 'any' || (c.key === 'public' && v === 'on');
-        put(id, 0, -0.32 + n * 0.24, el('span', { className: `chip mid grant${wideOpen ? ' open' : ''}`, textContent: `${c.label.replace(/（.*/, '')}：${t}` }));
+        put(id, 0, atEdge(i.part, [-0.32])[0] + n * 0.24, el('span', { className: `chip mid grant${wideOpen ? ' open' : ''}`, textContent: `${c.label.replace(/（.*/, '')}：${t}` }));
       });
     }
     if (ui.lens !== 'request' || ui.carry || playing) continue;
@@ -173,7 +175,7 @@ function decorate(L) {
       const b = el('button', { type: 'button', className: `port ${kind}`, title: `${KINDS[kind].name}の線を引く`, 'aria-label': `${nameOf(i)}から${KINDS[kind].name}の線を引く`, 'aria-pressed': ui.linkFrom === id && ui.linkKind === kind });
       b.dataset.key = `${id}:${kind}`;
       portDrag(b, id, kind);
-      put(id, ...PORT_AT[kind], b);
+      put(id, ...atEdge(i.part, PORT_AT[kind]), b);
     });
   }
   // 中身の箱の名札。箱の余白と同じく、掴むと中身ごと動く
@@ -235,7 +237,7 @@ function portDrag(b, id, kind) {
     const move = (ev) => {
       if (ev.pointerId !== e.pointerId || (!moved && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6)) return;
       if (!moved) { moved = true; if (ui.linkFrom !== id || ui.linkKind !== kind) startLink(id, kind); }
-      aim = view.aim(...view.local(ev), id, ui.candidates, PORT_AT[kind]);
+      aim = view.aim(...view.local(ev), id, ui.candidates, atEdge(S.inst[id].part, PORT_AT[kind]));
       view.linkDrag = aim.line;
       if (aim.snap !== ui.snap) { ui.snap = aim.snap; render(); } else { view.route(); view.draw(); }
       if (aim.snap) say(`離すと${nameOf(S.inst[aim.snap])}につながる`);
@@ -290,9 +292,9 @@ function tap(id, info) {
 }
 function startCarry(part, id = null) {
   cancelModes();
-  const now = id && S.inst[id].pos;
+  const now = id && S.inst[id].pos, n = sizeOf(part);
   const near = [view.center[0], view.center[1] - (wide() ? 0.5 : 1)];
-  const c = now ? { col: now[0], row: now[1] } : B.freeCell(S, near.map(Math.floor), (col, row) => view.trayAt(col + 0.5, row + 0.5));
+  const c = now ? { col: now[0], row: now[1] } : B.freeCell(S, near.map(Math.floor), (col, row) => view.trayAt(col + n / 2, row + n / 2), n);
   ui.carry = { part, id, target: { col: c.col, row: c.row } };
   if (!wide()) $('inspector').hidden = true;
   render();
@@ -606,7 +608,7 @@ function orderDialog() {
       btn('この注文を最初からやり直す', () => {
         shut();
         if (exp) endExp();
-        change(() => { S = B.clone(D.starts[D.order]); }); deselect(); render();
+        change(() => { S = B.complete(B.clone(D.starts[D.order])); }); deselect(); render();
         event('注文の始まりの状態に戻した。「戻す」で取り消せます');
       }, 'line')),
     el('details', {}, el('summary', { textContent: '注文の一覧' }), orderList()));
@@ -815,7 +817,7 @@ async function boot() {
     } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); goBack(); }
     else if (ui.carry) {
       const v = ARROW[e.key], t = ui.carry.target;
-      if (v && B.inBoard(t.col + v[0], t.row + v[1])) {
+      if (v && B.inBoard(t.col + v[0], t.row + v[1], sizeOf(ui.carry.part))) {
         e.preventDefault();
         ui.carry.target = { col: t.col + v[0], row: t.row + v[1] };
         view.setCarry(ui.carry);
