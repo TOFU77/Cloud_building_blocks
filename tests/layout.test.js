@@ -89,3 +89,48 @@ test('実行環境の領域は箱の中で動かせ、箱はそれを囲み、�
   delete py.tray;
   assert.deepEqual(arrange(s, new Map(memo)).trays[0].bands[0], b0);
 });
+
+test('中身を動かすと箱がついて来て、載せていない部品だけを外へ押し出し、離したあとも並びが変わらない', () => {
+  const steps = [[1.5, 0], [0, 3], [-4, 0.5], [6, 5], [0, -5], [-9, -7], [12, 2]];
+  let pushed = 0, slow = 0, clamped = 0;
+  for (const o of PLAY) {
+    const s0 = example(o), memo = new Map(), L0 = arrange(s0, memo);
+    for (const t of L0.trays) {
+      const [c, r] = s0.inst[t.root].pos;
+      const fix = Object.fromEntries([[t.root, [t.ax - c, t.ay - r]], ...[...t.spot].map(([id, p]) => [id, [p.x - p.ox, p.y - p.oy]])]);
+      for (const id of t.spot.keys()) for (const d of steps) {
+        const s = clone(s0), t0 = performance.now(), L = arrange(s, new Map(memo), { id, at: [fix[id][0] + d[0], fix[id][1] + d[1]], fix });
+        slow = Math.max(slow, performance.now() - t0);
+        const now = L.trays.find((q) => q.root === t.root), msg = `${o} ${id} ${d}`;
+        const own = new Set([id, ...list(s).filter((i) => i.host === id && t.bands.some((b) => b.id === id)).map((i) => i.id)]);
+        for (const [k, p] of L0.pos) if (!own.has(k) && !L.moved.has(k)) assert.deepEqual(L.pos.get(k), p, `${msg} で ${k} は動かない`);
+        const ps = [...L.pos];
+        ps.forEach(([, a], i) => ps.slice(i + 1).forEach(([, b]) => assert.ok(Math.abs(a[0] - b[0]) >= 1 || Math.abs(a[1] - b[1]) >= 1, msg)));
+        for (const [k, p] of L.pos) if (!now.spot.has(k)) assert.ok(p[0] + 0.5 <= now.x || p[0] - 0.5 >= now.x + now.w || p[1] + 0.5 <= now.y || p[1] - 0.5 >= now.y + now.h, `${msg} ${k} は箱の外`);
+        for (const k of L.moved.keys()) assert.ok(!s.inst[k].host && !list(s).some((i) => i.host === k));
+        pushed += L.moved.size;
+        const want = L0.pos.get(id), got = L.pos.get(id);
+        if (got[0] - want[0] !== d[0] || got[1] - want[1] !== d[1]) clamped++;
+        for (const [k, p] of now.spot) s.inst[k].tray = [p.x - p.ox, p.y - p.oy];
+        s.inst[t.root].tray = [now.ax - c, now.ay - r];
+        for (const [k, p] of L.moved) s.inst[k].pos = p;
+        const after = arrange(s, new Map(memo));
+        for (const [k, p] of L.pos) assert.deepEqual(after.pos.get(k), p, `${msg} 離したあとの ${k}`);
+      }
+    }
+  }
+  assert.ok(pushed > 0);
+  if (process.env.SHOW) console.log({ pushed, slow, clamped });
+});
+
+test('中身を並べ替えたあとも、部品を足せて、動かしていない部品は動かない', () => {
+  const s = example('01'), srv = list(s).find((i) => i.part === 'server');
+  const t = arrange(s).trays[0], c = srv.pos;
+  srv.tray = [t.ax - c[0], t.ay - c[1]];
+  for (const [id, p] of t.spot) s.inst[id].tray = [p.x - p.ox, p.y - p.oy];
+  const before = arrange(s).pos;
+  assert.ok(place(s, 'certbot', { on: srv.id }).ok);
+  const after = arrange(s).pos;
+  for (const [id, p] of before) assert.deepEqual(after.get(id), p);
+  assert.equal(after.size, before.size + 1);
+});

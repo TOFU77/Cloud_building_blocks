@@ -190,6 +190,11 @@ export class BoardView {
       }
     }
     const d = this.drag || this.carry;
+    if (d?.follow) {
+      const [x, z] = this.L.pos.get(d.id);
+      this.rect(g, x - 0.5, z - 0.5, 1, 1, COLOR.cyan, 0.02, 0.22);
+      this.frame(g, x - 0.5, z - 0.5, 1, 1, COLOR.cyan, 0.03, 0.05, 0.2);
+    }
     if (d?.target) {
       const { ok } = d.check;
       const on = d.target.on || (d.check.host && cellAt(this.state, d.target.col, d.target.row)?.id);
@@ -548,6 +553,7 @@ export class BoardView {
     const mesh = id ? this.tiles.get(id) : this.makeTile(part);
     if (!id) this.layers.tile.add(mesh);
     this.drag = { part, id, mesh, home: mesh.position.clone(), pointer: e.pointerId };
+    if (id && this.state.inst[id].host) this.drag.inner = { ...this.held(id), id };   // 箱の中身は、箱の中で動く
     mesh.scale.setScalar(1.08);
     mesh.getObjectByName('rim').visible = true;
     mesh.getObjectByName('rim').material.color.set(COLOR.yellow);
@@ -559,12 +565,46 @@ export class BoardView {
     const d = this.drag, [px, py] = this.local(e);
     d.last = e;
     const [x, z] = this.toBoard(px, py);
-    d.mesh.position.set(x, LIFT, z);
-    Object.assign(d, this.target(px, py, d.id, d.part));
+    if (d.inner) this.dragInner(d, px, py, x, z);
+    else {
+      d.mesh.position.set(x, LIFT, z);
+      Object.assign(d, this.target(px, py, d.id, d.part));
+    }
     this.marks();
     this.draw();
-    this.hooks.onHover?.(d.check, d.target);
+    this.hooks.onHover?.(d.check, d.target, d.follow);
     this.autopan(px, py);
+  }
+  // 箱の中身を掴んでいる間は、箱のほうがついて来る。別の載せ先に重ねたときだけ、載せ替えになる
+  dragInner(d, px, py, x, z) {
+    const h = d.inner, on = this.otherHost(d, x, z), outside = px < 0 || py < 0 || px > this.W || py > this.H;
+    d.follow = !on && !outside;
+    d.target = on ? { on } : null;
+    d.check = on ? canPlace(this.state, d.part, d.target, d.id) : { ok: !outside, why: '盤の外です' };
+    const snap = (v) => Math.round(v / h.step) * h.step, half = (this.L.pos.get(d.id)[0] - this.held(d.id).x);
+    const at = d.follow ? [snap(x - half - h.ox), snap(z - half - h.oy)] : h.fix[d.id];
+    if (this.pull?.at[0] !== at[0] || this.pull?.at[1] !== at[1]) {
+      this.pull = { ...h, at };
+      this.update(this.state, this.ui);
+    }
+    const p = this.L.pos.get(d.id), close = d.follow && Math.hypot(p[0] - x, p[1] - z) < 0.75;
+    d.mesh.position.set(close ? p[0] : x, LIFT, close ? p[1] : z);
+    d.mesh.scale.setScalar(1.08);
+    const rim = d.mesh.getObjectByName('rim');
+    rim.visible = true; rim.material.color.set(COLOR.yellow);
+  }
+  otherHost(d, x, z) {
+    const s = this.state, own = this.L.trays.find((t) => t.spot.has(d.id)), inside = (b) => x > b.x && x < b.x + b.w && z > b.y && z < b.y + b.h;
+    const other = this.L.trays.find((t) => t !== own && inside(t));
+    if (other) return [...other.at].find(([, p]) => Math.abs(p[0] - x) <= 0.5 && Math.abs(p[1] - z) <= 0.5)?.[0] || other.bands.find(inside)?.id || other.root;
+    // 押し出される前のマスで見る。受け入れない部品なら、載せずに押し出す
+    const under = Object.values(s.inst).find((i) => i.pos && i.id !== own.root && inside({ x: i.pos[0], y: i.pos[1], w: 1, h: 1 }));
+    if (under && (canPlace(s, d.part, { on: under.id }, d.id).ok || this.L.trays.some((t) => t.root === under.id))) return under.id;
+    // 同じ機械の中の、別の実行環境
+    const band = own.bands.find(inside)?.id;
+    if (!band || band === s.inst[d.id].host || subtree(s, d.id).some((i) => i.id === band)) return null;
+    const r = canPlace(s, d.part, { on: band }, d.id);
+    return r.ok && r.host === band ? band : null;
   }
   autopan(px, py) {
     const m = 36, v = [px < m ? -1 : px > this.W - m ? 1 : 0, py < m ? -1 : py > this.H - m ? 1 : 0];
@@ -582,10 +622,28 @@ export class BoardView {
   held(id) {
     for (const t of this.L.trays) {
       if (t.root === id) { const [c, r] = this.state.inst[id].pos; return { x: t.ax, y: t.ay, ox: c, oy: r, step: 1 }; }
-      const b = t.bands.find((q) => q.id === id);
-      if (b) return { x: b.x, y: b.y, ox: t.ax, oy: t.ay, step: 0.5 };
+      if (t.spot.has(id)) return { ...t.spot.get(id), step: 0.5, fix: this.pins(t) };
     }
     return null;
+  }
+  // 箱と中身全員の、いまの場所
+  pins(t) {
+    const [c, r] = this.state.inst[t.root].pos;
+    return Object.fromEntries([[t.root, [t.ax - c, t.ay - r]], ...[...t.spot].map(([id, p]) => [id, [p.x - p.ox, p.y - p.oy]])]);
+  }
+  // いま見えている並びを、保存する形で渡す
+  settled({ id, fix }) {
+    const t = this.L.trays.find((q) => q.root === id || q.spot.has(id));
+    return [fix ? this.pins(t) : { [id]: this.offset(id) }, this.L.moved];
+  }
+  // 矢印キーで動かす
+  nudge(id, v) {
+    const h = this.held(id), at = this.offset(id);
+    this.pull = { ...h, id, at: [at[0] + v[0] * h.step, at[1] + v[1] * h.step] };
+    this.update(this.state, this.ui);
+    const now = this.settled(this.pull);
+    this.pull = null;
+    this.hooks.onTray(...now);
   }
   offset(id) { const h = this.held(id); return [h.x - h.ox, h.y - h.oy]; }
   boxAt(x, z) {
@@ -601,11 +659,11 @@ export class BoardView {
     this.update(this.state, this.ui);
   }
   release(cancel) {
-    if (this.pull) {
-      const { id } = this.pull, at = this.offset(id);
+    if (this.pull && !this.drag) {
+      const now = this.settled(this.pull);
       this.pull = null;
       this.host.classList.remove('grabbing');
-      if (cancel) this.update(this.state, this.ui); else this.hooks.onTray(id, at);
+      if (cancel) this.update(this.state, this.ui); else this.hooks.onTray(...now);
       return;
     }
     const d = this.drag;
@@ -614,6 +672,8 @@ export class BoardView {
     clearTimeout(this.panTimer);
     this.host.classList.remove('grabbing');
     if (d.id) d.mesh.position.copy(d.home); else { this.layers.tile.remove(d.mesh); }
+    if (d.follow && !cancel) d.settled = this.settled(this.pull);
+    this.pull = null;
     const ok = !cancel && d.target && d.check.ok;
     this.hooks.onDrop(ok ? d : null, d, cancel);
   }

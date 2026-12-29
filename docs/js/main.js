@@ -140,6 +140,7 @@ function portsOf(i) {
   if (i.part === 'ec2' && D.lab.on) return [];
   return spec(i.part).out || [];
 }
+const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 // 盤に重ねる札と端子
 function decorate(L) {
   const out = [];
@@ -149,6 +150,12 @@ function decorate(L) {
     const k = el('button', { type: 'button', className: 'key', tabIndex: 0, 'aria-label': `${nameOf(i)}${stack.length > 1 && i.pos ? `、${stack.length - 1}個を載せている` : ''}`, onclick: () => tap(id) });
     k.dataset.key = id;
     k.style.pointerEvents = 'none';
+    if (i.host) k.addEventListener('keydown', (e) => {
+      const v = ARROW[e.key];
+      if (!v || ui.carry || ui.linkKind || playing) return;
+      e.preventDefault();
+      view.nudge(id, v);
+    });
     put(id, 0, 0, k, { size: 0.96 });
     if (i.pos && stack.length > 1 && !open) put(id, 0.44, -0.42, el('span', { className: 'chip mid count', textContent: `${stack.length}枚`, title: '載っている枚数' }));
     if (i.tag) put(id, 0, -0.34, el('span', { className: 'chip mid', textContent: i.tag }));
@@ -170,22 +177,21 @@ function decorate(L) {
     });
   }
   // 中身の箱の名札。箱の余白と同じく、掴むと中身ごと動く
-  const grip = (id, b, near, step, cls) => {
+  const grip = (id, b, near, cls) => {
     const p = L.pos.get(near), name = nameOf(S.inst[id]);
     const g = el('span', { className: `grip ${cls}`, tabIndex: 0, role: 'button', title: '掴んで動かす', 'aria-label': `${name}の中身の箱。矢印キーで動かす`, style: `max-width:${Math.floor(b.w * (view?.cell || 80))}px`, textContent: `${name}の中` });
     g.dataset.tray = id; g.dataset.key = `${id}:tray`;
     g.addEventListener('keydown', (e) => {
-      const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      const v = ARROW[e.key];
       if (!v || ui.carry || playing) return;
       e.preventDefault();
-      const at = view.offset(id);
-      onTray(id, [at[0] + v[0] * step, at[1] + v[1] * step]);
+      view.nudge(id, v);
     });
     put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
   };
   for (const t of L.trays) {
-    grip(t.root, { x: t.x - 0.08, y: t.y - 0.08, w: t.w }, t.root, 1, '');
-    for (const b of t.bands) grip(b.id, { x: b.x + 0.06, y: b.y + 0.06, w: b.w - 0.12 }, b.id, 0.5, 'env');
+    grip(t.root, { x: t.x - 0.08, y: t.y - 0.08, w: t.w }, t.root, '');
+    for (const b of t.bands) grip(b.id, { x: b.x + 0.06, y: b.y + 0.06, w: b.w - 0.12 }, b.id, 'env');
   }
   if (view?.linkDrag && ui.linkFrom && !ui.snap) {
     const p = L.pos.get(ui.linkFrom), [, end] = view.linkDrag;
@@ -305,10 +311,15 @@ function putDown(part, target, id) {
   if (r.host) event(`${PARTS.get(part).label}を${nameOf(S.inst[r.host])}に載せた`);
   select(r.id);
 }
-// 中身の箱を動かす。見た目だけの変更なので、試験の結果はそのまま残す
-function onTray(id, at) {
-  const now = S.inst[id].tray;
-  if (now?.[0] !== at[0] || now?.[1] !== at[1]) { undo.push(B.clone(S)); S.inst[id].tray = at; keep(); }
+// 箱や中身の並びを変える。押し出された部品も動く。見た目だけの変更なので、試験の結果はそのまま残す
+function onTray(pins, moved) {
+  const same = (a, b) => a?.[0] === b[0] && a?.[1] === b[1];
+  if (Object.entries(pins).some(([id, at]) => !same(S.inst[id].tray, at)) || moved.size) {
+    undo.push(B.clone(S));
+    for (const [id, at] of Object.entries(pins)) S.inst[id].tray = at;
+    for (const [id, at] of moved) S.inst[id].pos = at;
+    keep();
+  }
   render();
 }
 function onDrop(good, raw) {
@@ -316,6 +327,7 @@ function onDrop(good, raw) {
   const shelf = $('shelf').getBoundingClientRect(), e = raw.last;
   const back = !$('shelf').hidden && e && e.clientY > shelf.top && e.clientY < shelf.bottom;
   if (back) { if (raw.id) putAway(raw.id); else render(); return; }
+  if (raw.settled) { onTray(...raw.settled); return; }
   if (good) putDown(raw.part, raw.target, raw.id); else render();
 }
 function putAway(id) {
@@ -383,7 +395,7 @@ function drawInspector() {
       const { linkKind: k } = ui; cancelModes(); change((s) => B.link(s, k, i.id, c));
     }))));
   }
-  body.push(el('div', { className: 'row' }, push('動かす', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
+  body.push(el('div', { className: 'row' }, push(i.host ? '取り出す' : '動かす', 'move', () => startCarry(i.part, i.id)), !i.locked && push('棚に戻す', 'shelf', () => putAway(i.id))));
   const top = box.dataset.id === i.id ? box.scrollTop : 0;
   box.dataset.id = i.id;
   box.replaceChildren(...body.filter(Boolean));
@@ -773,7 +785,7 @@ async function boot() {
     overlay: $('overlay'), decorate, onDrop,
     onTray, onTap: tap, onHold: enlarge, canDrag: () => !playing,
     onGrab: () => { closeResult(); $('inspector').hidden = true; },
-    onHover: (c, t) => (c.ok ? say(t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
+    onHover: (c, t, follow) => (c.ok ? say(follow ? '枠の中で動かす' : t?.on || c.host ? `${nameOf(S.inst[c.host])}に載せる` : 'ここに置く') : say(c.why, true)),
     onView: (z) => { $('zoom').textContent = `${Math.round(z * 100)}%`; },
   });
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
@@ -802,7 +814,7 @@ async function boot() {
       else if (!$('shelf').hidden) toggleShelf(false);
     } else if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); goBack(); }
     else if (ui.carry) {
-      const v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], t = ui.carry.target;
+      const v = ARROW[e.key], t = ui.carry.target;
       if (v && B.inBoard(t.col + v[0], t.row + v[1])) {
         e.preventDefault();
         ui.carry.target = { col: t.col + v[0], row: t.row + v[1] };

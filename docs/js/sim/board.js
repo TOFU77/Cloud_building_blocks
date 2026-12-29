@@ -71,7 +71,7 @@ export function place(s, part, target, movingId = null) {
   const pos = r.host ? null : [target.col, target.row];
   let id = movingId;
   if (id) {
-    if (s.inst[id].host !== (r.host || null)) delete s.inst[id].tray;   // 載せ替えたら、広げる場所は決め直す
+    if (s.inst[id].host !== (r.host || null)) subtree(s, id).forEach((i) => delete i.tray);   // 載せ替えたら、広げる場所は決め直す
     Object.assign(s.inst[id], { pos, host: r.host || null });
   }
   else id = add(s, part, { pos, host: r.host });
