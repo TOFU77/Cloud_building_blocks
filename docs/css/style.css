@@ -149,7 +149,8 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 .wires .push { min-height: 30px; font-size: 14px; }
 .wires li > span { flex: 1; min-width: 0; }
 .dot { flex: 0 0 auto !important; width: 28px; height: 12px; background: center / auto 100% repeat-x; }
-.dot.request { background-image: url(../assets/kit/request-body.webp); } .dot.data { background-image: url(../assets/kit/data-body.webp); }
+.dot.request { background-image: url(../assets/kit/request-body.webp); } .dot.data { background-image: url(../assets/kit/data-body.webp); } .dot.cue { background-image: url(../assets/kit/cue-body.webp); } .dot.queue { background-image: url(../assets/kit/queue-body.webp); }
+.wires b { color: var(--mint); font-weight: 700; } .wires small { display: block; font-size: 14px; line-height: 1.45; } .wires .fresh { color: var(--navy); background: var(--yellow); font-size: 12px; padding: 0 4px; margin-left: 8px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px 8px; padding-bottom: 3px; margin-top: 14px; align-items: center; }
 
 /* 試験の結果 */
@@ -237,7 +238,7 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 .who { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; margin-right: 6px; }
 .face { flex: 0 0 auto; width: var(--f, 30px); height: calc(var(--f, 30px) * .8); overflow: hidden; border-radius: 2px; box-shadow: 0 0 0 1px var(--lav); }
 .face img { display: block; width: 100%; }
-.who i { width: 0; height: 0; margin: 0 1px; border: 4px solid transparent; border-left: 6px solid var(--mint); border-right: 0; } .who i.data { border-left-color: #8fb8ff; } .who i.bad { border-left-color: var(--orange); }
+.who i { width: 0; height: 0; margin: 0 1px; border: 4px solid transparent; border-left: 6px solid var(--mint); border-right: 0; } .who i.data { border-left-color: #8fb8ff; } .who i.cue { border-left-color: var(--pink); } .who i.queue { border-left-color: #d3b8ff; } .who i.bad { border-left-color: var(--orange); }
 #event .who, #ticker .who { --f: 21px; }
 
 @media (max-width: 999px) { .bottom { justify-content: space-between; } .event, #hist { display: none; } }

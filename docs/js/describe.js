@@ -1,6 +1,7 @@
 // いまの盤面を、AIにも人にも読める文に直す。描画には依存しない。
 import { list, childrenOf } from './sim/board.js';
-import { spec, cfgAt, KINDS } from './sim/parts.js';
+import { spec, cfgAt } from './sim/parts.js';
+import { lineOf, LOOKS } from './sim/wires.js';
 
 export const REQUEST = 'システムがどういう仕組みで動くのかを解説して下さい';
 
@@ -16,6 +17,6 @@ export function describe(s, { names, order }) {
     childrenOf(s, i.id).forEach((c) => walk(c, depth + 1));
   };
   list(s).filter((i) => !i.host).forEach((i) => walk(i, 0));
-  const wires = s.links.map((l) => `${label(s.inst[l.from])} → ${label(s.inst[l.to])}　（${KINDS[l.kind].phrase}）`);
+  const wires = s.links.map((l) => `${label(s.inst[l.from])} → ${label(s.inst[l.to])}　（${LOOKS[lineOf(s, l).look].name}：${label(s.inst[l.to])}${lineOf(s, l).verb}）`);
   return { parts, wires };
 }

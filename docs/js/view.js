@@ -2,6 +2,7 @@
 import * as T from '../vendor/three.module.js';
 import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
 import { sizeOf } from './sim/parts.js';
+import { lineOf, wireOf } from './sim/wires.js';
 import { arrange, shown, routes } from './layout.js';
 import { fold, nearFree, compact } from './fold.js';
 
@@ -9,9 +10,9 @@ export const COLOR = {
   navy: 0x000871, deep: 0x04034d, violet: 0x8854f3, blue: 0x639bff, mint: 0x63ffba,
   orange: 0xff8c5c, pink: 0xff79ae, yellow: 0xfff982, white: 0xffffff, cyan: 0x5fe8ff,
 };
-// 線は clement8 の絵を使う。通信はミントの管、物は青い編み線。先端のプラグが、頼まれる側に挿さる
+// 線は clement8 の絵を使う。頼む線はミントの管、読み書きは青い編み線、預ける線は透明管、合図は桃色。先端のプラグが、頼まれる側に挿さる
 const CABLE = 0.12, PX = CABLE / 39;   // 素材1pxの、盤の上での長さ
-const TIP = { request: COLOR.mint, data: COLOR.blue };
+const TIP = { request: COLOR.mint, data: COLOR.blue, cue: 0xffa3c8, queue: 0xd3b8ff };
 const kit = {};
 let onKit = () => {};
 function kitMat(name, dim = false) {
@@ -246,7 +247,7 @@ export class BoardView {
     const s = this.state, L = this.L, ends = [];
     for (const l of s.links) {
       const a = shown(s, L, l.from), b = shown(s, L, l.to);
-      if (a !== b && L.box.get(a) !== L.box.get(b)) ends.push({ id: l.id, kind: l.kind, from: L.box.get(a), to: L.box.get(b), ids: [l.id] });
+      if (a !== b && L.box.get(a) !== L.box.get(b)) ends.push({ id: l.id, kind: lineOf(this.state, l).look, from: L.box.get(a), to: L.box.get(b), ids: [l.id] });
     }
     // 畳んだ盤では、同じ台座どうしを結ぶ同じ種類の線を、一本に束ねて描く。線そのものは別々のまま
     if (this.ui.fold) for (let k = 0; k < ends.length; k++) for (let j = ends.length - 1; j > k; j--) if (ends[k].kind === ends[j].kind && ends[k].from === ends[j].from && ends[k].to === ends[j].to) ends[k].ids.push(...ends.splice(j, 1)[0].ids);
@@ -263,7 +264,7 @@ export class BoardView {
     L.bundles = ends.filter((e) => e.ids.length > 1).map((e) => ({ ids: e.ids, at: middle(this.paths.get(e.id)) }));
     const f = this.ui.focusLinks, r = this.ui.path?.links, dim = (e) => (f ? !e.ids.some((id) => f.has(id)) : r ? !e.ids.some((id) => r.has(id)) : false);
     for (const e of [...ends].sort((a, b) => dim(b) - dim(a))) this.wire(g, this.paths.get(e.id), e.kind, dim(e), { way: [e.to[0] - e.from[0], e.to[1] - e.from[1]], plugged: [e.from, e.to] });
-    if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.linkKind, false, { lift: LINK_Y });
+    if (this.linkDrag) this.wire(g, this.linkDrag, this.ui.snap ? wireOf(this.ui.linkKind, this.state.inst[this.ui.linkFrom].part, this.state.inst[this.ui.snap].part).look : this.ui.linkKind, false, { lift: LINK_Y });
   }
   // 二点を結ぶ帯。u を長さ方向にとり、編み目の大きさを一定に保つ
   sprite(g, name, dim, c, ux, uz, w, h, y) {

@@ -52,8 +52,11 @@ def kit():
     out.mkdir(parents=True, exist_ok=True)
     tile = lambda n: Image.open(src / f"{n}.png").convert("RGBA")
     save = lambda im, n: im.save(out / f"{n}.webp", lossless=True, method=6)
-    for row, kind in ((1, "request"), (2, "data")):
+    for row, kind in ((1, "request"), (2, "data"), (3, "cue"), (4, "queue")):
         a = tile(f"wire-{row}1")
+        if kind == "queue":   # 紫の枠の中でも見えるように、白を混ぜて明るくする
+            a = Image.composite(Image.blend(a, Image.new("RGBA", a.size, "white"), 0.42), a, a.getchannel("A"))
+            a.putalpha(tile(f"wire-{row}1").getchannel("A"))
         save(a.crop((78, 117, 174, 156)), f"{kind}-body")   # 繰り返して伸ばす胴
         save(a.crop((22, 109, 68, 163)), f"{kind}-cap")     # 出どころの口金
         save(tile(f"wire-{row}4").crop((132, 88, 233, 180)), f"{kind}-plug")

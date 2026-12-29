@@ -7,6 +7,7 @@ import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
+import { LOOKS, lineOf, wireOf } from './sim/wires.js';
 import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
 import { presetsFor, placePreset } from './sim/presets.js';
@@ -257,7 +258,7 @@ function blockDialog(b) {
 }
 function bundleDialog(ids) {
   dialog(el('h2', { textContent: `束ねた線 ${ids.length}本` }), el('p', { className: 'lesson', textContent: '見やすいように一本にまとめて描いています。線は一本ずつ別々のままです。' }),
-    el('ul', { className: 'wires' }, ids.map((id) => S.links.find((l) => l.id === id)).map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { textContent: `${fullName(S.inst[l.from])} が ${fullName(S.inst[l.to])}${KINDS[l.kind].verb}` }), push('見る', 'list', () => { shut(); select(l.from); })))),
+    el('ul', { className: 'wires' }, ids.map((id) => S.links.find((l) => l.id === id)).map((l) => el('li', {}, el('span', { className: `dot ${lineOf(S, l).look}` }), el('span', { textContent: `${fullName(S.inst[l.from])} が ${fullName(S.inst[l.to])}${lineOf(S, l).verb}` }), push('見る', 'list', () => { shut(); select(l.from); })))),
     el('div', { className: 'row' }, btn('閉じる', shut, 'go')));
 }
 const eye = () => ({ center: [...view.center], zoom: view.zoom });
@@ -294,7 +295,7 @@ function swapDialog(id, part = null) {
     return;
   }
   const p = plan(S, id, part, levelOf(D.order)), to = PARTS.get(part).name, take = new Set(p.lines.filter((l) => l.ok).map((l) => l.id));
-  const say1 = (l) => (l.out ? `${name} が ${fullName(S.inst[l.other])}${KINDS[l.kind].verb}` : `${fullName(S.inst[l.other])} が ${name}${KINDS[l.kind].verb}`);
+  const say1 = (l) => { const o = S.inst[l.other]; return l.out ? `${name} が ${fullName(o)}${wireOf(l.kind, old.part, o.part).verb}` : `${fullName(o)} が ${name}${wireOf(l.kind, o.part, old.part).verb}`; };
   const costs = D.order[0] === 'M' ? swapCost(id, part, p) : [];
   dialog(
     el('h2', { textContent: `${name} から ${to} へ` }),
@@ -522,9 +523,9 @@ function drawInspector() {
   const ports = portsOf(i);
   if (outs.length || ins.length || ports.length) {
     body.push(el('h3', { textContent: 'つながり' }), el('ul', { className: 'wires' },
-      outs.map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { textContent: `${nameOf(S.inst[l.to])}${KINDS[l.kind].verb}` }),
+      outs.map((l) => el('li', {}, el('span', { className: `dot ${lineOf(S, l).look}` }), el('span', { textContent: `${nameOf(S.inst[l.to])}${lineOf(S, l).verb}` }),
         push('外す', 'cut', () => change((s) => B.unlink(s, l.id)), { 'aria-label': `${nameOf(S.inst[l.to])}への線を外す` }))),
-      ins.map((l) => el('li', {}, el('span', { className: `dot ${l.kind}` }), el('span', { className: 'sub', textContent: `${nameOf(S.inst[l.from])}から来る` })))),
+      ins.map((l) => el('li', {}, el('span', { className: `dot ${lineOf(S, l).look}` }), el('span', { className: 'sub', textContent: `${nameOf(S.inst[l.from])}から来る` })))),
     el('div', { className: 'keys' }, ports.map((k) => act2(push(`${KINDS[k].name}の線を引く`, 'plug', () => startLink(i.id, k), { 'data-kind': k }), `link:${k}`))));
   }
   if (ui.linkFrom === i.id) {
@@ -625,7 +626,7 @@ function setDialog(p) {
   const label = (k) => PARTS.get(p.parts[k][0]).label;
   dialog(el('h2', { textContent: p.name }),
     el('ul', { className: 'members' }, p.parts.map(([x, on]) => el('li', {}, img(x), el('div', {}, el('b', { textContent: PARTS.get(x).name }), el('p', { className: 'sub', textContent: (on === undefined ? '' : `${label(on)}に載せる。`) + (ROLE[x] || '') }))))),
-    el('h3', { textContent: '組の中の線' }), el('ul', { className: 'wires' }, p.lines.map(([k, a, b]) => el('li', {}, el('span', { className: `dot ${k}` }), el('span', { textContent: `${label(a)} が ${label(b)}${KINDS[k].verb}` })))),
+    el('h3', { textContent: '組の中の線' }), el('ul', { className: 'wires' }, p.lines.map(([k, a, b]) => { const w = wireOf(k, p.parts[a][0], p.parts[b][0]); return el('li', {}, el('span', { className: `dot ${w.look}` }), el('span', { textContent: `${label(a)} が ${label(b)}${w.verb}` })); })),
     el('p', { className: 'lesson', textContent: '設定ははじめの状態で置きます。設定と、組の外への線は、置いたあとに決めます。' }),
     el('div', { className: 'row' }, btn('机に置く', () => { shut(); putSet(p, [...view.center]); }, 'go'), btn('やめる', shut, 'line')));
 }
@@ -840,12 +841,20 @@ function goLab(v) {
 // ---- 注文の手紙 ----
 // 依頼主から、作業台の前の人へ。宛名と差出人を必ず付ける
 const letter = (text, client, sender) => el('div', { className: 'letter' }, el('p', { className: 'to', textContent: 'システム係のあなたへ' }), el('p', { textContent: text }), el('footer', { textContent: `${client}　${sender}より` }));
+// 線の見分け方。その注文までに出てくる種類だけを見せ、新しい種類が出る注文では開いておく
+function lineGuide(o) {
+  const all = Object.entries(LOOKS).filter(([, x]) => x.since <= o), fresh = o > '01' && all.some(([, x]) => x.since === o);
+  return el('details', { open: fresh }, el('summary', { textContent: fresh ? '新しい種類の線が出てきます' : '線の見分け方' }),
+    el('ul', { className: 'wires' }, all.map(([k, x]) => el('li', {}, el('span', { className: `dot ${k}` }), el('span', {}, el('b', { textContent: x.name }), x.since === o && o > '01' ? el('span', { className: 'fresh', textContent: '新' }) : '', el('small', { textContent: x.text }))))),
+    el('p', { className: 'sub', textContent: '見た目は、つなぐ相手に合わせて自動で決まります。引き方は変わりません。' }));
+}
 function orderDialog() {
   if (D.lab.on) { labIntro(true); return; }
   const o = orderOf(D.order);
   dialog(
     el('h2', { textContent: `注文${o.id}　${o.title}` }),
     letter(o.message, o.client, o.sender),
+    lineGuide(o.id),
     o.advice && el('h3', { textContent: '並べ方のこつ' }), o.advice && el('ol', { className: 'tips' }, o.advice.map((t) => el('li', { textContent: t }))),
     el('h3', { textContent: 'RUNを押すと教材が行う試験' }), el('p', { textContent: o.trial }),
     el('h3', { textContent: `${o.sender}に引き渡せる条件` }), el('ul', { className: 'crit' }, o.criteria.map((c) => el('li', { textContent: c }))),
@@ -984,7 +993,7 @@ function cast(e) {
   let ids = ls.length ? [ls[0].from, ...ls.map((l) => l.to)] : [e.at];
   if (e.rev) ids.reverse();
   ids = ids.filter((id, k) => id && S.inst[id] && id !== ids[k - 1]);
-  return { parts: ids.slice(0, 4).map((id) => S.inst[id].part), names: ids.slice(0, 4).map((id) => nameOf(S.inst[id])), kind: ls[0]?.kind, bad: !e.ok && !e.soft };
+  return { parts: ids.slice(0, 4).map((id) => S.inst[id].part), names: ids.slice(0, 4).map((id) => nameOf(S.inst[id])), kind: ls[0] && lineOf(S, ls[0]).look, bad: !e.ok && !e.soft };
 }
 const faces = (c) => c?.parts.length > 0 && el('span', { className: 'who', title: c.names.join(' → '), 'aria-hidden': 'true' }, c.parts.flatMap((p, k) => [k > 0 && el('i', { className: c.bad ? 'bad' : c.kind || '' }), el('span', { className: 'face' }, img(p))]));
 function event(text, bad = false, clock = '', who = null) {
