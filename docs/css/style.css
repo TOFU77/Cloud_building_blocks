@@ -58,7 +58,8 @@ ul, ol { list-style: none; }
 .bottom > .plain { flex: 0 0 auto; }
 .bottom .right { flex: 0 0 auto; }
 
-/* 盤 */
+/* 盤と、右の枠 */
+#stage { position: relative; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) auto; min-height: 0; }
 #board { position: relative; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 #board.grabbing { cursor: grabbing; }
 #board canvas { display: block; position: absolute; inset: 0; }
@@ -142,14 +143,28 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 .hint small { color: var(--lav); font-size: 14px; display: block; }
 .exp { background: var(--orange); color: var(--navy); padding: 6px 10px; margin: 8px 0; border-radius: 2px; }
 
+/* 直近の2行（右の枠がない画面だけ） */
+#ticker { grid-column: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 42px; padding: 2px 10px; text-align: left; font-size: 12px; line-height: 19px; background: #02023f; border-top: 1px solid var(--violet); }
+#ticker span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lav); }
+#ticker time:not(:empty) { margin-right: 8px; }
+#ticker .new { color: var(--white); animation: arrive .7s ease-out; }
+#ticker .bad { color: var(--orange); }
+@keyframes arrive { from { background: var(--yellow); color: var(--navy); } }
+@media (prefers-reduced-motion: reduce) { #ticker .new { animation: none; } }
+
 /* 履歴 */
-#history { left: 50%; translate: -50% 0; bottom: 12px; width: min(620px, calc(100% - 24px)); max-height: min(46%, 340px); padding: 0 14px 10px; }
+#history { left: 50%; translate: -50% 0; bottom: 50px; width: min(620px, calc(100% - 24px)); max-height: min(46%, 340px); padding: 0 14px 10px; }
 #history li { display: grid; grid-template-columns: 64px 1fr; gap: 8px; line-height: 1.5; padding: 2px 0; }
 #history li button { text-align: left; }
 #history li button:hover { color: var(--yellow); }
 #history time { color: var(--lav); }
 #history .bad button { color: var(--orange); }
 #history .now { background: #2b1b96; }
+@media (min-width: 1000px) {
+  #ticker { display: none; }
+  #history { grid-area: 1 / 2 / 3 / 3; position: relative; left: auto; bottom: auto; translate: none; width: 290px; max-height: none; border: 0; border-left: 2px solid var(--violet); border-radius: 0; box-shadow: none; }
+  #history li { grid-template-columns: 52px 1fr; }
+}
 .histhead h3 { margin: 0; }
 .histhead { display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; background: var(--navy); padding: 6px 0; }
 
@@ -165,6 +180,8 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 .goods button:hover, .goods button[aria-pressed=true] { border-color: var(--yellow); }
 .goods img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .goods p { max-width: 44em; }
+
+@media (max-width: 999px) { .bottom { justify-content: space-between; } .event, #hist { display: none; } }
 
 /* 手紙・注文一覧 */
 dialog { color: inherit; background: var(--navy); border: 3px solid var(--violet); border-radius: 5px; padding: 22px 26px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; }
@@ -211,7 +228,7 @@ input[type=range] { width: 100%; accent-color: var(--yellow); }
   .right { gap: 6px; flex: 0 0 auto; }
   .line { padding-inline: 8px; }
   .run { padding-inline: 10px; font-size: 16px; }
-  #fit, #zoom, #ask .pc { display: none; }
+  #fit, #zoom, #hist, #ask .pc { display: none; }
   #ask .sp { display: inline; }
   #lens { font-size: 14px; }
   .event { font-size: 13px; }

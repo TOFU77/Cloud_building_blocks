@@ -22,19 +22,23 @@
     <button id="run" class="run" title="今の机で試験する">▶ RUN</button>
   </div>
 </header>
+<div id="stage">
 <main id="board" aria-label="作業台">
   <div id="overlay"></div>
   <button id="ask" class="no-board"><span class="pc">F12を押してからお手元のAIへペーストすると動作解説してくれます</span><span class="sp">画像にしてAIに聞く</span></button>
   <p id="hover" role="status" hidden></p>
   <aside id="inspector" class="card no-board" aria-label="部品の説明" hidden></aside>
   <aside id="result" class="card no-board" aria-label="試験の結果" hidden></aside>
-  <section id="history" class="card no-board" aria-label="イベント履歴" hidden></section>
   <section id="shelf" class="no-board" aria-label="部品棚" hidden></section>
 </main>
+<button id="ticker" aria-controls="history" title="イベント履歴を開く"></button>
+<section id="history" class="card" aria-label="イベント履歴" hidden></section>
+</div>
 <footer class="bar bottom">
   <button id="shelfBtn" class="plain" aria-expanded="false" aria-controls="shelf"><span class="tri">▲</span> 部品</button>
   <button id="event" class="event" aria-expanded="false" aria-controls="history"></button>
   <div class="right">
+    <button id="hist" class="line" aria-pressed="false" aria-controls="history" title="右の枠のイベント履歴を開け閉めする">履歴</button>
     <button id="lens" class="line" title="盤に重ねて見る関係を切り替える"></button>
     <button id="fit" class="line" title="盤の全体を見る">全体</button>
     <button id="minus" class="line sq" aria-label="縮小">−</button>
