@@ -30,7 +30,7 @@
 {"fault_id": "10-F2", "order_id": "10", "circuit_id": "10-fault2", "type": "D", "type_name": "保存先・永続性の誤り", "wrong": "書込み層に投稿を保存", "symptom": "再作成で消失", "probe": "保存先を追う", "fix": "永続領域を接続"},
 {"fault_id": "11-F1", "order_id": "11", "circuit_id": "11-fault1", "type": "G", "type_name": "時刻・起動条件の誤り", "wrong": "全ブランチで配備", "symptom": "下書きが公開", "probe": "起動条件を確認", "fix": "本番条件を追加"},
 {"fault_id": "11-F2", "order_id": "11", "circuit_id": "11-fault2", "type": "K", "type_name": "成果物・環境の不一致", "wrong": "ビルド後に別の最新版を取得", "symptom": "合格版と公開版が違う", "probe": "成果物IDを比較", "fix": "合格版をそのまま配備"},
-{"fault_id": "12-F1", "order_id": "12", "circuit_id": "12-fault1", "type": "G", "type_name": "時刻・起動条件の誤り", "wrong": "写真入りのDiskを左端へ置く", "symptom": "店へ頼んだ仕事が、左へ引き返す", "probe": "左へ戻る線を数える", "fix": "頼まれる側のDiskを右へ"},
+{"fault_id": "12-F1", "order_id": "12", "circuit_id": "12-fault1", "type": "G", "type_name": "時刻・起動条件の誤り", "wrong": "両側に入口がある（お客さんは左端、店主の原稿は右端）", "symptom": "原稿の流れだけが左へ進み、お客さんの流れと机の真ん中でぶつかる", "probe": "仕事の始まる部品を数え、そこから出る線の向きを見る", "fix": "入口を左側にそろえ、二つの流れを上下に並べる"},
 {"fault_id": "12-F2", "order_id": "12", "circuit_id": "12-fault2", "type": "K", "type_name": "成果物・環境の不一致", "wrong": "並べ替えのついでに、Workerの線を外す", "symptom": "見た目は整ったが、仕事の中身が変わった", "probe": "並べ替える前の線と照合", "fix": "外した線を戻す"},
 {"fault_id": "M01-F1", "order_id": "M01", "circuit_id": "M01-fault1", "type": "K", "type_name": "成果物・環境の不一致", "wrong": "最新版を再取得", "symptom": "挙動が違う", "probe": "成果物ID", "fix": "11の版に固定"},
 {"fault_id": "M01-F2", "order_id": "M01", "circuit_id": "M01-fault2", "type": "D", "type_name": "保存先・永続性の誤り", "wrong": "一時領域だけに複製", "symptom": "交換で消失", "probe": "再接続先", "fix": "EBSから復元"},

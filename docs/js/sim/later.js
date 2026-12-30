@@ -1,5 +1,5 @@
 // 注文06から。一つの注文を { shelf 棚に並ぶ部品, start 届く物, solve 構成例, run 試験, breaks わざと壊す実験 } にまとめる
-import { add, freeCell, link, list } from './board.js';
+import { COLS, add, freeCell, link, list, rootOf } from './board.js';
 import { check, show, why } from './check.js';
 import { flow } from './flow.js';
 import { defaults } from './parts.js';
@@ -28,11 +28,19 @@ function makeup(s) {
   const name = (id) => { const i = s.inst[id], d = defaults(i.part); return [i.part, i.tag || '', ...Object.keys(i.cfg).filter((k) => i.cfg[k] !== d[k]).sort().map((k) => `${k}=${i.cfg[k]}`), i.host ? name(i.host) : ''].join('/'); };
   return [...Object.keys(s.inst).map(name), ...s.links.map((l) => [l.kind, name(l.from), name(l.to)].join('>'))].sort();
 }
-// 線が右へ進むかどうか。見張りの線は仕事の流れではないので数えない
+// 線の向き。左へ戻るのは、真上・真下でもなく、相手がそこから先へ線を出している（末端でない）とき。
+// 見張りの線は仕事の流れではないので数えない
 function heading(m) {
-  const { pos } = arrange(m.s);
+  const { pos } = arrange(m.s), onward = new Set();
+  // 中の部品が線を出している機械も、末端ではない
+  for (const l of m.s.links) for (let i = m.s.inst[l.from]; i; i = m.s.inst[i.host]) onward.add(i.id);
+  // 大きさの違う部品は中心がそろわないので、大きいほうの幅に相手の中心が入れば真上・真下とみなす
+  const turn = (l) => {
+    const a = pos.get(l.from), b = pos.get(l.to), dx = b[0] - a[0], half = Math.max(a[2], b[2]) / 2;
+    return Math.abs(dx) <= half ? 'straight' : dx > 0 ? 'right' : onward.has(l.to) ? 'back' : 'end';
+  };
   return m.s.links.filter((l) => !['prometheus', 'grafana'].includes(m.s.inst[l.from].part) && pos.has(l.from) && pos.has(l.to))
-    .map((l) => ({ l, a: m.s.inst[l.from], b: m.s.inst[l.to], right: pos.get(l.to)[0] - pos.get(l.from)[0] >= 0.5, x: pos.get(l.from)[0] }))
+    .map((l) => ({ l, a: m.s.inst[l.from], b: m.s.inst[l.to], turn: turn(l), x: pos.get(l.from)[0] }))
     .map((q) => ({ ...q, over: m.root(q.a).id !== m.root(q.b).id })).sort((p, q) => p.x - q.x);
 }
 
@@ -395,31 +403,32 @@ export const LATER = {
     start(s) { pin(s); s.base = makeup(s); },
     solve: flow,
     run(m) {
-      const all = heading(m), over = all.filter((q) => q.over), inner = all.filter((q) => !q.over), back = over.filter((q) => !q.right), bend = inner.filter((q) => !q.right);
+      const all = heading(m), over = all.filter((q) => q.over), inner = all.filter((q) => !q.over), back = over.filter((q) => q.turn === 'back'), bend = inner.filter((q) => q.turn === 'back');
+      const WAY = { right: '右へ進む', straight: '真上か真下へ進む', end: '左へ進むが、末端なのでよい', back: '左へ戻る' };
       const name = (i) => (i.tag ? `${m.label(i)}（${i.tag}）` : m.label(i)), way = (q) => `${name(q.a)} から ${name(q.b)}`;
       const need = Math.ceil(inner.length * 0.7), good = inner.length - bend.length, few = good < need;
       m.clock = '机の上';
       m.say('左端から、線に沿って仕事を追う', { at: m.part('webui')[0]?.id });
-      for (const q of over) m.say(`${way(q)}　${q.right ? '右へ進む' : '左へ戻る'}`, { via: [q.l.id], kind: 'request', ok: q.right });
+      for (const q of over) m.say(`${way(q)}　${WAY[q.turn]}`, { via: [q.l.id], kind: 'request', ok: q.turn !== 'back' });
       m.clock = '枠の中';
-      m.say(`${inner.length}本のうち${good}本が右へ進む`, { at: m.part('server')[0]?.id, ok: !few });
-      for (const q of bend) m.say(`${way(q)}　左か真上・真下へ進む`, { via: [q.l.id], kind: 'request', ok: false, soft: !few });
+      m.say(`${inner.length}本のうち${good}本が、左へ戻らずに進む`, { at: m.part('server')[0]?.id, ok: !few });
+      for (const q of bend) m.say(`${way(q)}　${WAY.back}`, { via: [q.l.id], kind: 'request', ok: false, soft: !few });
       m.clock = '照合';
       const now = makeup(m.s), base = [...(m.s.base || now)], more = now.filter((x) => { const k = base.indexOf(x); if (k >= 0) base.splice(k, 1); return k < 0; });
       const same = !more.length && !base.length;
       m.say(same ? '部品・設定・線は、並べ替える前と同じ' : '並べ替える前と、部品か設定か線が違う', { at: m.part('server')[0]?.id, ok: same });
       const part = (q) => `${name(q.a)} を左へ、または ${name(q.b)} を右へ`;
       return [
-        check('機械をまたぐ線が、すべて右へ進む', !back.length, back.length ? `${back.length}本が左へ戻る` : `${over.length}本とも右へ`,
+        check('機械をまたぐ線が、途中で左へ戻らない', !back.length, back.length ? `${back.length}本が左へ戻る` : `${over.length}本とも戻らない`,
           back[0] && why('店主が左から読んでも、途中で左へ引き返してしまう', `${way(back[0])} への線`, part(back[0]), back[0].a.id)),
-        check('機械の中の線も、7割は右へ進む', !few, `${inner.length}本のうち${good}本`,
+        check('機械の中の線も、7割は左へ戻らない', !few, `${inner.length}本のうち${good}本`,
           bend[0] && why('機械の中で、仕事の順番が読み取れない', `${way(bend[0])} への線`, part(bend[0]), bend[0].a.id)),
         check('部品・設定・線は、並べ替える前と同じ', same, same ? '同じ' : '違う',
           why('並べ替えただけのはずが、仕事の中身まで変わった', '並べ替える前の机との違い', '「戻す」で、外した線や変えた設定を元に戻す', m.part('server')[0]?.id)),
       ];
     },
     breaks: [
-      (s) => { const i = tagged(s, '写真入り'); const c = freeCell(s, [0, 13], () => false, 2, i.id); i.pos = [c.col, c.row]; },
+      (s) => { const i = rootOf(s, one(s, 'git').id), c = freeCell(s, [COLS - 1, 0], () => false, 1, i.id); i.pos = [c.col, c.row]; },
       (s) => { const w = all(s, 'worker')[0]; s.links = s.links.filter((l) => l.from !== w.id || s.inst[l.to].part === 'disk'); },
     ],
   },

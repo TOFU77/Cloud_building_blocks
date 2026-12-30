@@ -1128,7 +1128,7 @@
 12-alternative,jenkins-59,jenkins,,linux-56,false,art=same;test=stop;when=main,14.75,14.25
 12-fault1,webui-1,webui,,,true,,1.5,6.5
 12-fault1,server-2,server,,,true,,4.5,0.5
-12-fault1,disk-3,disk,写真入り,,true,,1,14
+12-fault1,disk-3,disk,写真入り,,true,,23,9
 12-fault1,linux-4,linux,,server-2,false,,4.75,7.25
 12-fault1,nginx-5,nginx,,linux-4,false,api=proxy;root=public,4.75,5.75
 12-fault1,resolver-8,resolver,,,false,record=a,4.5,13.5
@@ -1161,10 +1161,10 @@
 12-fault1,container-58,container,,linux-56,false,vol=volume,19.75,9.75
 12-fault1,compose-61,compose,,linux-56,false,,17.75,10.25
 12-fault1,dockerfile-62,dockerfile,,,false,deps=pinned,17.5,5.5
-12-fault1,pc-64,pc,店主,,true,,1.5,8.5
+12-fault1,pc-64,pc,店主,,true,,27.5,0.5
 12-fault1,server-65,server,実行機,,true,,11.5,11.5
 12-fault1,linux-66,linux,,server-65,true,,11.75,12.75
-12-fault1,git-67,git,,pc-64,false,,1.75,9.75
+12-fault1,git-67,git,,pc-64,false,,26.75,1.75
 12-fault1,github-68,github,,,false,,4.5,15.5
 12-fault1,actions-69,actions,,linux-66,false,art=same;test=stop;when=main,11.75,14.25
 12-fault2,webui-1,webui,,,true,,1.5,6.5

@@ -22,7 +22,7 @@
   "nodes": 3356,
   "edges": 2811,
   "checks": 479,
-  "events": 1417,
+  "events": 1413,
   "faults": 72,
   "parts": 79,
   "settings": 207,
@@ -42,8 +42,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 36,
-   "bytes": 35886,
-   "sha256": "6aca685c42ca031c8c91ffcaf3cf646ab73be248fdc873a658d873f4d2cf67df",
+   "bytes": 36045,
+   "sha256": "96b47b0ab8805b3e7818d73cc21c9a7e83f07abaeac0eef58d39cd9747d89b73",
    "description": "注文"
   },
   {
@@ -53,8 +53,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 36,
-   "bytes": 27183,
-   "sha256": "831cef83fd311944c0cf7993272a6d7348bfc676b08dea559c1b8abf6df9a4d7",
+   "bytes": 27342,
+   "sha256": "1c6ee145c2628f4433130f9c967a08bb8ee33d7c6b589e06b6639053224ab140",
    "description": "注文"
   },
   {
@@ -86,8 +86,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 3356,
-   "bytes": 602783,
-   "sha256": "eeaba7a7686ef4fdae9b060dcd67ced71c5468c092dfa07bb7a8c45c377cab91",
+   "bytes": 602785,
+   "sha256": "5e8e0d06ff080bc8031fd4f04f5c1fda7ee6d9a73685f5bba92cddedc96f4157",
    "description": "回路の部品"
   },
   {
@@ -97,8 +97,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 3356,
-   "bytes": 178744,
-   "sha256": "8fad8b3897758d27ae0e3386702e1cdecc3a37535a091bff39bee960600a3430",
+   "bytes": 178746,
+   "sha256": "67c1c34fa31bf99aefa66a6e71edef27d375e3f39e2c6d455fdc9ac41b05a592",
    "description": "回路の部品"
   },
   {
@@ -130,8 +130,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 479,
-   "bytes": 127712,
-   "sha256": "da9dd3e929bf9675b38fe8675c2f376508f2f2192d35d2d76033f76b2a0b49e9",
+   "bytes": 127612,
+   "sha256": "d56ed5705c607d3cd7b83cca569713367e7b547c9a9a34b6104c210385b88281",
    "description": "試験の判定"
   },
   {
@@ -141,8 +141,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 479,
-   "bytes": 61783,
-   "sha256": "0e72c2f23ac179466b697131ff61b5f8b6c9eae5805533d938d34eed5fc844fd",
+   "bytes": 61675,
+   "sha256": "4dc7075b30f769286475ae5e3607ed91e2e3a996e164d81de64fb63dd1228e09",
    "description": "試験の判定"
   },
   {
@@ -151,9 +151,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/events.json",
    "media_type": "application/json",
    "encoding": "UTF-8",
-   "records": 1417,
-   "bytes": 260983,
-   "sha256": "bbf517b541e2ce1a5c6b6e125130e147082f3228954d55ae71dd8071c22e5eee",
+   "records": 1413,
+   "bytes": 260406,
+   "sha256": "9cdb937317e9de7294cf14b9e405518d303ee53d57fff651fefcf7476ddc3262",
    "description": "試験の記録"
   },
   {
@@ -162,9 +162,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/events.csv",
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
-   "records": 1417,
-   "bytes": 104348,
-   "sha256": "4f16c4394f06fd7b37c829c2a0d562a0a1ba62ba1359c50d77be61a21819552e",
+   "records": 1413,
+   "bytes": 104215,
+   "sha256": "e4872510824d7e57089da5f6f94fe73e4721f53da0ddbe56fa656f889d25b5a1",
    "description": "試験の記録"
   },
   {
@@ -174,8 +174,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 72,
-   "bytes": 19497,
-   "sha256": "e783cc17a9d5ac5a1706a6d721e0d926d1762d70d5f7799085cb2140f6d85eb1",
+   "bytes": 19669,
+   "sha256": "68e492af2a9f4de5443ac62e47a8f471c1eaafe1abce8873d57a44ed815e0285",
    "description": "故障"
   },
   {
@@ -185,8 +185,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 72,
-   "bytes": 10216,
-   "sha256": "b75661368cb198ea6582cb1916bee480fe3b39797d2a8f2054e864bf29dbd21b",
+   "bytes": 10388,
+   "sha256": "4b079306cec1d76c785933849c7882ca9b492f898f2edf8d54c05cf7d51aaa59",
    "description": "故障"
   },
   {

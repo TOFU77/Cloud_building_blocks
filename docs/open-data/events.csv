@@ -773,30 +773,26 @@
 11-fault2,13,22:41,「直した校了版」を公開,ok,false,w72,
 12-start,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
 12-start,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
-12-start,3,机の上,WebUI から DNS Server　左へ戻る,failed,false,w9,
-12-start,4,机の上,PostgreSQL から Disk（写真入り）　左へ戻る,failed,false,w24,
-12-start,5,机の上,Worker から Disk（写真入り）　左へ戻る,failed,false,w35,
-12-start,6,机の上,Fluent Bit から Log Store　左へ戻る,failed,false,w54,
-12-start,7,机の上,NGINX から Disk（写真入り）　左へ戻る,failed,false,w7,
-12-start,8,机の上,Backup から Disk（別媒体）　左へ戻る,failed,false,w27,
-12-start,9,机の上,App Logic から Disk（写真入り）　左へ戻る,failed,false,w30,
-12-start,10,机の上,Report から Disk（写真入り）　左へ戻る,failed,false,w42,
+12-start,3,机の上,WebUI から DNS Server　真上か真下へ進む,ok,false,w9,
+12-start,4,机の上,PostgreSQL から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w24,
+12-start,5,机の上,Worker から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w35,
+12-start,6,机の上,Fluent Bit から Log Store　左へ進むが、末端なのでよい,ok,false,w54,
+12-start,7,机の上,NGINX から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w7,
+12-start,8,机の上,Backup から Disk（別媒体）　左へ進むが、末端なのでよい,ok,false,w27,
+12-start,9,机の上,App Logic から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w30,
+12-start,10,机の上,Report から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w42,
 12-start,11,机の上,Git から GitHub　右へ進む,ok,false,w70,
-12-start,12,机の上,Certbot から CA　左へ戻る,failed,false,w13,
+12-start,12,机の上,Certbot から CA　左へ進むが、末端なのでよい,ok,false,w13,
 12-start,13,机の上,GitHub から Actions　右へ進む,ok,false,w71,
-12-start,14,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
-12-start,15,机の上,Docker から Disk（写真入り）　左へ戻る,failed,false,w60,
+12-start,14,机の上,Docker から OCI Image　真上か真下へ進む,ok,false,w59,
+12-start,15,机の上,Docker から Disk（写真入り）　左へ進むが、末端なのでよい,ok,false,w60,
 12-start,16,机の上,Actions から Docker　左へ戻る,failed,false,w72,
-12-start,17,机の上,Dockerfile から OCI Image　左へ戻る,failed,false,w63,
-12-start,18,枠の中,12本のうち5本が右へ進む,failed,false,,server-2
-12-start,19,枠の中,Backup から PostgreSQL　左か真上・真下へ進む,failed,false,w26,
-12-start,20,枠の中,NGINX から Log Store　左か真上・真下へ進む,failed,false,w39,
-12-start,21,枠の中,App Logic から PostgreSQL　左か真上・真下へ進む,failed,false,w23,
-12-start,22,枠の中,App Logic から Redis　左か真上・真下へ進む,failed,false,w29,
-12-start,23,枠の中,Report から Log Store　左か真上・真下へ進む,failed,false,w41,
-12-start,24,枠の中,Certbot から TLS Cert　左か真上・真下へ進む,failed,false,w14,
-12-start,25,枠の中,cron から Report　左か真上・真下へ進む,failed,false,w40,
-12-start,26,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
+12-start,17,机の上,Dockerfile から OCI Image　左へ進むが、末端なのでよい,ok,false,w63,
+12-start,18,枠の中,12本のうち9本が、左へ戻らずに進む,ok,false,,server-2
+12-start,19,枠の中,Backup から PostgreSQL　左へ戻る,expected,false,w26,
+12-start,20,枠の中,App Logic から PostgreSQL　左へ戻る,expected,false,w23,
+12-start,21,枠の中,cron から Report　左へ戻る,expected,false,w40,
+12-start,22,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
 12-reference,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
 12-reference,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
 12-reference,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
@@ -814,7 +810,7 @@
 12-reference,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
 12-reference,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
 12-reference,17,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w60,
-12-reference,18,枠の中,12本のうち12本が右へ進む,ok,false,,server-2
+12-reference,18,枠の中,12本のうち12本が、左へ戻らずに進む,ok,false,,server-2
 12-reference,19,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
 12-alternative,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
 12-alternative,2,机の上,WebUI から Local Server　右へ進む,ok,false,w6,
@@ -832,26 +828,26 @@
 12-alternative,14,机の上,Jenkins から Docker　右へ進む,ok,false,w62,
 12-alternative,15,机の上,Docker から OCI Image　右へ進む,ok,false,w52,
 12-alternative,16,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w53,
-12-alternative,17,枠の中,10本のうち10本が右へ進む,ok,false,,server-2
+12-alternative,17,枠の中,10本のうち10本が、左へ戻らずに進む,ok,false,,server-2
 12-alternative,18,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
 12-fault1,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
 12-fault1,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
 12-fault1,3,机の上,WebUI から DNS Server　右へ進む,ok,false,w9,
-12-fault1,4,机の上,Git から GitHub　右へ進む,ok,false,w70,
-12-fault1,5,机の上,GitHub から Actions　右へ進む,ok,false,w71,
-12-fault1,6,机の上,NGINX から Disk（写真入り）　左へ戻る,failed,false,w7,
-12-fault1,7,机の上,Certbot から CA　右へ進む,ok,false,w13,
-12-fault1,8,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
-12-fault1,9,机の上,Worker から Disk（写真入り）　左へ戻る,failed,false,w35,
-12-fault1,10,机の上,Report から Disk（写真入り）　左へ戻る,failed,false,w42,
-12-fault1,11,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w54,
-12-fault1,12,机の上,App Logic から Disk（写真入り）　左へ戻る,failed,false,w30,
-12-fault1,13,机の上,PostgreSQL から Disk（写真入り）　左へ戻る,failed,false,w24,
-12-fault1,14,机の上,Actions から Docker　右へ進む,ok,false,w72,
-12-fault1,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
-12-fault1,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
-12-fault1,17,机の上,Docker から Disk（写真入り）　左へ戻る,failed,false,w60,
-12-fault1,18,枠の中,12本のうち12本が右へ進む,ok,false,,server-2
+12-fault1,4,机の上,GitHub から Actions　右へ進む,ok,false,w71,
+12-fault1,5,机の上,NGINX から Disk（写真入り）　右へ進む,ok,false,w7,
+12-fault1,6,机の上,Certbot から CA　右へ進む,ok,false,w13,
+12-fault1,7,机の上,Backup から Disk（別媒体）　右へ進む,ok,false,w27,
+12-fault1,8,机の上,Worker から Disk（写真入り）　右へ進む,ok,false,w35,
+12-fault1,9,机の上,Report から Disk（写真入り）　右へ進む,ok,false,w42,
+12-fault1,10,机の上,Fluent Bit から Log Store　右へ進む,ok,false,w54,
+12-fault1,11,机の上,App Logic から Disk（写真入り）　右へ進む,ok,false,w30,
+12-fault1,12,机の上,PostgreSQL から Disk（写真入り）　右へ進む,ok,false,w24,
+12-fault1,13,机の上,Actions から Docker　右へ進む,ok,false,w72,
+12-fault1,14,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
+12-fault1,15,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
+12-fault1,16,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w60,
+12-fault1,17,机の上,Git から GitHub　左へ戻る,failed,false,w70,
+12-fault1,18,枠の中,12本のうち12本が、左へ戻らずに進む,ok,false,,server-2
 12-fault1,19,照合,部品・設定・線は、並べ替える前と同じ,ok,false,,server-2
 12-fault2,1,机の上,左端から、線に沿って仕事を追う,ok,false,,webui-1
 12-fault2,2,机の上,WebUI から NGINX　右へ進む,ok,false,w6,
@@ -870,7 +866,7 @@
 12-fault2,15,机の上,Dockerfile から OCI Image　右へ進む,ok,false,w63,
 12-fault2,16,机の上,Docker から OCI Image　右へ進む,ok,false,w59,
 12-fault2,17,机の上,Docker から Disk（写真入り）　右へ進む,ok,false,w60,
-12-fault2,18,枠の中,11本のうち11本が右へ進む,ok,false,,server-2
+12-fault2,18,枠の中,11本のうち11本が、左へ戻らずに進む,ok,false,,server-2
 12-fault2,19,照合,並べ替える前と、部品か設定か線が違う,failed,false,,server-2
 M01-start,1,予備機,店の外に、動く機械がない,failed,false,,vpc-22
 M01-reference,1,予備機,展示一式を取り出して起動,ok,true,w47,container-44
