@@ -491,10 +491,13 @@ function miniAnchor() {
   if (pad?.tray) { const t = view.L.trays.find((q) => q.root === pad.id), b = t || view.L.trays.flatMap((q) => q.bands).find((q) => q.id === pad.id); return b && [b.x + b.w / 2, b.y + b.h / 2, b.w, b.h]; }
   return sq(view.L.pos.get(pad?.id || ui.linkFrom || ui.selected));
 }
+// 何も動かさずに選択を外す。移動中は空いた所のタップが行き先になるので、決まった隅に逃げ道を置く
+function release() { cancelModes(); deselect(); render(); }
 function drawMini() {
   const box = $('mini'), list = $('pick'), i = ui.selected && S.inst[ui.selected];
   const on = ui.touch && !playing && (ui.carry || ui.pad || ui.linkKind || (i && !ui.card));
-  box.hidden = !on || !!ui.linkKind; list.hidden = !(on && ui.linkKind);
+  box.hidden = !on || !!ui.linkKind; $('free').hidden = box.hidden || !!(ui.carry && !ui.carry.id);   // 棚から取った部品には「やめる」がある
+  list.hidden = !(on && ui.linkKind);
   if (!on) return;
   const off = () => { const id = ui.selected || ui.pad?.id; cancelModes(); if (id && S.inst[id]) ui.selected = id; render(); };
   // 押すと入り、相手や行き先を押すと切れる。もう一度押しても切れる
@@ -515,7 +518,7 @@ function drawMini() {
       push('くわしく', 'dots', () => { ui.card = true; render(); bringIn([i.id]); })];
   }
   box.replaceChildren(...kids.filter(Boolean));
-  if (ui.linkKind) list.replaceChildren(link(ui.linkKind, true), el('span', { textContent: ui.candidates.size ? `${nameOf(S.inst[ui.linkFrom])}からつなぐ相手。ここでも選べます` : 'つなげる相手が、まだ机にありません' }), ...[...ui.candidates].map((c) => { const b = btn('', () => finishLink(c), 'mini'); b.append(el('span', { className: 'face' }, img(S.inst[c].part)), fullName(S.inst[c])); return b; }));
+  if (ui.linkKind) list.replaceChildren(link(ui.linkKind, true), push('選択を外す', 'cut', release, { className: 'push free' }), el('span', { textContent: ui.candidates.size ? `${nameOf(S.inst[ui.linkFrom])}からつなぐ相手。ここでも選べます` : 'つなげる相手が、まだ机にありません' }), ...[...ui.candidates].map((c) => { const b = btn('', () => finishLink(c), 'mini'); b.append(el('span', { className: 'face' }, img(S.inst[c].part)), fullName(S.inst[c])); return b; }));
   placeMini();
 }
 function placeMini() {
@@ -525,12 +528,13 @@ function placeMini() {
   if (!p) { box.hidden = true; return; }
   const [x, top] = view.toScreen(p[0], p[1] - p[3] / 2), [right, low] = view.toScreen(p[0] + p[2] / 2, p[1] + p[3] / 2), left = 2 * x - right, [w, h] = [box.offsetWidth, box.offsetHeight], mid = (top + low - h) / 2;
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), others = [...view.L.pos].filter(([id]) => id !== ui.selected).map(([, q]) => [...view.toScreen(q[0], q[1]), (q[2] * view.cell) / 2]);
+  const f = $('free'), free = [f.offsetLeft, f.offsetLeft + f.offsetWidth, f.offsetTop, f.offsetTop + f.offsetHeight];
   // 下、上、右、左のうち、ほかの部品にも相手自身にもかからない所を選ぶ
   let best = null;
   for (const [ax, ay] of [[x - w / 2, low + 8], [x - w / 2, top - h - 10], [right + 8, mid], [left - w - 8, mid]]) {
     const q = [clamp(ax, 6, view.W - w - 6), clamp(ay, 6, view.H - h - 6 - ($('pick').hidden ? 0 : $('pick').offsetHeight + 6))];
     const lap = (l, r, u, d) => Math.max(0, Math.min(q[0] + w, r) - Math.max(q[0], l)) * Math.max(0, Math.min(q[1] + h, d) - Math.max(q[1], u));
-    const cost = lap(left, right, top, low) * 3 + others.reduce((n, [cx, cy, r]) => n + lap(cx - r, cx + r, cy - r, cy + r), 0);
+    const cost = (lap(left, right, top, low) + lap(...free)) * 3 + others.reduce((n, [cx, cy, r]) => n + lap(cx - r, cx + r, cy - r, cy + r), 0);
     if (!best || cost < best.cost) best = { cost, q };
   }
   box.style.transform = `translate(${Math.round(best.q[0])}px,${Math.round(best.q[1])}px)`;
@@ -1172,6 +1176,8 @@ async function boot() {
   const hand = (touch) => { ui.touch = touch; document.body.classList.toggle('touch', touch); };
   hand(ui.touch);
   addEventListener('pointerdown', (e) => { const t = e.pointerType === 'touch'; if (t !== ui.touch) { hand(t); if (!t) ui.pad = null; } }, true);
+  $('free').replaceChildren(...push('選択を外す', 'cut', release).childNodes);
+  $('free').onclick = release;
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
   $('ask').onclick = askAI;
   $('run').onclick = run;
