@@ -80,7 +80,10 @@ const RUN = {
         m.say('空のデータベースへ控えから復元', { at: rest[0] });
         m.say(`復元後の一覧${back.length}件`, { at: db.id });
       } else m.bad('戻せる控えがない', { at: db.id });
-      why = copied
+      // Diskのファイルを直に写そうとした人には、そのわけを返す
+      const raw = m.part('backup').find((i) => m.running(i) && m.outs(i.id, 'data').some((o) => o.to.part === 'disk') && !m.outs(i.id, 'data').some((o) => ['postgres', 'mysql'].includes(o.to.part)));
+      why = raw ? { symptom: '動いている台帳のファイルをそのまま写しても、そろった控えにならない', where: '控えの中身を、どの部品から受け取るか', part: `Backup から ${m.label(db)} へ、物の線`, id: raw.id }
+        : copied
         ? { symptom: 'ディスクと一緒に控えも失われる', where: '控えを置いた媒体', part: 'Backup から別媒体の Disk へ、物の線', id: m.part('backup')[0]?.id }
         : { symptom: 'ディスクが壊れると元に戻せない', where: '控えの有無', part: 'Backup（データベースと別媒体へ、物の線）', id: db.id };
     }

@@ -196,8 +196,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 79,
-   "bytes": 29685,
-   "sha256": "2ef38f162dc62242b717de1216c8c2945a97093d27253673c8e825ce1051d5c5",
+   "bytes": 30120,
+   "sha256": "dc3f2eca761cfabfbb5b19716fb54fc6baddf1dbea8de058f09dd90a5c148a71",
    "description": "部品"
   },
   {
@@ -207,8 +207,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 79,
-   "bytes": 16725,
-   "sha256": "fd08d54bc57e16380a00960f192f5f23d40ae4cf90e218acf741f5bd26f26d46",
+   "bytes": 17160,
+   "sha256": "d8a5824a0a1cd36ca7540ee6f506b2079c51642620ced28bb17cc3200980db2b",
    "description": "部品"
   },
   {

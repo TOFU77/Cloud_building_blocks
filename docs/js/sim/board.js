@@ -112,6 +112,8 @@ export function canLink(s, kind, from, to) {
   if (!(spec(b.part).in || []).includes(kind)) {
     const why = b.part === 'linux' ? 'Linuxは通信の中継点ではありません。機械か、返事をするソフトへつなぎます'
       : b.part === 'disk' ? 'ディスクは通信に返事をしません。読むソフトから「物」の線を引きます'
+      : b.part === 'backup' && kind === 'request' ? 'Backupは、毎晩決まった時刻に自分から動きます。動かすための線は要りません'
+      : b.part === 'fluent' && kind === 'request' ? 'Fluent Bitは、機械が動いている間、記録を送り続けます。動かすための線は要りません'
       : `相手に${KINDS[kind].name}の受け口がありません`;
     return { ok: false, why };
   }

@@ -263,10 +263,14 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 @media (max-width: 999px) { .bottom { justify-content: space-between; } .event, #hist { display: none; } }
 
 /* 手紙・注文一覧 */
-dialog { color: inherit; background: var(--navy); border: 3px solid var(--violet); border-radius: 5px; padding: 22px 26px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: auto; }
+dialog { color: inherit; background: var(--navy); border: 3px solid var(--violet); border-radius: 5px; padding: 0; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow: hidden; }
+dialog[open] { display: flex; }
+.page { flex: 1; min-width: 0; padding: 22px 26px; overflow: auto; outline: none; overscroll-behavior: contain; }
+.premise li { padding: 3px 0 3px 18px; position: relative; } .premise li::before { content: ''; position: absolute; left: 3px; top: 15px; width: 7px; height: 7px; background: var(--mint); }
+.faq p { margin: 4px 0 8px; }
 dialog::backdrop { background: rgb(3 3 75 / .72); }
 dialog h2 { padding-right: 26px; font-size: 26px; font-weight: 700; line-height: 1.3; }
-dialog .close { position: absolute; right: 12px; top: 12px; }
+dialog .close { position: absolute; right: 12px; top: 12px; z-index: 1; background: var(--navy); }
 /* 台紙。clement8 の絵を九つに分けて伸ばす */
 .letter, .ask, .hint, .exp { color: var(--navy); border: 14px solid transparent; border-image: var(--sheet) var(--cut, 14) fill / 14px round; }
 .letter { --sheet: url(../assets/kit/panel-letter.webp); position: relative; padding: 14px 10px 6px; margin: 26px 0 14px; font-size: 18px; line-height: 1.8; }
@@ -320,6 +324,6 @@ input[type=range] { width: 100%; accent-color: var(--yellow); }
   #inspector, #result { left: 8px; right: 8px; width: auto; top: auto; bottom: 8px; max-height: 52%; }
   #inspector .head { grid-template-columns: 64px 1fr 32px; }
   #inspector .head img { width: 64px; height: 64px; }
-  dialog { padding: 18px 16px; }
+  .page { padding: 18px 16px; }
   .letter { font-size: 16px; padding: 12px 4px 2px; }
 }

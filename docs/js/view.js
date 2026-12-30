@@ -393,7 +393,8 @@ export class BoardView {
     await new Promise((done) => {
       const step = (t) => {
         const f = Math.min(1, (t - t0) / dur);
-        put(where(f * len));
+        const at = where(f * len);
+        put(at); this.chase(at);
         this.draw();
         if (f < 1 && alive()) requestAnimationFrame(step); else done();
       };
@@ -427,6 +428,7 @@ export class BoardView {
     this.hooks.onView?.(this.zoom);
   }
   setZoom(z, px = this.W / 2, py = this.H / 2) {
+    this.tracking = false;
     const before = this.toBoard(px, py);
     this.zoom = Math.min(1.6, Math.max(this.fitZoom < 0.38 ? this.fitZoom : 0.38, z));
     const after = this.toBoard(px, py);
@@ -438,6 +440,49 @@ export class BoardView {
     this.fitZoom = Math.min(this.W / (COLS + 1.2) / c, this.H / (ROWS + 1.2) / c);
     this.center = [COLS / 2, ROWS / 2];
     this.setZoom(this.fitZoom);
+  }
+  // ---- 試験中のカメラ ----
+  // 起きていることが画面の外なら、そこまで送る。手で盤を動かしたら、その試験の間は追わない
+  // ids がまとめて入るなら全部を、入らなければ先頭を映す
+  async follow(ids, alive) {
+    if (!this.tracking) return;
+    const ps = ids.map((i) => this.L.pos.get(shown(this.state, this.L, i))).filter(Boolean);
+    if (!ps.length) return;
+    const span = (k) => Math.max(...ps.map((p) => p[k])) - Math.min(...ps.map((p) => p[k])), c = this.cell;
+    const all = span(0) + 2 < this.W / c && span(1) + 2 < this.H / c;
+    const to = this.keepIn(all ? ps : [ps[0]], 1), from = [...this.center];
+    if (Math.hypot(to[0] - from[0], to[1] - from[1]) < 0.05) return;
+    const t0 = performance.now(), dur = this.reduced.matches ? 0 : 320;
+    await new Promise((done) => {
+      const step = (t) => {
+        const f = dur ? Math.min(1, Math.max(0, (t - t0) / dur)) : 1, e = f * f * (3 - 2 * f);
+        if (!this.tracking || !alive()) { done(); return; }
+        this.center = [from[0] + (to[0] - from[0]) * e, from[1] + (to[1] - from[1]) * e];
+        this.move();
+        if (f < 1) requestAnimationFrame(step); else done();
+      };
+      requestAnimationFrame(step);
+    });
+  }
+  // 点が縁から m マスより内に入る、いちばん近い中心
+  keepIn(ps, m) {
+    return [this.W, this.H].map((size, k) => {
+      const half = Math.max(0, size / 2 / this.cell - m), lo = Math.min(...ps.map((p) => p[k])), hi = Math.max(...ps.map((p) => p[k]));
+      return Math.max(hi - half, Math.min(lo + half, this.center[k]));
+    });
+  }
+  chase(p) {
+    if (!this.tracking) return;
+    const to = this.keepIn([p], Math.min(2.2, this.W / this.cell / 4));
+    if (to[0] === this.center[0] && to[1] === this.center[1]) return;
+    this.center = [this.center[0] + (to[0] - this.center[0]) * 0.14, this.center[1] + (to[1] - this.center[1]) * 0.14];
+    this.move();
+  }
+  // 全部を映すのに要る拡大率
+  needs(ids) {
+    const ps = ids.map((i) => this.L.box.get(i)).filter(Boolean), c1 = this.cell / this.zoom;
+    const w = (k) => Math.max(...ps.map((p) => p[k] + p[2] / 2)) - Math.min(...ps.map((p) => p[k] - p[2] / 2)) + 0.8;
+    return ps.length ? Math.min(this.W / w(0), this.H / w(1)) / c1 : 1;
   }
   // 使っている範囲が入るように寄せる。遠すぎるときだけ縮める
   reveal(ids, pad = { l: 0, r: 0, t: 0, b: 0 }) {
@@ -845,7 +890,7 @@ export class BoardView {
       clearTimeout(hold);
       const key = this.ui.fold && (press.block?.key || (press.id && this.state.inst[press.id].pos ? press.id : null));
       if (this.ui.fold && !key) { press.id = press.tray = null; }   // 開いた機械の中身は、詳しい盤で並べる
-      if (press.finger) { this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); return; }
+      if (press.finger) { this.tracking = false; this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); return; }
       if (key && !this.ui.linkKind && !this.carry && this.hooks.canDrag()) {
         const at = this.L.spots[key], [bx, bz] = this.toBoard(press.x, press.y);
         this.slide = { key, at, fix: { ...this.L.spots }, pointer: e.pointerId, dx: at[0] - bx, dz: at[1] - bz };
@@ -861,7 +906,7 @@ export class BoardView {
         press = null;
         this.host.classList.add('grabbing');
         this.pullTo(e);
-      } else { this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); }
+      } else { this.tracking = false; this.center = [press.c[0] - dx / this.cell, press.c[1] - dy / this.cell]; this.move(); }
     });
     const up = (e, cancel) => {
       live.delete(e.pointerId);

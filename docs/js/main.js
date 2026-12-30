@@ -803,13 +803,20 @@ async function run() {
   render(); drawResult();
   const was = eye();
   bringIn([...view.L.pos.keys()]);
-  if (view.zoom < 0.5 && was.zoom > view.zoom) look(was);   // 大きな机は、結果をよけるためだけに縮めない
+  if (view.zoom < 0.5 && was.zoom > view.zoom) {   // 大きな机は、結果をよけるためだけに縮めない
+    look(was);
+    const sick = [result, ...(result.past || [])].flatMap((r) => r.checks).find((c) => !c.ok)?.fail?.id, last = sick || result.log.findLast((e) => e.at)?.at;
+    if (!wide() && S.inst[last]) bringIn([last]);
+  }
 }
 async function play(log) {
   const me = (playing = { skip: false, stop: false });
   const alive = () => !me.skip && !me.stop;
   $('run').textContent = 'とばす';
-  view.reveal([...view.L.pos.keys()]);
+  // 狭い画面で全部を映すと絵が読めないときは、読める大きさのまま、動いている所を追う
+  const every = [...view.L.pos.keys()];
+  if (wide() || view.needs(every) >= 0.5) view.reveal(every); else if (view.zoom < 0.5) view.setZoom(0.5);
+  view.tracking = true;
   const wait = (ms) => new Promise((r) => { const t0 = performance.now(); const f = () => (alive() && performance.now() - t0 < ms ? setTimeout(f, 40) : r()); f(); });
   for (let k = 0; k < log.length && alive(); k++) {
     const e = log[k];
@@ -817,9 +824,11 @@ async function play(log) {
     const links = e.via.map((id) => S.links.find((l) => l.id === id)).filter(Boolean);
     const pulse = e.at && S.inst[e.at] ? e.at : null, bad = !e.ok && !e.soft;
     if (pulse !== ui.pulse || ui.pulseBad !== bad || ui.path) { Object.assign(ui, { pulse, pulseBad: bad }); render(); }
-    for (const l of links) await view.flow(l.id, { rev: e.rev, ok: e.ok, fwd: e.fwd, bad }, alive);
+    if (!links.length && pulse) await view.follow([pulse], alive);
+    for (const l of links) { await view.follow(e.rev ? [l.to, l.from] : [l.from, l.to], alive); await view.flow(l.id, { rev: e.rev, ok: e.ok, fwd: e.fwd, bad }, alive); }
     await wait(links.length ? 120 : 620);
   }
+  view.tracking = false;
   if (playing === me) playing = null;
   $('run').textContent = '▶ RUN';
   logAt = log.length - 1;
@@ -861,7 +870,7 @@ function drawResult() {
   if (exp) body.push(el('div', { className: 'row' }, btn('元の机に戻す', endExp, 'go')));
   else if (r.pass && !D.lab.on) body.push(el('div', { className: 'row' }, btn(D.delivered[D.order] ? 'この机で納品し直す' : '納品する', deliver, 'go')));
   box.replaceChildren(...body.filter(Boolean));
-  box.hidden = false;
+  if (box.hidden) { box.hidden = false; box.scrollTop = 0; }
 }
 
 // 移行の前と後の、費用と性能
@@ -892,6 +901,7 @@ async function afterDelivery() {
   dialog(
     el('h2', { textContent: `「${o.title}」を納品した` }),
     el('div', { className: 'ask' }, el('h3', { textContent: 'この教材から、あなたへの問い' }), el('p', { textContent: o.reflection })),
+    ...(faq(o, 'この注文で迷いやすいところ') || []),
     a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: /^\d|M05|M07|M12/.test(o.id) ? '別解' : '別解（考え方の紹介。この机の試験では試せません）' }), el('dd', { textContent: a.alternative }))),
     a && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
     a && el('div', { className: 'keys' }, a.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
@@ -933,6 +943,8 @@ function goLab(v) {
 // ---- 注文の手紙 ----
 // 依頼主から、作業台の前の人へ。宛名と差出人を必ず付ける
 const letter = (text, client, sender) => el('div', { className: 'letter' }, el('p', { className: 'to', textContent: 'システム係のあなたへ' }), el('p', { textContent: text }), el('footer', { textContent: `${client}　${sender}より` }));
+// 出題者からの補足。迷いやすいところは、読みたい人だけが開く
+const faq = (o, title) => (o.faq || []).length > 0 && [el('h3', { textContent: title }), ...o.faq.map((x) => el('details', { className: 'faq' }, el('summary', { textContent: x.about }), ...x.text.map((t) => el('p', { textContent: t }))))];
 // 線の見分け方。その注文までに出てくる種類だけを見せ、新しい種類が出る注文では開いておく
 function lineGuide(o) {
   const all = Object.entries(LOOKS).filter(([, x]) => x.since <= o), fresh = o > '01' && all.some(([, x]) => x.since === o);
@@ -946,10 +958,12 @@ function orderDialog() {
   dialog(
     el('h2', { textContent: `注文${o.id}　${o.title}` }),
     letter(o.message, o.client, o.sender),
+    o.premise && el('h3', { textContent: '出題者からの補足' }), o.premise && el('ul', { className: 'premise' }, o.premise.map((t) => el('li', { textContent: t }))),
     lineGuide(o.id),
     o.advice && el('h3', { textContent: '並べ方のこつ' }), o.advice && el('ol', { className: 'tips' }, o.advice.map((t) => el('li', { textContent: t }))),
     el('h3', { textContent: 'RUNを押すと教材が行う試験' }), el('p', { textContent: o.trial }),
     el('h3', { textContent: `${o.sender}に引き渡せる条件` }), el('ul', { className: 'crit' }, o.criteria.map((c) => el('li', { textContent: c }))),
+    ...(faq(o, '迷ったときに開く手がかり') || []),
     el('div', { className: 'row' }, btn('作業台へ', shut, 'go'),
       S.model ? btn('自分の机に戻す', () => { shut(); ownDesk(); }) : btn('模範解答を見る', () => { shut(); showModel(); }, 'mini', { title: '机を模範解答に入れ替えます。自分の机には、いつでも戻せます' }),
       D.delivered[o.id] && btn('納品後の記録', () => { shut(); afterDelivery(); }, 'line'),
@@ -1124,10 +1138,14 @@ function keepHistory(on) {
 }
 function dialog(...kids) {
   const d = $('dialog');
-  d.replaceChildren(btn('×', shut, 'close', { 'aria-label': '閉じる' }), ...kids.filter(Boolean));
+  // 前の画面で送った位置や、指を離したあとの滑りを持ち越さないよう、送る箱ごと作り直す
+  const page = el('div', { className: 'page', tabIndex: -1 }, ...kids.filter(Boolean));
+  d.replaceChildren(btn('×', shut, 'close', { 'aria-label': '閉じる' }), page);
   if (!d.open) d.showModal();
-  d.scrollTop = 0;
-  (d.querySelector('.go') || d.querySelector('.close')).focus({ preventScroll: true });
+  scrollTo(0, 0);
+  // 下のほうのボタンに合わせると、そこまで送る端末がある。指のときは先頭に合わせる
+  (ui.touch ? page : d.querySelector('.go') || d.querySelector('.close')).focus({ preventScroll: true });
+  page.scrollTop = 0;
 }
 const shut = () => $('dialog').close();
 

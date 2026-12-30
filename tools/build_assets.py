@@ -25,11 +25,14 @@ def data():
     })
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
     tidy = json.loads((ROOT / "tools" / "seiton.json").read_text("utf8"))   # 欠番だった12番
+    extra = json.loads((ROOT / "tools" / "hosoku.json").read_text("utf8"))["orders"]   # 出題者からの補足
     for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
         if n == "orders":   # 応用編は別の資料にある
             d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"]
             d["orders"].insert([o["id"] for o in d["orders"]].index("11") + 1, tidy["order"])
+            for o in d["orders"]:
+                o.update(extra.get(o["id"], {}))
         if n == "answers":
             d["answers"].insert([a["id"] for a in d["answers"]].index("11") + 1, tidy["answer"])
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")

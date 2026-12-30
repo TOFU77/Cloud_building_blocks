@@ -161,7 +161,9 @@ export const LATER = {
       let time = null, count = null, sheets = 0, note = a.fail;
       if (!note && !m.access.length) {
         m.bad('お客さんが見た記録が、どこにも残っていない', { at: web?.id });
-        note = why('報告のもとになる記録がない', '配信ソフトが閲覧を書き残す先', `${web ? m.label(web) : '配信ソフト'} から、Linuxに載せた Log Store へ、物の線`, web?.id);
+        const app = m.part('app').find((i) => m.outs(i.id, 'data').some((o) => o.to.part === 'logs'));
+        note = app ? why('写真だけを見たお客さんの閲覧が、記録に残らない', '写真だけの要求が、どの部品まで届くか', `${web ? m.label(web) : '配信ソフト'} から Log Store へ、物の線。写真だけの要求は、App Logic まで届きません`, web?.id)
+          : why('報告のもとになる記録がない', '配信ソフトが閲覧を書き残す先', `${web ? m.label(web) : '配信ソフト'} から、Linuxに載せた Log Store へ、物の線`, web?.id);
       }
       if (!cron) {
         m.clock = '06:00';
@@ -223,7 +225,11 @@ export const LATER = {
         m.say('記録を展示機のLog Storeから読む', { via: [src.link.id], kind: 'request' });
         m.say(`別の機械のLog Storeへ${lines}件送る`, { via: [dst.link.id], kind: 'request' });
         if (!lines) lost = why('送る記録が1件もない', '配信ソフトが書く記録と、Fluent Bitが読む記録', '同じ Log Store を使う線', f.id);
-      } else m.bad('直前の記録は、展示機の中にしかない', { at: f?.id || shop.id });
+      } else {
+        m.bad('直前の記録は、展示機の中にしかない', { at: f?.id || shop.id });
+        if (f && m.outs(f.id, 'data').some((o) => o.to.part === 'disk')) lost = why('送った記録を、受け取って整理する部品がない', '記録の届け先', '監視機の Linux に載せた Log Store。Disk は、別の機械から届く記録を受け取れません', f.id);
+        else if (!f && m.part('fluent').some((i) => m.running(i))) lost = why('記録を送り出す部品が、展示機の外にいる', 'Fluent Bit が動いている機械', '展示機の Linux に載せた Fluent Bit', m.part('fluent')[0].id);
+      }
 
       m.clock = '03:00:00';
       m.bad('展示機が止まる', { at: shop.id, soft: true });
@@ -366,6 +372,7 @@ export const LATER = {
         m.say('原稿をGitHubに届ける', { via: [push.link.id], kind: 'request' });
         m.bad(far ? 'GitHubの実行機から、店の中の機械には届かない' : m.running(ci) ? '公開する先がつながっていない' : `${m.label(ci)}を動かす機械がない`, { at: ci.id });
         note = far ? why('テストは終わったのに、公開されない', '公開の仕事を動かす機械から、店の機械に届くか', `実行機のLinuxに載せた ${m.label(ci)}`, ci.id)
+          : m.running(ci) && m.outs(ci.id, 'request').some((o) => ['nginx', 'apache'].includes(o.to.part)) ? why('配信ソフトに渡しても、表示するプログラムは古いまま', '合格した OCI Image を、丸ごと入れ替えられる部品', `${m.label(ci)} から、予備機の Docker へ、通信の線`, ci.id)
           : m.running(ci) ? why('テストは終わったのに、公開されない', '公開の仕事が、できた物を渡す相手', `${m.label(ci)} から Docker へ、通信の線`, ci.id)
           : why('公開の仕事が、動き出さない', '公開の仕事を動かす機械', `実行機のLinuxに載せた ${m.label(ci)}`, ci.id);
       } else {
