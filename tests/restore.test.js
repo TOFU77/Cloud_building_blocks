@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { list, clone, link, add } from '../docs/js/sim/board.js';
+import { plan, swap } from '../docs/js/sim/swap.js';
+import { lost, putBack } from '../docs/js/sim/restore.js';
+import { runOrder, PLAYABLE } from '../docs/js/sim/trials.js';
+import { startOf } from '../docs/js/sim/scenes.js';
+import { SPEC, levelOf } from '../docs/js/sim/parts.js';
+import { NAMES } from '../docs/js/names.js';
+import { example } from './helpers.js';
+
+const one = (s, part) => list(s).find((i) => i.part === part);
+const M07 = () => startOf('M07', example('M06'));
+
+test('注文M07でRabbitMQを置換すると、失った線を名指しし、戻せば合格する', () => {
+  for (const to of ['queue', 'mq']) {
+    const base = M07(), s = clone(base), old = one(s, 'rabbit').id;
+    swap(s, old, to, plan(s, old, to, levelOf('M07')).lines.filter((l) => l.ok).map((l) => l.id));
+    assert.equal(runOrder('M07', s).pass, false);
+    const what = lost('M07', s, base);
+    assert.equal(s.inst[what.link.from].part, 'worker');
+    assert.equal(s.inst[what.link.to].part, 'rabbit');
+    assert.ok(runOrder('M07', putBack(s, base, what)).pass, to);
+  }
+});
+
+test('RabbitMQを棚に戻してしまったときは、部品と線をまとめて戻す', () => {
+  const base = M07(), s = clone(base), old = one(s, 'rabbit').id;
+  swap(s, old, 'queue', plan(s, old, 'queue', levelOf('M07')).lines.filter((l) => l.ok).map((l) => l.id));
+  s.links = s.links.filter((l) => l.from !== old && l.to !== old); delete s.inst[old];
+  const what = lost('M07', s, base);
+  assert.equal(what.part, old);
+  assert.ok(runOrder('M07', putBack(s, base, what)).pass);
+});
+
+test('失った物が原因でない不合格では、何も言わない', () => {
+  let prev = null;
+  for (const o of PLAYABLE) {
+    const base = startOf(o, prev && clone(prev));
+    assert.equal(lost(o, clone(base), base), null, o);   // 始まりの机のまま
+    prev = example(o);
+    assert.equal(lost(o, clone(prev), base), null, o);   // 合格した机
+  }
+});
+
+test('机に出る部品には、正式名称と一言の役目がある', () => {
+  assert.deepEqual(Object.keys(NAMES).sort(), Object.keys(SPEC).sort());
+  for (const [id, x] of Object.entries(NAMES)) assert.ok(x.full && x.gloss && !/。/.test(x.gloss) && (!x.note || /。$/.test(x.note)), id);
+});

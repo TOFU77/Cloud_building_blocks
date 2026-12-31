@@ -5,11 +5,13 @@ import { poster } from './share.js';
 import { spec, cfgAt, KINDS, mountHint, levelOf, sizeOf } from './sim/parts.js';
 import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
+import { NAMES } from './names.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
 import { LOOKS, lineOf, wireOf } from './sim/wires.js';
 import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
+import { lost, putBack } from './sim/restore.js';
 import { presetsFor, placePreset } from './sim/presets.js';
 import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } from './sim/scenes.js';
 
@@ -23,6 +25,7 @@ const el = (tag, props = {}, ...kids) => {
 const btn = (text, onclick, className = 'mini', more = {}) => el('button', { type: 'button', textContent: text, onclick, className, ...more });
 // 押すボタンの絵。文字と同じ色で描く
 const ICON = {
+  undo: 'M6 3L2 7l4 4M2 7h8a4 4 0 0 1 0 7H7',
   plug: 'M3 8h5M8 4v8h3a4 4 0 0 0 0-8zM15 8h-1', cut: 'M4 4l8 8M12 4l-8 8', move: 'M8 1v14M1 8h14M8 1L6 3M8 1l2 2M8 15l-2-2M8 15l2-2M1 8l2-2M1 8l2 2M15 8l-2-2M15 8l-2 2',
   dots: 'M3 8h.1M8 8h.1M13 8h.1', left: 'M10 3L5 8l5 5', right: 'M6 3l5 5-5 5', up: 'M3 10l5-5 5 5', down: 'M3 6l5 5 5-5', ok: 'M3 9l3 3 7-8', out: 'M9 3h4v4M13 3L7 9M6 4H3v9h9v-3',
   swap: 'M2 5h11l-3-3M14 11H3l3 3', eye: 'M2 12c0-5 12 1 12-8M2 12l2-2M2 12l2 2', shelf: 'M2 13h12M8 2v7M8 9L5 6M8 9l3-3', bulb: 'M6 13h4M5 9a4 4 0 1 1 6 0c-1 1-1 1-1 2H6c0-1 0-1-1-2z', list: 'M3 4h10M3 8h10M3 12h7', play: 'M4 3l9 5-9 5z', back: 'M3 7h7a3 3 0 0 1 0 6H6M3 7l3-3M3 7l3 3',
@@ -300,7 +303,7 @@ function swapDialog(id, part = null) {
   if (!part) {
     const list = swapsFor(old);
     if (list.length === 1) { swapDialog(id, list[0]); return; }
-    dialog(el('h2', { textContent: `${name}の仕事を、どれに任せるか` }), el('ul', { className: 'members' }, list.map((p) => el('li', {}, el('img', { src: PARTS.get(p).texture, alt: '' }), el('div', {}, el('b', { textContent: PARTS.get(p).name }), el('p', { className: 'sub', textContent: ROLE[p] || '' })), btn('選ぶ', () => swapDialog(id, p), 'line')))));
+    dialog(el('h2', { textContent: `${name}の仕事を、どれに任せるか` }), el('ul', { className: 'members' }, list.map((p) => el('li', {}, el('img', { src: PARTS.get(p).texture, alt: '' }), el('div', {}, el('b', { textContent: PARTS.get(p).name }), fullOf(p) && el('p', { className: 'full', lang: 'en', textContent: fullOf(p) }), el('p', { className: 'sub', textContent: ROLE[p] || '' })), btn('選ぶ', () => swapDialog(id, p), 'line')))));
     return;
   }
   const p = plan(S, id, part, levelOf(D.order)), to = PARTS.get(part).name, take = new Set(p.lines.filter((l) => l.ok).map((l) => l.id));
@@ -505,7 +508,7 @@ function drawMini() {
   const link = (k, live) => toggle('plug', `${portsOf(S.inst[ui.linkFrom || i.id]).length > 1 ? KINDS[k].name + 'の' : ''}接続先をタップ`, live, () => startLink(i.id, k), { 'data-kind': k });
   const move = (live, fn) => toggle('move', '移動先をタップ', live, fn);
   let kids;
-  if (ui.carry && !ui.carry.id) kids = [btn(ui.carry.check?.host ? 'ここに載せる' : 'ここに置く', () => dropCarry(ui.carry.target), 'go'), push('やめる', 'cut', off)];
+  if (ui.carry && !ui.carry.id) kids = [el('p', { className: 'what' }, el('b', { textContent: PARTS.get(ui.carry.part).name }), NAMES[ui.carry.part]?.gloss || ''), btn(ui.carry.check?.host ? 'ここに載せる' : 'ここに置く', () => dropCarry(ui.carry.target), 'go'), push('やめる', 'cut', off)];
   else if (ui.carry) kids = [move(true)];
   else if (ui.linkKind) kids = [];   // 相手を隠さないよう、入り切りは下の候補の欄に出す
   else if (ui.pad) {
@@ -582,10 +585,12 @@ function drawInspector() {
     el('div', { className: 'head' },
       el('button', { type: 'button', title: '絵を大きく見る', onclick: () => enlarge(i.id) }, el('img', { src: p.texture, alt: '' })),
       el('div', {}, el('h2', { textContent: p.name }),
-        el('p', { className: 'sub', textContent: i.tag || p.group }),
+        fullOf(i.part) && el('p', { className: 'full', lang: 'en', textContent: fullOf(i.part) }),
+        el('p', { className: 'sub', textContent: [i.tag, NAMES[i.part]?.gloss || p.group].filter(Boolean).join('　') }),
         ['server', 'ec2'].includes(i.part) && !i.tag && (D.lab.on || D.order < 'E') && el('p', { className: 'sub', textContent: '住所 192.168.0.10' })),
       btn('×', () => { if (ui.touch) ui.card = false; else deselect(); render(); }, 'close', { 'aria-label': '小窓を閉じる' })),
     el('p', { className: 'lesson', textContent: ROLE[i.part] || p.lesson }),
+    trivia(i.part) && el('p', { className: 'sub', textContent: trivia(i.part) }),
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
@@ -636,9 +641,37 @@ function drawInspector() {
   box.scrollTop = top;
   if (act) box.querySelector(`[data-act="${act}"]`)?.focus({ preventScroll: true });
 }
+// ---- 正式名称と役目 ----
+// 正式名称。見出しと同じ名前なら出さない
+const fullOf = (part) => { const f = NAMES[part]?.full; return f && f !== PARTS.get(part).name ? f : ''; };
+const trivia = (part) => { const x = NAMES[part] || {}; return [x.note, x.port && `標準のポート番号は、${x.port}です。`].filter(Boolean).join(''); };
+let tipTimer = 0, tipFor = null;
+function hideTip() { clearTimeout(tipTimer); tipFor = null; $('tip').hidden = true; }
+// 部品にマウスを載せて少し待つと、横に出る。key は同じ部品の上で動いている間は変わらない目印、box は部品の四角
+function askTip(key, part, box) {
+  if (key === tipFor) return;
+  const open = !$('tip').hidden;
+  hideTip(); tipFor = key;
+  tipTimer = setTimeout(() => {
+    const t = $('tip'), p = PARTS.get(part), r = box();
+    if (!r) return;
+    t.replaceChildren(...[el('b', { textContent: p.name }), fullOf(part) && el('span', { className: 'full', lang: 'en', textContent: fullOf(part) }), el('em', { textContent: NAMES[part]?.gloss || '' }), el('p', { textContent: ROLE[part] || p.lesson }), trivia(part) && el('p', { className: 'sub', textContent: trivia(part) }), key[0] === '#' && spec(part).mount && el('p', { className: 'sub', textContent: mountHint(part) })].filter(Boolean));
+    t.hidden = false;
+    const w = t.offsetWidth, h = t.offsetHeight, x = r.right + 12 + w < innerWidth - 6 ? r.right + 12 : r.left - 12 - w;
+    t.style.transform = `translate(${Math.round(Math.max(6, x))}px,${Math.round(Math.max(6, Math.min(innerHeight - h - 6, r.top - 6)))}px)`;
+  }, open ? 60 : 450);   // 続けて見比べるときは、待たせない
+}
+function pointTip(e) {
+  if (e.pointerType !== 'mouse' || e.buttons || ui.carry || ui.linkKind || view.drag || $('dialog').open) { hideTip(); return; }
+  const g = e.target.closest?.('#shelf [data-part]');
+  if (g) { askTip(`#${g.dataset.part}`, g.dataset.part, () => { const r = g.isConnected && g.getBoundingClientRect(); return r && { left: r.left, top: r.top, right: $('shelf').getBoundingClientRect().right }; }); return; }
+  const id = e.target.closest?.('#board') && !e.target.closest('.no-board,button:not(.key)') && view.hit(...view.local(e));
+  if (!id || !S.inst[id]) { hideTip(); return; }
+  askTip(id, S.inst[id].part, () => $('overlay').querySelector(`.key[data-key="${id}"]`)?.getBoundingClientRect());
+}
 function enlarge(id) {
   const p = PARTS.get(S.inst[id].part);
-  dialog(el('img', { className: 'big', src: p.texture, alt: '' }), el('h2', { textContent: p.name }), el('p', { textContent: ROLE[p.id] || p.lesson }), el('p', { className: 'sub', textContent: p.lesson }));
+  dialog(el('img', { className: 'big', src: p.texture, alt: '' }), el('h2', { textContent: p.name }), fullOf(p.id) && el('p', { className: 'full', lang: 'en', textContent: fullOf(p.id) }), el('p', { textContent: ROLE[p.id] || p.lesson }), el('p', { className: 'sub', textContent: trivia(p.id) || p.lesson }));
 }
 
 // ---- 部品棚 ----
@@ -703,7 +736,7 @@ function carryable(b, parts, onTake, onPress) {
 }
 function good(part) {
   const p = PARTS.get(part);
-  return carryable(el('button', { type: 'button', title: `${p.name}。${mountHint(part)}`, 'aria-label': `${p.name}を取る` }, img(part)), [part], (m) => view.grab(part, null, m), () => startCarry(part));
+  return carryable(el('button', { type: 'button', 'data-part': part, 'aria-label': `${p.name}を取る` }, img(part)), [part], (m) => view.grab(part, null, m), () => startCarry(part));
 }
 // 組は、押せば中身を確かめてから、盤まで運べばその場所に置く
 function setCard(p) {
@@ -861,9 +894,12 @@ function drawResult() {
   ];
   if (r.past?.length) body.push(el('p', { className: badPast.length ? 'ng-text' : 'sub', textContent: badPast.length ? `前の注文で動いていたもの（${badPast.map((p) => p.order).join('、')}）が止まっています。` : `注文${r.past.map((p) => p.order).join('・')}の仕事も続いています。` }));
   if (fail && !r.pass) {
+    const gone = hint && !D.lab.on && !exp && !S.model ? missing() : null;
     const steps = [['起きていること', fail.symptom], ['調べる場所', fail.where], ['関係する部品', fail.part]];
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
+    if (hint && gone) body.push(el('div', { className: 'hint' }, el('small', { textContent: 'はじめの机との違い' }), gone.text));
     body.push(el('div', { className: 'row' },
+      hint && gone && push(gone.label, 'undo', () => { change((s) => putBack(s, D.starts[D.order], gone.what)); event(`${gone.name}を元に戻した`); }),
       hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id, true, true)),
       !D.lab.on && SHELF[D.order].length > 0 && $('shelf').hidden && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
       late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
@@ -875,6 +911,15 @@ function drawResult() {
   else if (r.pass && !D.lab.on) body.push(el('div', { className: 'row' }, btn(D.delivered[D.order] ? 'この机で納品し直す' : '納品する', deliver, 'go')));
   box.replaceChildren(...body.filter(Boolean));
   if (box.hidden) { box.hidden = false; box.scrollTop = 0; }
+}
+
+// 注文の始まりにあった物を片づけたり、線を移したりしたのが不合格の原因なら、それを名指しする
+function missing() {
+  const base = D.starts[D.order], what = lost(D.order, S, base);
+  if (!what) return null;
+  const id = what.part, name = what.link ? `${fullName(S.inst[what.link.from])} から ${fullName(S.inst[what.link.to])} への線` : nameOf(base.inst[id]);
+  return { what, name, label: what.link ? '元の線を戻す' : `${name}を戻す`,
+    text: `注文の始まりにあった「${name}」が、今の机にありません。下のボタンで、それだけを戻せます。${undo.length ? '「戻す」を続けて押すと、一手ずつ前の机に戻ります。' : ''}` };
 }
 
 // 移行の前と後の、費用と性能
@@ -1178,6 +1223,9 @@ async function boot() {
   addEventListener('pointerdown', (e) => { const t = e.pointerType === 'touch'; if (t !== ui.touch) { hand(t); if (!t) ui.pad = null; } }, true);
   $('free').replaceChildren(...push('選択を外す', 'cut', release).childNodes);
   $('free').onclick = release;
+  addEventListener('pointermove', pointTip);
+  for (const t of ['pointerdown', 'wheel', 'keydown', 'blur']) addEventListener(t, hideTip, { capture: true, passive: true });
+  document.documentElement.addEventListener('pointerleave', hideTip);
   $('notice').onclick = () => dialog(...noticeBody(true), copyright(false), el('div', { className: 'row' }, btn('作業台へ', shut, 'go')));
   $('ask').onclick = askAI;
   $('run').onclick = run;

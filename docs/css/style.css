@@ -235,6 +235,12 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 
 #result:not([hidden]) ~ #model { display: none; } /* 結果の札にも納品のボタンがある */
 
+/* 正式名称と役目 */
+.full { font-size: 14px; line-height: 1.4; color: var(--yellow); }
+#tip { position: fixed; left: 0; top: 0; z-index: 9; width: max-content; max-width: 300px; padding: 10px 14px 11px; background: var(--navy); border: 2px solid var(--mint); border-radius: 4px; pointer-events: none; line-height: 1.55; }
+#tip b { display: block; font-size: 17px; } #tip .full { display: block; } #tip em { display: block; font-style: normal; color: var(--mint); } #tip p { margin-top: 5px; font-size: 15px; } #tip .sub { font-size: 14px; }
+#mini .what { max-width: 210px; font-size: 14px; line-height: 1.4; color: var(--mint); } #mini .what b { display: block; color: var(--white); }
+
 /* 指のための小さいボタン。部品の横に出す */
 #mini { position: absolute; left: 0; top: 0; z-index: 3; display: grid; gap: 7px; width: max-content; padding: 7px 7px 10px; background: rgb(0 8 113 / .94); border: 2px solid var(--mint); border-radius: 8px; }
 #mini > button { min-height: 38px; font-size: 14px; justify-content: flex-start; } #mini .go { font-size: 16px; }
