@@ -88,7 +88,7 @@ def build(docs, base):
 <p><a href="{depth}">教材を開く</a>　<a href="{depth}guide/">解説の一覧</a>　<a href="{depth}guide/parts/">部品の用語集</a>　<a href="{depth}open-data/">研究・分析用データ</a></p>
 <p>{esc(notice["body"])}店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
 <p>{esc(notice["attribution"])}</p>
-<p>© {YEAR} {AUTHOR}　文章・図版・データは <a href="{LICENSE_URL}" rel="license noopener">{LICENSE_NAME}</a>（第三者の権利とプログラムを除く）。範囲は<a href="{GITHUB}/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+<p>© {YEAR} {AUTHOR}　文章・図版・データは <a href="{LICENSE_URL}" rel="license noopener">{LICENSE_NAME}</a>（第三者の権利とプログラムを除く）。範囲は<a href="{GITHUB}/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。部品のアイコン画像は、ChatGPTで生成したものです。</p>
 </footer>
 </body>
 </html>

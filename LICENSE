@@ -5,6 +5,7 @@ Cloud building blocks
 オリジナルの文章・図版・データ（注文、解説、検収手引き、部品の絵、盤面の図）は、
 クリエイティブ・コモンズ 表示-非営利 4.0 国際ライセンス（CC BY-NC 4.0）で提供します。
 第三者の権利を含むものには適用しません。
+部品のアイコン画像は、ChatGPTで生成したものです。
 
 個人が制作した非公式の教材です。Amazon Web Services をはじめ、登場する企業・団体との
 提携や承認はありません。Amazon Web Services、AWS および関連する商標は Amazon.com, Inc.
@@ -20,7 +21,8 @@ Linux® は Linus Torvalds の登録商標です。その他の製品名・サ�
 
 The original text, artwork and data in this repository are licensed under the
 Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0),
-excluding any third-party rights. This is an unofficial, personal learning project,
+excluding any third-party rights. The icon images of the parts were generated
+with ChatGPT. This is an unofficial, personal learning project,
 not affiliated with or endorsed by Amazon Web Services or any other company
 mentioned. Product and service names and logos are trademarks of their respective
 owners.

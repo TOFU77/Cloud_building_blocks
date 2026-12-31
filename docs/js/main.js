@@ -1049,7 +1049,7 @@ const a = (t, href, rel = 'noopener noreferrer') => el('a', { textContent: t, hr
 function credit() {
   return el('div', { className: 'credit' }, el('img', { src: 'assets/mascot.png', alt: '作者のマスコット（ロボットの子犬）', width: 72, height: 72 }),
     el('p', {}, '© 2026 福田徹 · ', a('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.ja', 'license noopener noreferrer'),
-      '。オリジナルの文章・図版・データに適用します（第三者の権利とプログラムを除く）。範囲は', a('LICENSE', 'https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE'), 'に記しています。'));
+      '。オリジナルの文章・図版・データに適用します（第三者の権利とプログラムを除く）。範囲は', a('LICENSE', 'https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE'), 'に記しています。部品のアイコン画像は、ChatGPTで生成したものです。'));
 }
 // 履歴の一番下に置く。履歴が増えると下へ押し出される
 function copyright(notice = true) {
