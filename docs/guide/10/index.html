@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Dockerのしくみ：Dockerfile・OCI Image・Compose｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「別の機械で動かす」を題材に、Docker（箱を取り出して動かす係）、Dockerfile（箱の作り方を書いた手順書）、OCIイメージ（中身ごと固めた箱）、Docker Compose（起動のしかたの控え書き）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/10/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Dockerのしくみ：Dockerfile・OCI Image・Compose">
+<meta property="og:description" content="町の写真館の店主から届く注文「別の機械で動かす」を題材に、Docker（箱を取り出して動かす係）、Dockerfile（箱の作り方を書いた手順書）、OCIイメージ（中身ごと固めた箱）、Docker Compose（起動のしかたの控え書き）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/10/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Dockerのしくみ：Dockerfile・OCI Image・Compose", "description": "町の写真館の店主から届く注文「別の機械で動かす」を題材に、Docker（箱を取り出して動かす係）、Dockerfile（箱の作り方を書いた手順書）、OCIイメージ（中身ごと固めた箱）、Docker Compose（起動のしかたの控え書き）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/10/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "Dockerのしくみ：Dockerfile・OCI Image・Compose", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/10/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>Dockerのしくみ：Dockerfile・OCI Image・Compose</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文10「別の機械で動かす」です。</p>
+<p><a class="go" href="../../#10">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>私が用意した予備機では、新しい感想欄が動きませんでした。予備機でも同じ版が動いて、何度起動し直しても、お客さんの感想と私の写真が消えないようにしてください。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="container"><img src="../../assets/faces/container.webp" alt="Dockerの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Docker</h3><p class="gloss">箱を取り出して動かす係</p>
+<p>イメージを取り出して、どの機械でも同じように動かします。</p><p class="sub">ドッカーと読みます。</p></div></section>
+<section class="part" id="dockerfile"><img src="../../assets/faces/dockerfile.webp" alt="Dockerfileの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Dockerfile</h3><p class="gloss">箱の作り方を書いた手順書</p>
+<p>イメージの作り方を書いた手順書です。どの部品の、どの版を使うかも書きます。</p></div></section>
+<section class="part" id="image"><img src="../../assets/faces/image.webp" alt="OCIイメージの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>OCIイメージ</h3><p class="full" lang="en">Open Container Initiative Image</p><p class="gloss">中身ごと固めた箱</p>
+<p>プログラムと必要な部品を、丸ごと固めた成果物です。中身ごとに指紋が付きます。</p><p class="sub">OCIは、箱の形を決めている団体の略称です。</p></div></section>
+<section class="part" id="compose"><img src="../../assets/faces/compose.webp" alt="Docker Composeの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Docker Compose</h3><p class="gloss">起動のしかたの控え書き</p>
+<p>何を、どの設定で起動するかを書き残し、毎回同じように起動します。別の機械の設定を写してくる役ではありません。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>予備機は、Linuxだけが入った機械です。展示機のソフトや設定が、予備機へ自動で写ることはありません。</li></ul>
+<h2>迷いやすいところ</h2><h3>作り方、箱、動かす部品の向き</h3><p>Dockerfileに書いた作り方から、指紋の付いた箱であるOCI Imageができます。Dockerは、その箱を取り出して動かします。流れは、この一方通行です。</p><p>あなたが動いている現物を直しても、Dockerfileは変わりません。現物から作り方を写すと、壊れた所や、だれも覚えていない変更まで引き継いでしまいます。直したいときは、あなたがDockerfileを書き換えて、新しい箱を作ります。</p><h3>Composeの受け持ち</h3><p>Composeは、どの箱を、どの設定で起動するかを書き残します。予備機のDockerを、毎回同じ設定で起動させるための部品です。展示機の設定を予備機へ写しているのではありません。</p><h3>感想と写真の置き場所</h3><p>Dockerが箱を作り直すと、箱の中に書いた物は消えます。消えて困る感想と写真は、箱の外のDiskに置きます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>同一成果物で起動</li><li>既存2件を保持</li></ul><p>試験：空の予備機に配備しコンテナを削除、同じ版から再作成</p>
+<h2>よくある誤りと直し方</h2><h3>可変タグだけを指定</h3><dl><dt>症状</dt><dd>予備機で挙動が違う</dd><dt>確かめ方</dt><dd>ダイジェストを比較</dd><dt>直し方</dt><dd>同じ成果物を指定</dd></dl><h3>書込み層に投稿を保存</h3><dl><dt>症状</dt><dd>再作成で消失</dd><dt>確かめ方</dt><dd>保存先を追う</dd><dt>直し方</dt><dd>永続領域を接続</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>Dockerfileと固定依存からイメージを作り、Composeで起動。DBと写真を外部永続領域に分ける</dd><dt>別解</dt><dd>固定済みイメージと明示的な起動設定でも可</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>あなたが消して作り直してもよいのは、どの部品ですか。消すと店主やお客さんが困るのは、どの部品ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../09/"><small>前の解説</small>サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a><a href="../11/"><small>次の解説</small>CI/CDのしくみ：GitとGitHub Actionsで自動公開</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

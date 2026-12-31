@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>TLS証明書の更新：Certbotと有効期限｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「鍵の更新日」を題材に、Certbot（証明書をもらい直す係）、TLS証明書（本物の店だと示す書類）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/03/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="TLS証明書の更新：Certbotと有効期限">
+<meta property="og:description" content="町の写真館の店主から届く注文「鍵の更新日」を題材に、Certbot（証明書をもらい直す係）、TLS証明書（本物の店だと示す書類）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/03/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "TLS証明書の更新：Certbotと有効期限", "description": "町の写真館の店主から届く注文「鍵の更新日」を題材に、Certbot（証明書をもらい直す係）、TLS証明書（本物の店だと示す書類）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/03/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "TLS証明書の更新：Certbotと有効期限", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/03/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>TLS証明書の更新：Certbotと有効期限</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文03「鍵の更新日」です。</p>
+<p><a class="go" href="../../#03">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>店の外のお客さんにも展示を見せることにしました。お客さんが店の名前で安全に開けて、来月になっても証明書の警告を見ないで済むようにしてください。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="certbot"><img src="../../assets/faces/certbot.webp" alt="Certbotの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Certbot</h3><p class="gloss">証明書をもらい直す係</p>
+<p>期限の前に、認証局から新しい証明書をもらってきます。</p></div></section>
+<section class="part" id="cert"><img src="../../assets/faces/cert.webp" alt="TLS証明書の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>TLS証明書</h3><p class="full" lang="en">Transport Layer Security Certificate</p><p class="gloss">本物の店だと示す書類</p>
+<p>「この店は本物です」と示す書類です。端末と店の間の通信を、盗み見や書き換えから守るときに使います。</p><p class="sub">Transport Layer Securityを略してTLSと呼びます。</p></div></section>
+<h2>迷いやすいところ</h2><h3>証明書が守る区間</h3><p>TLS Certは、お客さんの手元のWebUIと、店のNGINXとの間を流れる通信を守るために使います。途中にいる人は、中身を盗み見ることも、書き換えることも、店になりすますこともできなくなります。</p><p>証明書は、お客さんの画面に出た写真や文字を隠す物ではありません。WebUIは、届いた通信を手元で元に戻して表示します。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>名前一致</li><li>信頼済み</li><li>有効期間内</li><li>更新後の証明書を提示</li></ul><p>試験：教材用認証局で更新前後に接続。時計を旧証明書の期限後へ送る</p>
+<h2>よくある誤りと直し方</h2><h3>別名用の証明書を装着</h3><dl><dt>症状</dt><dd>名前不一致の警告</dd><dt>確かめ方</dt><dd>提示された対象名を読む</dd><dt>直し方</dt><dd>展示名の証明書に交換</dd></dl><h3>更新したが再読込みなし</h3><dl><dt>症状</dt><dd>期限後に停止</dd><dt>確かめ方</dt><dd>保存版と提示版の番号を比較</dd><dt>直し方</dt><dd>更新後に再読込み</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>模擬認証局で取得と自動更新を設定しNGINXへ反映</dd><dt>別解</dt><dd>別の更新機構と再読込みでも可</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>Certbotは証明書のファイルを新しくします。その新しいファイルを読み直すのは、どの部品ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../02/"><small>前の解説</small>DNSのしくみ：名前から住所を引く</a><a href="../04/"><small>次の解説</small>WebサーバーとAPIの分担：NGINX・Uvicorn・FastAPI</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

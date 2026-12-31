@@ -5,12 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>Cloud building blocks｜AWS と手元のサーバーで学ぶシステム構成（非公式教材）</title>
-<meta name="description" content="町の写真館の注文に応えながら、サーバーやクラウドの部品が受け持つ仕事を、積み木のように組んで覚える無償の非公式教材">
+<title>Cloud building blocks｜AWSとサーバーのしくみを組んで学ぶ無料の入門教材（非公式）</title>
+<meta name="description" content="AWSの入門書や実践書を読む前の助走に。町の写真館の注文に応えながら、EC2・S3・Lambda・ECSやDockerの役目を、積み木のように組んで覚える無料の非公式教材です。全36問、登録不要、ブラウザだけで動きます。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Cloud building blocks｜AWSとサーバーのしくみを組んで学ぶ無料の入門教材（非公式）">
+<meta property="og:description" content="AWSの入門書や実践書を読む前の助走に。町の写真館の注文に応えながら、EC2・S3・Lambda・ECSやDockerの役目を、積み木のように組んで覚える無料の非公式教材です。全36問、登録不要、ブラウザだけで動きます。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["WebApplication", "LearningResource"], "name": "Cloud building blocks", "description": "AWSの入門書や実践書を読む前の助走に。町の写真館の注文に応えながら、EC2・S3・Lambda・ECSやDockerの役目を、積み木のように組んで覚える無料の非公式教材です。全36問、登録不要、ブラウザだけで動きます。", "url": "https://tofu77.github.io/Cloud_building_blocks/", "inLanguage": "ja", "isAccessibleForFree": true, "applicationCategory": "EducationalApplication", "operatingSystem": "Webブラウザ", "browserRequirements": "JavaScript", "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja"}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=0f25414f">
+<link rel="stylesheet" href="css/style.css?v=40d9b1ad">
 <script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=c149346e", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/layout.js": "./js/layout.js?v=81137714", "./js/names.js": "./js/names.js?v=0dc37277", "./js/roles.js": "./js/roles.js?v=71906ae2", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/board.js": "./js/sim/board.js?v=ffb4d19d", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=12847f11", "./js/sim/extra.js": "./js/sim/extra.js?v=67bb54e1", "./js/sim/flow.js": "./js/sim/flow.js?v=8e4b07b4", "./js/sim/later.js": "./js/sim/later.js?v=72cff89a", "./js/sim/move.js": "./js/sim/move.js?v=52b32adc", "./js/sim/parts.js": "./js/sim/parts.js?v=9c9ea248", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/presets.js": "./js/sim/presets.js?v=87165b31", "./js/sim/restore.js": "./js/sim/restore.js?v=2601e61c", "./js/sim/scenes.js": "./js/sim/scenes.js?v=2b8d23ab", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=1ad44f59", "./js/sim/wires.js": "./js/sim/wires.js?v=b74f4f97", "./js/store.js": "./js/store.js?v=7df5a26d", "./js/view.js": "./js/view.js?v=247d1c81"}}</script>
 </head>
 <body>
@@ -39,7 +48,7 @@
   <div id="mini" class="no-board" role="toolbar" aria-label="この部品でできること" hidden></div>
 </main>
 <button id="ticker" aria-controls="history" title="イベント履歴を開く"></button>
-<section id="history" class="card" aria-label="イベント履歴"><p>研究・分析用に、回路と故障と試験結果の<a href="open-data/">データ（JSON・CSV）</a>を配布しています。</p></section>
+<section id="history" class="card" aria-label="イベント履歴"><h2>AWSの入門書や実践書を読む前の助走に</h2><p>町の写真館の注文に応えながら、サーバーとクラウドの部品が受け持つ仕事を、積み木のように組んで覚える無料の教材です。登録は要りません。</p><p>読んで学べる<a href="guide/">注文ごとの解説</a>と、略語を正式名称から引ける<a href="guide/parts/">部品の用語集</a>もあります。</p><p>研究・分析用に、回路と故障と試験結果の<a href="open-data/">データ（JSON・CSV）</a>を配布しています。</p></section>
 </div>
 <footer class="bar bottom">
   <button id="shelfBtn" class="plain" aria-expanded="false" aria-controls="shelf"><span class="tri">▶</span> 部品</button>
@@ -57,6 +66,6 @@
 <div id="tip" role="tooltip" hidden></div>
 <dialog id="dialog"></dialog>
 <noscript>この教材はJavaScriptで動きます。</noscript>
-<script type="module" src="js/main.js?v=6e46d33e"></script>
+<script type="module" src="js/main.js?v=4102a100"></script>
 </body>
 </html>

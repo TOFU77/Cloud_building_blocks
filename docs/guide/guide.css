@@ -1,0 +1,29 @@
+/* 解説ページ。教材と同じ青紫の Clement を使う */
+* { box-sizing: border-box; }
+body { margin: 0; background: #03034b; color: #fff; font: 500 16px/1.8 'Yu Gothic', YuGothic, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif; }
+a { color: #63ffba; text-underline-offset: 3px; } a:hover { color: #fff982; } :focus-visible { outline: 3px solid #fff982; outline-offset: 2px; }
+header, footer, main { width: min(60rem, 100% - 32px); margin-inline: auto; }
+header { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 14px 0; border-bottom: 2px solid #63ffba; }
+header a { font-size: 20px; font-weight: 700; color: #fff; text-decoration: none; } header span { color: #cdbcff; font-size: 14px; }
+footer { padding: 20px 0 40px; margin-top: 40px; border-top: 2px solid #8854f3; }
+h1 { font-size: 30px; line-height: 1.35; margin: 32px 0 12px; } h2 { font-size: 22px; margin: 44px 0 10px; color: #63ffba; } h3 { font-size: 18px; margin: 32px 0 4px; }
+main > p, main > ul { max-width: 46em; } ul { padding-left: 1.3em; } li { margin: 6px 0; } li strong { color: #fff982; }
+.table { overflow-x: auto; } table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.6; }
+th, td { text-align: left; vertical-align: top; padding: 7px 14px 7px 0; border-bottom: 1px solid #3a27a8; } thead th { color: #cdbcff; font-weight: 500; font-size: 14px; } tbody th { font-weight: 500; white-space: nowrap; }
+td:nth-child(n+2) { font-variant-numeric: tabular-nums; }
+code { font: 14px/1.6 Consolas, 'SFMono-Regular', monospace; color: #fff982; } h3 code { margin-left: 8px; }
+pre { overflow-x: auto; padding: 14px 16px; background: #000871; border: 2px solid #8854f3; border-radius: 4px; } pre code { color: #fff; }
+@media (max-width: 600px) { h1 { font-size: 25px; } tbody th { white-space: normal; overflow-wrap: anywhere; } }
+main { max-width: 46rem; margin-inline: auto; } main p { margin: 10px 0; }
+main > nav { font-size: 14px; margin-top: 18px; } h1 { margin-top: 14px; }
+.lead { font-size: 18px; color: #cdbcff; }
+.go { display: inline-block; padding: 9px 18px 11px; background: #fff982; color: #03034b; font-weight: 700; text-decoration: none; border-radius: 6px; box-shadow: 0 4px 0 #b3a63a; } .go:hover { color: #03034b; background: #fff; }
+blockquote { margin: 0; padding: 16px 20px; background: #fffbc9; color: #03034b; border-radius: 4px; border-left: 8px solid #8854f3; } blockquote footer { all: unset; display: block; text-align: right; font-size: 15px; }
+.part { display: flex; gap: 18px; padding: 16px 0; border-bottom: 1px solid #3a27a8; scroll-margin-top: 12px; } .part img { flex: none; width: 128px; height: 128px; border: 2px solid #8854f3; border-radius: 4px; }
+.part h3 { margin: 0; } .part p { margin: 3px 0; } .full { color: #fff982; font-size: 15px; } .gloss { color: #63ffba; } .sub, small { color: #cdbcff; font-size: 14px; }
+dl { margin: 6px 0 14px; } dt { color: #cdbcff; font-size: 14px; } dd { margin: 0 0 6px; }
+summary { cursor: pointer; padding: 8px 0; } details { margin-top: 28px; }
+.orders { list-style: none; padding: 0; } .orders li { padding: 8px 0; border-bottom: 1px solid #3a27a8; } .orders small { display: block; }
+.near { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; } .near a { flex: 1 1 240px; padding: 10px 14px; border: 2px solid #8854f3; border-radius: 6px; text-decoration: none; } .near small { display: block; }
+main > footer, body > footer p { font-size: 14px; color: #cdbcff; }
+@media (max-width: 600px) { .part { gap: 12px; } .part img { width: 88px; height: 88px; } .lead { font-size: 16px; } }

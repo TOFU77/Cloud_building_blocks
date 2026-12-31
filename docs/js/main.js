@@ -655,7 +655,7 @@ function askTip(key, part, box) {
   tipTimer = setTimeout(() => {
     const t = $('tip'), p = PARTS.get(part), r = box();
     if (!r) return;
-    t.replaceChildren(...[el('b', { textContent: p.name }), fullOf(part) && el('span', { className: 'full', lang: 'en', textContent: fullOf(part) }), el('em', { textContent: NAMES[part]?.gloss || '' }), el('p', { textContent: ROLE[part] || p.lesson }), trivia(part) && el('p', { className: 'sub', textContent: trivia(part) }), key[0] === '#' && spec(part).mount && el('p', { className: 'sub', textContent: mountHint(part) })].filter(Boolean));
+    t.replaceChildren(...[el('img', { src: p.texture, alt: '', width: 256, height: 256 }), el('b', { textContent: p.name }), fullOf(part) && el('span', { className: 'full', lang: 'en', textContent: fullOf(part) }), el('em', { textContent: NAMES[part]?.gloss || '' }), el('p', { textContent: ROLE[part] || p.lesson }), trivia(part) && el('p', { className: 'sub', textContent: trivia(part) }), key[0] === '#' && spec(part).mount && el('p', { className: 'sub', textContent: mountHint(part) })].filter(Boolean));
     t.hidden = false;
     const w = t.offsetWidth, h = t.offsetHeight, x = r.right + 12 + w < innerWidth - 6 ? r.right + 12 : r.left - 12 - w;
     t.style.transform = `translate(${Math.round(Math.max(6, x))}px,${Math.round(Math.max(6, Math.min(innerHeight - h - 6, r.top - 6)))}px)`;
@@ -959,6 +959,7 @@ async function afterDelivery() {
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
     next && D.byModel[o.id] && btn('次も模範解答で見る', () => { shut(); goOrder(next, true); }, 'line'),
     btn('この机で続ける', shut, 'line')),
+    el('p', { className: 'sub' }, a('この注文の解説をページで読む', `guide/${o.id.toLowerCase()}/`, 'noopener')),
     next === 'EX01' && el('p', { className: 'sub', textContent: '応用編は、注文ごとに別の机です。どれからでも始められます。' }),
     next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を受け持つ部品だけに絞り、左から右へ並べた机から始まります。' }),
   );
@@ -1024,14 +1025,16 @@ function orderDialog() {
       }, 'line')),
     el('details', {}, el('summary', { textContent: '注文の一覧' }), orderList()));
 }
+// 前の注文を納品していない所へ飛んだら、前の注文までの構成例を置いた机で始める
+const isReady = (o) => ['01', 'M01'].includes(o) || o[0] === 'E' || !!D.delivered[prevOf(o)];
+function ready(o) { if (!isReady(o)) D.starts[o] ||= startOf(o, example(prevOf(o))); }
 function orderList() {
   const item = (o) => {
     if (!PLAYABLE.includes(o.id)) return el('div', {}, `${o.id}　${o.title}`, el('span', { textContent: '準備中' }));
-    const ready = ['01', 'M01'].includes(o.id) || o.id[0] === 'E' || D.delivered[prevOf(o.id)];
-    const state = D.delivered[o.id] ? (D.byModel[o.id] ? '納品済（模範解答）' : '納品済') : D.boards[o.id] ? '作業中' : ready ? '' : '構成例から始める';
+    const state = D.delivered[o.id] ? (D.byModel[o.id] ? '納品済（模範解答）' : '納品済') : D.boards[o.id] ? '作業中' : isReady(o.id) ? '' : '構成例から始める';
     return el('button', { type: 'button', 'aria-current': !D.lab.on && o.id === D.order, onclick: () => {
       shut();
-      if (!ready) D.starts[o.id] ||= startOf(o.id, example(prevOf(o.id)));
+      ready(o.id);
       goOrder(o.id);
     } }, `${o.id}　${o.title}`, el('span', { textContent: state }));
   };
@@ -1054,6 +1057,7 @@ function copyright(notice = true) {
   return el('div', { className: 'copy' }, credit(),
     ...(notice ? noticeBody() : []),
     el('p', {}, '性能や費用の数値、店や住所は教材のための架空のものです。実際の設計や見積もりには、各サービスの公式資料をご確認ください。内容の正確性や継続的な提供は保証していません。'),
+    el('p', {}, '読んで学べる', a('注文ごとの解説', 'guide/', 'noopener'), 'と、略語を正式名称から引ける', a('部品の用語集', 'guide/parts/', 'noopener'), 'もあります。'),
     el('p', {}, '研究・分析用に、回路と故障と試験結果の', a('データ（JSON・CSV）', 'open-data/', 'noopener'), 'を配布しています。'),
     el('p', {}, '使用しているもの：', a('three.js', 'vendor/LICENSE-three.txt'), '（MIT）。進みぐあいは、この端末のブラウザだけに保存します。'),
     el('p', {}, btn('進みぐあいをすべて消す', (e) => {
@@ -1206,6 +1210,9 @@ async function boot() {
   PARTS = new Map(parts.map((p) => [p.id, p]));
   ORDERS = orders.orders; LAB = orders.lab;
   if (!PLAYABLE.includes(D.order)) D.order = '01';
+  // 解説ページの「机の上で組んで試す」から来たとき
+  const asked = decodeURIComponent(location.hash.slice(1)), came = PLAYABLE.includes(asked);
+  if (came) { D.lab.on = false; D.order = asked; ready(asked); history.replaceState(null, '', location.pathname + location.search); }
   const dock = () => showHistory(FRAME.matches && !D.historyClosed);
   dock();
   FRAME.addEventListener('change', dock);
@@ -1265,7 +1272,7 @@ async function boot() {
   }, true);
   S = openBoard();
   enter();
-  if (!D.lab.on && !D.tried[D.order]) orderDialog();
+  if (came || (!D.lab.on && !D.tried[D.order])) orderDialog();
 }
 boot().catch((e) => {
   console.error(e);

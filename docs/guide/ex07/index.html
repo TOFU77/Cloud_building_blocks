@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>社内の文章を外に出さずにBedrockを使う｜Cloud building blocks</title>
+<meta name="description" content="設計部の部長から届く注文「議事録を外へ出さない」を題材に、Local PC（机の上のPC）、Local LLM（社内だけで文を読む係）、Corporate Firewall（社内と外の境の門）、Proxy（外への通信の取り次ぎ役）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex07/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="社内の文章を外に出さずにBedrockを使う">
+<meta property="og:description" content="設計部の部長から届く注文「議事録を外へ出さない」を題材に、Local PC（机の上のPC）、Local LLM（社内だけで文を読む係）、Corporate Firewall（社内と外の境の門）、Proxy（外への通信の取り次ぎ役）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex07/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "社内の文章を外に出さずにBedrockを使う", "description": "設計部の部長から届く注文「議事録を外へ出さない」を題材に、Local PC（机の上のPC）、Local LLM（社内だけで文を読む係）、Corporate Firewall（社内と外の境の門）、Proxy（外への通信の取り次ぎ役）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex07/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "社内の文章を外に出さずにBedrockを使う", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex07/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>社内の文章を外に出さずにBedrockを使う</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX07「議事録を外へ出さない」です。</p>
+<p><a class="go" href="../../#EX07">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>私たちの会議の原文には、開発中の型番が入っています。型番は、社内の機械で消してください。そのあとの文だけを、会社が承認した要約サービスに送って、出来た要約を私の席に戻してほしいです。</p><footer>設計部　部長より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="pc"><img src="../../assets/faces/pc.webp" alt="Local PCの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Local PC</h3><p class="full" lang="en">Local Personal Computer</p><p class="gloss">机の上のPC</p>
+<p>机の上のPCです。閉じると、中の仕事も止まります。</p></div></section>
+<section class="part" id="local_llm"><img src="../../assets/faces/local_llm.webp" alt="Local LLMの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Local LLM</h3><p class="full" lang="en">Local Large Language Model</p><p class="gloss">社内だけで文を読む係</p>
+<p>社内の機械だけで文を読み、書き直します。文は外に出ません。</p><p class="sub">Large Language Model（大規模言語モデル）を略してLLMと呼びます。</p></div></section>
+<section class="part" id="firewall"><img src="../../assets/faces/firewall.webp" alt="Corporate Firewallの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Corporate Firewall</h3><p class="gloss">社内と外の境の門</p>
+<p>社内と外の境にある門です。通してよい通信だけを通します。</p></div></section>
+<section class="part" id="proxy"><img src="../../assets/faces/proxy.webp" alt="Proxyの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Proxy</h3><p class="full" lang="en">Proxy Server</p><p class="gloss">外への通信の取り次ぎ役</p>
+<p>外への通信をまとめて引き受け、宛先を確かめてから送ります。</p><p class="sub">Proxyは、代理という意味です。</p></div></section>
+<section class="part" id="bedrock"><img src="../../assets/faces/bedrock.webp" alt="Bedrockの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Bedrock</h3><p class="full" lang="en">Amazon Bedrock</p><p class="gloss">文を送ると返事をくれる、外のAI</p>
+<p>文を送ると、要約や翻訳を返す外のサービスです。</p><p class="sub">Bedrockは、岩盤という意味です。</p></div></section>
+<h2>部長に引き渡せる条件</h2><ul><li>外向き原文と型番0件</li><li>承認先から要約を取得</li><li>未承認先を拒否</li><li>学習不使用の契約確認済み</li></ul><p>試験：型番を含む試験文書と未承認宛先を投入</p>
+<h2>よくある誤りと直し方</h2><h3>原文を先に送信</h3><dl><dt>症状</dt><dd>型番が境界外へ</dd><dt>確かめ方</dt><dd>送信直前の試験文</dd><dt>直し方</dt><dd>社内で除去し再検査</dd></dl><h3>通信許可だけ確認</h3><dl><dt>症状</dt><dd>契約未確認</dd><dt>確かめ方</dt><dd>契約カード</dd><dt>直し方</dt><dd>未確認時は送信停止</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>社内で型番を除去し再検査。承認先と契約カードを確認した中継だけを通して要約</dd><dt>別解</dt><dd>社内の辞書置換と別の契約確認済み要約先を使う</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>社内の機械は、要約サービスと通信できました。それとは別に、設計部が契約で確かめておくことは何ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex06/"><small>前の解説</small>一斉アクセスをSQSで受け止める</a><a href="../ex08/"><small>次の解説</small>BedrockとほかのAI APIを並べて呼ぶ</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

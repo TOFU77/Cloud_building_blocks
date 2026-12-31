@@ -1,4 +1,4 @@
-"""研究・分析用データ（docs/open-data/）と sitemap.xml を作る。
+"""研究・分析用データ（docs/open-data/）、解説ページ（docs/guide/）、sitemap.xml を作る。
 
     python tools/open_data.py          作り直す（node が要る）
     python tools/open_data.py --check  いまの教材と一致しているかだけを見る
@@ -9,6 +9,7 @@ import json, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
+import guide
 from open_data_core import DIR, export, inspect, jsonld, page_body, sitemap, write, esc
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,7 +140,7 @@ def page(I, T, out):
 <main>
 {page_body(out, I, T)}
 </main>
-<footer><a href="../">教材を開く</a></footer>
+<footer><a href="../">教材を開く</a>　<a href="../guide/">解説の一覧</a></footer>
 </body>
 </html>
 '''
@@ -151,7 +152,8 @@ def build(docs):
     I, out = info(X, T), Path(docs) / DIR
     export(out, I, T)
     write(out / "index.html", page(I, T, out))
-    sitemap(Path(docs) / "sitemap.xml", [BASE, f"{BASE}{DIR}/"])
+    guide.build(docs, BASE)
+    sitemap(Path(docs) / "sitemap.xml", [BASE, *guide.urls(BASE), f"{BASE}{DIR}/"])
 
 
 if __name__ == "__main__":

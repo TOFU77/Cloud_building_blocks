@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「夜中の故障」を題材に、Prometheus（設備の見張り役）、Grafana（記録をグラフにする係）、Alertmanager（知らせを配る係）、Fluent Bit（記録を送り続ける係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/09/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit">
+<meta property="og:description" content="町の写真館の店主から届く注文「夜中の故障」を題材に、Prometheus（設備の見張り役）、Grafana（記録をグラフにする係）、Alertmanager（知らせを配る係）、Fluent Bit（記録を送り続ける係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/09/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit", "description": "町の写真館の店主から届く注文「夜中の故障」を題材に、Prometheus（設備の見張り役）、Grafana（記録をグラフにする係）、Alertmanager（知らせを配る係）、Fluent Bit（記録を送り続ける係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/09/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/09/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文09「夜中の故障」です。</p>
+<p><a class="go" href="../../#09">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>夜中に展示機が止まっていたのに、私は朝まで気づけませんでした。次に止まったら、二分以内に私に知らせてください。止まる直前の記録も、朝に私が読めるようにしてほしいです。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="prometheus"><img src="../../assets/faces/prometheus.webp" alt="Prometheusの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Prometheus</h3><p class="gloss">設備の見張り役</p>
+<p>決まった間隔で「動いていますか」と尋ね、返事を記録します。</p><p class="sub">プロメテウスと読みます。</p></div></section>
+<section class="part" id="grafana"><img src="../../assets/faces/grafana.webp" alt="Grafanaの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Grafana</h3><p class="gloss">記録をグラフにする係</p>
+<p>見張り役の記録を、グラフにして見せます。電話はかけません。</p></div></section>
+<section class="part" id="alertmanager"><img src="../../assets/faces/alertmanager.webp" alt="Alertmanagerの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Alertmanager</h3><p class="gloss">知らせを配る係</p>
+<p>見張り役から聞いた異常を、だれに、どう知らせるかを決めて送ります。</p></div></section>
+<section class="part" id="fluent"><img src="../../assets/faces/fluent.webp" alt="Fluent Bitの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Fluent Bit</h3><p class="gloss">記録を送り続ける係</p>
+<p>機械が動いている間、中の記録を別の置き場所へ送り続けます。始める合図は要りません。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>この教材のFluent Bitは、機械が動いている間、数秒おきに記録を送り続けます。Fluent Bitを動かすための線は要りません。</li></ul>
+<h2>迷いやすいところ</h2><h3>記録を送る時機</h3><p>止まった機械は、自分からは何も送り出せません。「展示機が止まったら記録を送る」という仕組みにすると、送る係も一緒に止まってしまいます。</p><p>だから、あなたは展示機の中にFluent Bitを載せ、ふだんから記録を送らせておきます。展示機が止まっても、直前までの記録は、もう別の機械に届いています。</p><h3>別の機械で記録を受け取る部品</h3><p>Diskは、記録をしまう倉庫です。別の機械から届いた記録を、自分で受け取って整理することはできません。</p><p>Log Storeは、離れた機械から届く記録を受け取り、あとで探せるように整理する窓口です。あなたは、監視機のLinuxにもLog Storeを1つ載せます。Fluent Bitは、展示機のLog Storeから読み、監視機のLog Storeへ書きます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>120秒以内に通知</li><li>直前ログを別機で読める</li></ul><p>試験：ログ転送後に展示機を停止、監視側は稼働。30秒間隔で確認</p>
+<h2>よくある誤りと直し方</h2><h3>表示だけで通知なし</h3><dl><dt>症状</dt><dd>グラフが途切れるだけ</dd><dt>確かめ方</dt><dd>通知履歴を見る</dd><dt>直し方</dt><dd>停止規則と通知先を結ぶ</dd></dl><h3>監視も同じ機械に置く</h3><dl><dt>症状</dt><dd>故障中は無音</dd><dt>確かめ方</dt><dd>機器の所属を確認</dd><dt>直し方</dt><dd>監視先を分離</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>別機のPrometheusで稼働を監視しAlertmanagerで通知。Grafanaで表示、Fluent Bitでログを別機へ転送</dd><dt>別解</dt><dd>外部の死活監視と独立ログ保管でも可</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>展示機の電源が落ちたとき、見張り役の部品はどの機械の電源で動いていますか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../08/"><small>前の解説</small>アクセスログの集計：cronと日本時間</a><a href="../10/"><small>次の解説</small>Dockerのしくみ：Dockerfile・OCI Image・Compose</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

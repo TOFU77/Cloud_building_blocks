@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>ElastiCache：受付を二台に増やす準備｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「二つの受付、一つの記憶」を題材に、ElastiCache（みんなで使う控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/m06/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="ElastiCache：受付を二台に増やす準備">
+<meta property="og:description" content="町の写真館の店主から届く注文「二つの受付、一つの記憶」を題材に、ElastiCache（みんなで使う控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/m06/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "ElastiCache：受付を二台に増やす準備", "description": "町の写真館の店主から届く注文「二つの受付、一つの記憶」を題材に、ElastiCache（みんなで使う控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/m06/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "ElastiCache：受付を二台に増やす準備", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/m06/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>ElastiCache：受付を二台に増やす準備</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文M06「二つの受付、一つの記憶」です。</p>
+<p><a class="go" href="../../#M06">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>受付の機械を二台にしたら、お客さんがつながった機械によって、昨日の感想が見えたり見えなかったりします。どちらの機械からも同じ感想を返してください。展示初日の混雑でも、お客さんを待たせたくありません。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="elasticache"><img src="../../assets/faces/elasticache.webp" alt="ElastiCacheの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>ElastiCache</h3><p class="full" lang="en">Amazon ElastiCache</p><p class="gloss">みんなで使う控え置き場</p>
+<p>どの受付からも同じように使える、写しの置き場所です。</p><p class="sub">標準のポート番号は、6379です。</p></div></section>
+<h2>迷いやすいところ</h2><h3>受付を増やす前に、外へ出しておく物</h3><p>受付の機械が自分の中に記録を持っていると、二台目の受付からは、その記録が見えません。だから、残しておきたい記録は、どの受付からも届く外の部品に移します。</p><p>写真はディスクからS3へ、感想の台帳はPostgreSQLからRDSへ、もう移してあります。この注文で残っているのは、一覧の控えです。店のRedisの役目を、ElastiCacheに移します。</p><p>記録を外に出した受付は、何台に増やしても、途中で止めても、同じ返事ができます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>両方が最新</li><li>一覧DB読出し2回以下</li><li>繁忙時100ミリ秒以内</li></ul><p>試験：2プロセスで交互に100回取得、投稿後に両方から再取得</p>
+<h2>よくある誤りと直し方</h2><h3>片側だけ旧Redis</h3><dl><dt>症状</dt><dd>片側が古い</dd><dt>確かめ方</dt><dd>接続先</dd><dt>直し方</dt><dd>共有先に統一</dd></dl><h3>毎回新規キー</h3><dl><dt>症状</dt><dd>全件DB到達</dd><dt>確かめ方</dt><dd>ヒット数</dd><dt>直し方</dt><dd>写真IDで共通化</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>店内Redisを共有ElastiCacheへ移し写真IDを共通キーにする。DB確定時に破棄</dd><dt>別解</dt><dd>共有版番号を進め旧キーを参照しない</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>あなたが消しても、機械が台帳から作り直せる記録はどれですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../m05/"><small>前の解説</small>RDSへの移行：データベースの引っ越しと復元</a><a href="../m07/"><small>次の解説</small>SQSへの移行：キューの引き継ぎ</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

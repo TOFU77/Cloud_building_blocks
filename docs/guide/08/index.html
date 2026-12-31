@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>アクセスログの集計：cronと日本時間｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「朝六時の報告」を題材に、cron（決まった時刻に仕事を始めさせる時計）、ログ保管庫（記録の受け取り窓口と保管庫）、集計スクリプト（記録を数えて報告を書く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/08/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="アクセスログの集計：cronと日本時間">
+<meta property="og:description" content="町の写真館の店主から届く注文「朝六時の報告」を題材に、cron（決まった時刻に仕事を始めさせる時計）、ログ保管庫（記録の受け取り窓口と保管庫）、集計スクリプト（記録を数えて報告を書く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/08/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "アクセスログの集計：cronと日本時間", "description": "町の写真館の店主から届く注文「朝六時の報告」を題材に、cron（決まった時刻に仕事を始めさせる時計）、ログ保管庫（記録の受け取り窓口と保管庫）、集計スクリプト（記録を数えて報告を書く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/08/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "アクセスログの集計：cronと日本時間", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/08/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>アクセスログの集計：cronと日本時間</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文08「朝六時の報告」です。</p>
+<p><a class="go" href="../../#08">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>お客さんが昨日どの写真を見たのか、毎朝六時に日本時間で私に報告してください。機械が集計をやり直しても、同じ閲覧を二重に数えないようにお願いします。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="cron"><img src="../../assets/faces/cron.webp" alt="cronの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>cron</h3><p class="gloss">決まった時刻に仕事を始めさせる時計</p>
+<p>決まった時刻になったら、仕事を始めさせます。仕事そのものはしません。</p><p class="sub">クロンと読みます。</p></div></section>
+<section class="part" id="logs"><img src="../../assets/faces/logs.webp" alt="ログ保管庫の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>ログ保管庫</h3><p class="full" lang="en">Log Store</p><p class="gloss">記録の受け取り窓口と保管庫</p>
+<p>いつ、だれが、何を見たかの記録を受け取り、探しやすく整理してためます。別の機械からも受け取れます。</p></div></section>
+<section class="part" id="report"><img src="../../assets/faces/report.webp" alt="集計スクリプトの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>集計スクリプト</h3><p class="full" lang="en">Report</p><p class="gloss">記録を数えて報告を書く係</p>
+<p>ためた記録を数えて、その日の報告を1つ書きます。</p></div></section>
+<h2>迷いやすいところ</h2><h3>閲覧を記録する部品</h3><p>写真だけを見るお客さんの要求には、入口の配信ソフト（NGINXかApache）がそのまま返事をします。その要求は、App Logicには届きません。</p><p>記録は、数えたい要求が必ず通る部品に取らせるのが定石です。この店で、すべての要求が通る部品はどれですか。その部品から、Log Storeへ線を引きます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>午前6時</li><li>前日2件</li><li>日別報告1点</li></ul><p>試験：日本時間の前日23時59分に2件、当日0時に1件。同じ集計を再実行</p>
+<h2>よくある誤りと直し方</h2><h3>UTCの6時で起動</h3><dl><dt>症状</dt><dd>日本の午後3時に届く</dd><dt>確かめ方</dt><dd>時計設定を見る</dd><dt>直し方</dt><dd>日本時間で指定</dd></dl><h3>再実行で加算</h3><dl><dt>症状</dt><dd>合計4件</dd><dt>確かめ方</dt><dd>日別出力を比較</dd><dt>直し方</dt><dd>対象日単位で置換</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>アクセスログを保存しcronで集計スクリプトを起動。前日の日付で上書き</dd><dt>別解</dt><dd>同じ時刻のOSタイマーでも可</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>集計を始める時刻を決めるのは、どの部品ですか。どこからどこまでを「昨日」と数えるかを決めるのは、どの部品ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../07/"><small>前の解説</small>メッセージキューのしくみ：RabbitMQとWorker</a><a href="../09/"><small>次の解説</small>サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

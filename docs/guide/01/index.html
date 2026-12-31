@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Webサーバーのしくみ：Linux・NGINX・Diskの役割｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「一枚の写真」を題材に、WebUI（お客さんの手元の画面）、Local Server（店に置いた機械）、Linux（機械を取り仕切る基本ソフト）、NGINX（要求の受付と振り分け）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/01/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Webサーバーのしくみ：Linux・NGINX・Diskの役割">
+<meta property="og:description" content="町の写真館の店主から届く注文「一枚の写真」を題材に、WebUI（お客さんの手元の画面）、Local Server（店に置いた機械）、Linux（機械を取り仕切る基本ソフト）、NGINX（要求の受付と振り分け）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/01/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Webサーバーのしくみ：Linux・NGINX・Diskの役割", "description": "町の写真館の店主から届く注文「一枚の写真」を題材に、WebUI（お客さんの手元の画面）、Local Server（店に置いた機械）、Linux（機械を取り仕切る基本ソフト）、NGINX（要求の受付と振り分け）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/01/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "Webサーバーのしくみ：Linux・NGINX・Diskの役割", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/01/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>Webサーバーのしくみ：Linux・NGINX・Diskの役割</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文01「一枚の写真」です。</p>
+<p><a class="go" href="../../#01">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>町の写真館の店主です。富士山の写真を、店内にある別の端末からもお客さんに見せたいんです。事務所の古い機械を使って、見られるようにしてもらえますか。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
+<p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
+<section class="part" id="server"><img src="../../assets/faces/server.webp" alt="Local Serverの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Local Server</h3><p class="gloss">店に置いた機械</p>
+<p>店に置いてある機械です。Linuxを載せると、その上でソフトが動きます。</p></div></section>
+<section class="part" id="linux"><img src="../../assets/faces/linux.webp" alt="Linuxの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Linux</h3><p class="gloss">機械を取り仕切る基本ソフト</p>
+<p>機械の上で、ソフトに居場所と順番を割り当てます。通信の中継はしません。</p><p class="sub">リナックスと読みます。</p></div></section>
+<section class="part" id="nginx"><img src="../../assets/faces/nginx.webp" alt="NGINXの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>NGINX</h3><p class="gloss">要求の受付と振り分け</p>
+<p>届いた要求を見て、写真を返すか、別のソフトへ回すかを決めます。</p><p class="sub">エンジンエックスと読みます。標準のポート番号は、80（HTTP）、443（HTTPS）です。</p></div></section>
+<section class="part" id="disk"><img src="../../assets/faces/disk.webp" alt="Diskの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Disk</h3><p class="gloss">消えない置き場所</p>
+<p>電源を切っても消えない置き場所です。自分からは返事をしません。</p></div></section>
+<h2>迷いやすいところ</h2><h3>WebUIが動いている場所</h3><p>WebUIは、お客さんの手元の端末で動いています。Local Serverの中では動きません。</p><p>写真のファイルは、店のDiskにあります。WebUIはNGINXに頼んで写真を受け取り、手元で画面に組み立てます。だから、あなたはWebUIをLocal Serverに載せずに、線でつなぎます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>写真200</li><li>非公開メモは読めない</li></ul><p>試験：別端末から /fuji.jpg と /memo.txt を要求</p>
+<h2>よくある誤りと直し方</h2><h3>公開ルートを空の場所に指定</h3><dl><dt>症状</dt><dd>写真だけ404</dd><dt>確かめ方</dt><dd>要求パスと実ファイルを照合</dd><dt>直し方</dt><dd>公開先を合わせる</dd></dl><h3>ディスク全体を公開</h3><dl><dt>症状</dt><dd>メモも200</dd><dt>確かめ方</dt><dd>メモの取得を試す</dd><dt>直し方</dt><dd>展示用の場所だけを公開</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>Linux上のNGINXで公開フォルダだけを配信。写真はディスクに置く</dd><dt>別解</dt><dd>Apacheで同じ範囲を配信</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>写真のファイルは、ディスクに置いてあるだけです。別の端末に返事をしているのは、どの部品ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../02/"><small>次の解説</small>DNSのしくみ：名前から住所を引く</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

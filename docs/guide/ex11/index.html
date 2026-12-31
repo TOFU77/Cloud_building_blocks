@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>EC2からLambdaへ：使わない月の費用｜Cloud building blocks</title>
+<meta name="description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex11/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="EC2からLambdaへ：使わない月の費用">
+<meta property="og:description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex11/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "EC2からLambdaへ：使わない月の費用", "description": "修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "EC2からLambdaへ：使わない月の費用", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>EC2からLambdaへ：使わない月の費用</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX11「静かな月の請求書」です。</p>
+<p><a class="go" href="../../#EX11">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>展示会のために私が借りた照会用の機械が、今も昼夜動いています。今月、お客さんからの照会は一万回しかありません。お客さんの使い方は変えずに、私が払う計算費を半分以下にできますか。</p><footer>修理工房　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
+<p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
+<section class="part" id="api"><img src="../../assets/faces/api.webp" alt="API Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
+<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p></div></section>
+<section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
+<p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p></div></section>
+<section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
+<p>番号を言うと、その1件をすぐ返す記録棚です。</p></div></section>
+<h2>店主に引き渡せる条件</h2><ul><li>照会結果を維持</li><li>通常月の計算費50点以下</li><li>繁忙月の比較結果を表示</li></ul><p>試験：既設EC2を含めて月1万回、改修後に月80万回も比較</p>
+<h2>よくある誤りと直し方</h2><h3>旧機を残す</h3><dl><dt>症状</dt><dd>通常102点</dd><dt>確かめ方</dt><dd>固定費</dd><dt>直し方</dt><dd>切替後に停止解約</dd></dl><h3>受付先が旧機</h3><dl><dt>症状</dt><dd>移行後に照会失敗</dd><dt>確かめ方</dt><dd>呼出先</dd><dt>直し方</dt><dd>新処理へ変更</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点</dd><dt>別解</dt><dd>通常月は従量、繁忙月は既設相当の100点の常設枠に切替</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>お客さんの照会が増える繁忙月にも、あなたは工房の店主に同じ構成を勧めますか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex10/"><small>前の解説</small>S3の画像が403になる原因：OACとパス</a><a href="../ex12/"><small>次の解説</small>CloudFrontのログをAthenaで集計する</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>キャッシュのしくみ：Redisの控えを捨てるきっかけ｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「人気写真の感想欄」を題材に、Redis（すぐ出せる控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/06/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="キャッシュのしくみ：Redisの控えを捨てるきっかけ">
+<meta property="og:description" content="町の写真館の店主から届く注文「人気写真の感想欄」を題材に、Redis（すぐ出せる控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/06/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "キャッシュのしくみ：Redisの控えを捨てるきっかけ", "description": "町の写真館の店主から届く注文「人気写真の感想欄」を題材に、Redis（すぐ出せる控え置き場）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/06/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "キャッシュのしくみ：Redisの控えを捨てるきっかけ", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/06/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>キャッシュのしくみ：Redisの控えを捨てるきっかけ</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文06「人気写真の感想欄」です。</p>
+<p><a class="go" href="../../#06">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>一枚の写真に、お客さんの閲覧が集中しています。お客さんが見るたびに機械が感想の台帳を引く回数を、減らしてください。ただ、誰かが感想を書いたら、ほかのお客さんにもすぐ見せたいです。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="redis"><img src="../../assets/faces/redis.webp" alt="Redisの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Redis</h3><p class="full" lang="en">Remote Dictionary Server</p><p class="gloss">すぐ出せる控え置き場</p>
+<p>よく聞かれる答えの写しを、すぐ出せる所に置きます。消えても台帳から作り直せます。いつ捨てるかは、使う側のプログラムが決めます。</p><p class="sub">頭とおしりの文字をつないでRedisと呼びます。標準のポート番号は、6379です。</p></div></section>
+<h2>迷いやすいところ</h2><h3>控えを捨てるきっかけを決める部品</h3><p>Redisは、頼まれた控えを預かり、渡し、捨てる、どの店でも使える部品です。決めた時間が過ぎた控えを、自分で捨てることもできます。</p><p>ただ、Redisは「感想が増えたので、この一覧はもう古い」という店の事情を知りません。それを知っているのは、感想を受け取ったApp Logicです。だから、あなたはApp Logicの設定で、捨てるきっかけを決めます。</p>
+<h2>店主に引き渡せる条件</h2><ul><li>一覧用DB読出し計2回以下</li><li>新着を即表示</li></ul><p>試験：空の状態から同じ一覧を100回表示、1件追加後に再表示</p>
+<h2>よくある誤りと直し方</h2><h3>更新後もキーを残す</h3><dl><dt>症状</dt><dd>投稿は成功したが画面は旧版</dd><dt>確かめ方</dt><dd>DBと応答を照合</dd><dt>直し方</dt><dd>更新時に破棄</dd></dl><h3>毎回別のキーを発行</h3><dl><dt>症状</dt><dd>100回ともDBへ到達</dd><dt>確かめ方</dt><dd>ヒット数を見る</dd><dt>直し方</dt><dd>写真IDで共通化</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>Redisに写真ID別の一覧を置き、書込み確定後に該当キーを破棄</dd><dt>別解</dt><dd>単一プロセスならアプリ内キャッシュも可</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>台帳とキャッシュの両方に、感想が入っています。あなたが消しても困らないのは、どちらの記録ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../05/"><small>前の解説</small>データベースの保存とバックアップ：PostgreSQL</a><a href="../07/"><small>次の解説</small>メッセージキューのしくみ：RabbitMQとWorker</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。</p>
+</footer>
+</body>
+</html>
