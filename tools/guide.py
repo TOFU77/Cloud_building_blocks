@@ -23,23 +23,6 @@ TITLE = {
     "EX09": "FargateとECSで夜間だけ処理する", "EX10": "S3の画像が403になる原因：OACとパス", "EX11": "EC2からLambdaへ：使わない月の費用", "EX12": "CloudFrontのログをAthenaで集計する",
 }
 CHAPTER = [("基礎編", "ソフトウェアが、どんな仕事に分かれているかをつかみます。店の中の機械で写真を見せるところから、自動更新まで進みます。", r"\d"), ("移行編", "その仕事をだれに任せ、代わりに何を支払うかを考えます。店の機械の役目を、一つずつAWSへ移します。", "M"), ("応用編", "覚えたしくみを、別の依頼主の困りごとに当てはめます。依頼主も机も、一問ごとに変わります。", "E")]
-# 用語集の並び。土台から、広げる、守って育てるへ。節の中は、手元の部品から同じ役目のAWSのサービスへ
-SHELVES = [
-    ("土台", "この四つがそろうと、お客さんに画面を見せて、預かった物を残せます。", [
-        ("画面と機械", "webui pc server linux ec2"),
-        ("要求を受けて返事をする", "nginx apache app python uvicorn fastapi node express api"),
-        ("データを残す", "disk ebs s3 postgres mysql rds dynamodb"),
-        ("名前で見つけてもらい、本物だと示す", "resolver dns cert ca certbot acm")]),
-    ("広げる", "お客さんや仕事が増えたときに、土台へ足します。", [
-        ("速く返す、大勢に返す", "redis elasticache alb cloudfront"),
-        ("仕事を預ける、時刻に動かす", "rabbit worker queue mq lambda cron schedule"),
-        ("箱に固めて、どこでも動かす", "dockerfile image container compose ecr ecs fargate"),
-        ("AIやよその窓口を使う", "local_llm bedrock external_api")]),
-    ("守って育てる", "動き始めた店を守り、故障に気づき、直した物を届けます。", [
-        ("通す相手と、できることを決める", "vpc sg iam firewall proxy"),
-        ("記録する、見張る、備える", "logs fluent report athena prometheus alertmanager grafana cloudwatch backup"),
-        ("直して届ける", "git github actions jenkins codebuild")]),
-]
 
 
 def load(name):
@@ -47,7 +30,7 @@ def load(name):
 
 
 def words():
-    js = "import {NAMES} from './docs/js/names.js';import {ROLE} from './docs/js/roles.js';console.log(JSON.stringify({NAMES,ROLE}))"
+    js = "import {NAMES,SHELVES} from './docs/js/names.js';import {ROLE} from './docs/js/roles.js';console.log(JSON.stringify({NAMES,ROLE,SHELVES}))"
     return json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, check=True, cwd=ROOT).stdout.decode("utf8"))
 
 
@@ -148,17 +131,18 @@ def build(docs, base):
         b.append('<nav class="near" aria-label="前後の解説">' + "".join(f'<a href="../{j.lower()}/"><small>{w}</small>{esc(TITLE[j])}</a>' for w, j in near) + "</nav>")
         page(f"guide/{n.lower()}/", t, about, "\n".join(b), [("解説の一覧", "guide/")])
 
-    order = [i for _, _, sections in SHELVES for _, ids in sections for i in ids.split()]
+    order = [i for t in W["SHELVES"] for s in t["sections"] for i in s["parts"]]
     assert len(order) == len(set(order)) and set(order) == set(P), f"用語集の並びに過不足がある: {set(order) ^ set(P)}"
     count = len(order)
     look = [("EBSとS3", "m03", "外付けドライブと、通信で頼む保管庫"), ("PostgreSQLとRedis", "06", "消せない台帳と、作り直せる控え"), ("ACMとTLS証明書", "m04", "証明書を出す係と、証明書そのもの"),
             ("SQSとRabbitMQ", "m07", "店の外の受付箱と、店の中の受付箱"), ("Dockerfile・OCI Image・Docker", "10", "作り方、箱、動かす係"), ("ECR・ECS・Fargate・EC2", "m11", "箱の倉庫、司令塔、作業場、借りる機械"),
             ("CloudWatchとPrometheus", "m10", "店の外の見張りと、店の中の見張り")]
     toc = shelves = ""
-    for k, (tier, about, sections) in enumerate(SHELVES):
+    for k, t in enumerate(W["SHELVES"]):
+        tier, about, sections = t["name"], t["about"], [(s["name"], s["parts"]) for s in t["sections"]]
         toc += f'<li><strong>{esc(tier)}</strong>：' + "　".join(f'<a href="#s{k}-{n}">{esc(name)}</a>' for n, (name, _) in enumerate(sections)) + "</li>"
         shelves += f"<h2>{esc(tier)}</h2>{p_(about)}" + "".join(
-            f'<h3 class="shelf" id="s{k}-{n}">{esc(name)}</h3>' + "\n".join(card(i, "../../", 4, where[i][:3]) for i in ids.split()) for n, (name, ids) in enumerate(sections))
+            f'<h3 class="shelf" id="s{k}-{n}">{esc(name)}</h3>' + "\n".join(card(i, "../../", 4, where[i][:3]) for i in ids) for n, (name, ids) in enumerate(sections))
     page("guide/parts/", f"AWSとサーバーの用語集：{count}の部品の正式名称と役目", f"ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品{count}個を、正式名称・一言のたとえ・絵で説明します。",
          f'<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。{count}の部品を、土台の機能から、広げる機能、守って育てる機能へと順に並べました。節の中では、手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p>'
          + f"<h2>並び順</h2><ol>{toc}</ol>"

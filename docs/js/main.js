@@ -5,7 +5,7 @@ import { poster } from './share.js';
 import { spec, cfgAt, KINDS, mountHint, levelOf, sizeOf } from './sim/parts.js';
 import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
-import { NAMES } from './names.js';
+import { NAMES, SHELVES } from './names.js';
 import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
 import { bill } from './sim/move.js';
 import { LOOKS, lineOf, wireOf } from './sim/wires.js';
@@ -43,11 +43,6 @@ const json = async (f) => {
 };
 
 // 棚の分類は、任せる仕事の言葉で見せる
-const GROUP = {
-  計算機: '動かす', 配信: '返事をする', 名前と証明書: '名乗る', アプリ: '受け付ける',
-  永続化: '残す', データベース: '台帳に残す', 定時処理: '時刻に動かす',
-  キャッシュ: '写しを出す', 非同期: '仕事を預ける', 運用: '見張る・記録する', 梱包: '固めて動かす', 開発: '直して届ける', 境界: '通すか決める', 本人確認: 'だれか確かめる',
-};
 const LENS = { request: '通信', host: '実行場所', grant: '権限' };
 const METRIC = {
   M01: ['写真の滞留', '件'], M02: ['古い住所が残る時間', '秒'], M03: ['店の写真ディスク', 'GB'], M04: ['海外で開き直す時間', 'ミリ秒'],
@@ -685,9 +680,7 @@ function drawShelf() {
   if (D.lab.on) { box.replaceChildren(head, el('p', { textContent: 'この比較では部品を足しません。盤の部品を押して、設定を変えて試します。' })); return; }
   if (!SHELF[D.order].length) { box.replaceChildren(head, el('p', { textContent: 'この注文では部品を足しません。盤の部品の置き場所だけを変えます。' })); return; }
   const opened = D.tried[D.order], ids = opened ? shelfFor(D.order) : chapter(prevOf(D.order) || 'E') === chapter(D.order) ? shelfFor(prevOf(D.order)) : [];
-  const news = new Set(opened ? SHELF[D.order].map((i) => PARTS.get(i).group) : []);
-  // この注文で部品が増えた分類を上に出す
-  const groups = [...new Set(ids.map((i) => PARTS.get(i).group))].sort((a, b) => news.has(b) - news.has(a)), sets = presetsFor(D.order, ids);
+  const news = new Set(opened ? SHELF[D.order] : []), sets = presetsFor(D.order, ids);
   const cat = (key, name, count, isNew, body) => {
     const on = !D.folds[key];
     return [el('button', { type: 'button', className: 'cat', 'aria-expanded': on, 'data-cat': key, onclick: () => { D.folds[key] = on; save(D); drawShelf(); box.querySelector(`[data-cat="${key}"]`).focus({ preventScroll: true }); } },
@@ -696,10 +689,16 @@ function drawShelf() {
   const scroll = box.scrollTop;
   box.replaceChildren(...[head,
     !opened && el('p', {}, 'この注文の部品は、一度RUNで試すと並びます。　', btn('先に並べる', () => { D.tried[D.order] = true; save(D); render(); })),
-    ...groups.flatMap((g) => { const mine = ids.filter((i) => PARTS.get(i).group === g); return cat(g, GROUP[g] || g, mine.length, news.has(g), () => el('div', { className: 'goods' }, mine.map(good))); }),
+    ...SHELVES.flatMap((t) => {
+      const mine = t.sections.map((x) => [x.short, x.parts.filter((i) => ids.includes(i))]).filter(([, list]) => list.length);
+      return mine.length ? [el('p', { className: 'tier', textContent: t.name }), ...mine.flatMap(([name, list]) => cat(name, name, list.length, list.some((i) => news.has(i)), () => el('div', { className: 'goods' }, list.map(good))))] : [];
+    }),
     ...(sets.length ? cat('sets', '組で置く', sets.length, false, () => el('div', { className: 'sets' }, el('p', { className: 'sub', textContent: '一つずつ組める人の近道です。設定と外への線は、自分で決めます。' }), sets.map(setCard))) : []),
   ].filter(Boolean));
   box.scrollTop = scroll;
+  // 並びは注文が進んでも変えない。代わりに、部品が増えた所まで一度だけ送る
+  const at = `${D.order}${opened ? '' : '?'}`, first = box.querySelector('.new')?.closest('.cat');
+  if (box.dataset.at !== at) { box.dataset.at = at; box.scrollTop = 0; if (first) box.scrollTop = first.getBoundingClientRect().top - box.getBoundingClientRect().top - box.querySelector('.histhead').offsetHeight - 4; }
 }
 // 棚の札を掴むと盤まで運べ、押すだけなら次の手順へ進む。棚の上では、運んでいる絵を指に付ける
 function carryable(b, parts, onTake, onPress) {

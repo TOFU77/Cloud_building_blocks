@@ -6,7 +6,7 @@ import { lost, putBack } from '../docs/js/sim/restore.js';
 import { runOrder, PLAYABLE } from '../docs/js/sim/trials.js';
 import { startOf } from '../docs/js/sim/scenes.js';
 import { SPEC, levelOf } from '../docs/js/sim/parts.js';
-import { NAMES } from '../docs/js/names.js';
+import { NAMES, SHELVES } from '../docs/js/names.js';
 import { example } from './helpers.js';
 
 const one = (s, part) => list(s).find((i) => i.part === part);
@@ -46,4 +46,9 @@ test('失った物が原因でない不合格では、何も言わない', () =>
 test('机に出る部品には、正式名称と一言の役目がある', () => {
   assert.deepEqual(Object.keys(NAMES).sort(), Object.keys(SPEC).sort());
   for (const [id, x] of Object.entries(NAMES)) assert.ok(x.full && x.gloss && !/。/.test(x.gloss) && (!x.note || /。$/.test(x.note)), id);
+});
+
+test('部品棚と用語集の並びに、どの部品も一度だけ出る', () => {
+  const all = SHELVES.flatMap((t) => t.sections.flatMap((x) => x.parts));
+  assert.deepEqual([...all].sort(), Object.keys(NAMES).sort());
 });

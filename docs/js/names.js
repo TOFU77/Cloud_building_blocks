@@ -69,3 +69,22 @@ export const NAMES = {
   bedrock: n('Amazon Bedrock', '文を送ると返事をくれる、外のAI', { note: 'Bedrockは、岩盤という意味です。' }),
   external_api: n('External Application Programming Interface', 'よその会社の窓口', { note: 'Application Programming Interfaceを略してAPIと呼びます。' }),
 };
+
+// 部品棚と用語集の並び。土台から、広げる、守って育てるへ。節の中は、手元の部品から同じ役目のAWSのサービスへ。short は棚の見出し
+const s = (name, short, parts) => ({ name, short, parts: parts.split(' ') });
+export const SHELVES = [
+  { name: '土台', about: 'この四つがそろうと、お客さんに画面を見せて、預かった物を残せます。', sections: [
+    s('画面と機械', '画面と機械', 'webui pc server linux ec2'),
+    s('要求を受けて返事をする', '返事をする', 'nginx apache app python uvicorn fastapi node express api'),
+    s('データを残す', 'データを残す', 'disk ebs s3 postgres mysql rds dynamodb'),
+    s('名前で見つけてもらい、本物だと示す', '名乗る', 'resolver dns cert ca certbot acm')] },
+  { name: '広げる', about: 'お客さんや仕事が増えたときに、土台へ足します。', sections: [
+    s('速く返す、大勢に返す', '速く、大勢に', 'redis elasticache alb cloudfront'),
+    s('仕事を預ける、時刻に動かす', '仕事を預ける', 'rabbit worker queue mq lambda cron schedule'),
+    s('箱に固めて、どこでも動かす', '固めて動かす', 'dockerfile image container compose ecr ecs fargate'),
+    s('AIやよその窓口を使う', 'AIと外の窓口', 'local_llm bedrock external_api')] },
+  { name: '守って育てる', about: '動き始めた店を守り、故障に気づき、直した物を届けます。', sections: [
+    s('通す相手と、できることを決める', '通すか決める', 'vpc sg iam firewall proxy'),
+    s('記録する、見張る、備える', '見張る、備える', 'logs fluent report athena prometheus alertmanager grafana cloudwatch backup'),
+    s('直して届ける', '直して届ける', 'git github actions jenkins codebuild')] },
+];

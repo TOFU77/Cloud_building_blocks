@@ -211,6 +211,7 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 .goods img { width: 100%; height: 100%; display: block; pointer-events: none; }
 #shelf p { font-size: 14px; line-height: 1.55; margin: 6px 0; }
 /* 棚の右端。引くと幅が変わる */
+#shelf .tier { margin: 14px 0 2px; padding-left: 8px; border-left: 4px solid var(--mint); font-weight: 700; color: var(--mint); }
 #shelfEdge { grid-area: 1 / 1 / 3 / 2; justify-self: end; width: 14px; margin-right: -14px; z-index: 3; cursor: col-resize; touch-action: none; display: grid; place-items: center; }
 #shelfEdge::before { content: ''; width: 6px; height: 44px; margin-left: -8px; border-radius: 3px; background: var(--lav); border: 1px solid var(--navy); }
 #shelfEdge:hover::before, #shelfEdge:active::before { background: var(--yellow); }
