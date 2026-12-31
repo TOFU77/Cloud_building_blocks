@@ -131,21 +131,17 @@ def build(docs, base):
         b.append('<nav class="near" aria-label="前後の解説">' + "".join(f'<a href="../{j.lower()}/"><small>{w}</small>{esc(TITLE[j])}</a>' for w, j in near) + "</nav>")
         page(f"guide/{n.lower()}/", t, about, "\n".join(b), [("解説の一覧", "guide/")])
 
-    order = [i for t in W["SHELVES"] for s in t["sections"] for i in s["parts"]]
+    order = [i for s in W["SHELVES"] for i in s["parts"]]
     assert len(order) == len(set(order)) and set(order) == set(P), f"用語集の並びに過不足がある: {set(order) ^ set(P)}"
     count = len(order)
     look = [("EBSとS3", "m03", "外付けドライブと、通信で頼む保管庫"), ("PostgreSQLとRedis", "06", "消せない台帳と、作り直せる控え"), ("ACMとTLS証明書", "m04", "証明書を出す係と、証明書そのもの"),
             ("SQSとRabbitMQ", "m07", "店の外の受付箱と、店の中の受付箱"), ("Dockerfile・OCI Image・Docker", "10", "作り方、箱、動かす係"), ("ECR・ECS・Fargate・EC2", "m11", "箱の倉庫、司令塔、作業場、借りる機械"),
             ("CloudWatchとPrometheus", "m10", "店の外の見張りと、店の中の見張り")]
-    toc = shelves = ""
-    for k, t in enumerate(W["SHELVES"]):
-        tier, about, sections = t["name"], t["about"], [(s["name"], s["parts"]) for s in t["sections"]]
-        toc += f'<li><strong>{esc(tier)}</strong>：' + "　".join(f'<a href="#s{k}-{n}">{esc(name)}</a>' for n, (name, _) in enumerate(sections)) + "</li>"
-        shelves += f"<h2>{esc(tier)}</h2>{p_(about)}" + "".join(
-            f'<h3 class="shelf" id="s{k}-{n}">{esc(name)}</h3>' + "\n".join(card(i, "../../", 4, where[i][:3]) for i in ids) for n, (name, ids) in enumerate(sections))
+    toc = "　".join(f'<a href="#s{k}">{esc(s["name"])}</a>' for k, s in enumerate(W["SHELVES"]))
+    shelves = "".join(f'<h2 id="s{k}">{esc(s["name"])}</h2>' + "\n".join(card(i, "../../", 3, where[i][:3]) for i in s["parts"]) for k, s in enumerate(W["SHELVES"]))
     page("guide/parts/", f"AWSとサーバーの用語集：{count}の部品の正式名称と役目", f"ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品{count}個を、正式名称・一言のたとえ・絵で説明します。",
-         f'<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。{count}の部品を、土台の機能から、広げる機能、守って育てる機能へと順に並べました。節の中では、手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p>'
-         + f"<h2>並び順</h2><ol>{toc}</ol>"
+         f'<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。{count}の部品を、受け持つ仕事ごとに並べました。手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p>'
+         + f"<h2>分類から探す</h2><p>{toc}</p>"
          + "<h2>混同しやすい名前</h2><ul>" + "".join(f'<li><a href="../{o}/">{esc(n)}</a>：{esc(d)}</li>' for n, o, d in look) + "</ul>"
          + shelves, [("解説の一覧", "guide/")])
 

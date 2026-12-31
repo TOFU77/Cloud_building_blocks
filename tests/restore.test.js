@@ -49,6 +49,6 @@ test('机に出る部品には、正式名称と一言の役目がある', () =>
 });
 
 test('部品棚と用語集の並びに、どの部品も一度だけ出る', () => {
-  const all = SHELVES.flatMap((t) => t.sections.flatMap((x) => x.parts));
+  const all = SHELVES.flatMap((x) => x.parts);
   assert.deepEqual([...all].sort(), Object.keys(NAMES).sort());
 });

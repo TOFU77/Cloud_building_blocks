@@ -26,196 +26,196 @@
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
 <h1>AWSとサーバーの用語集：67の部品の正式名称と役目</h1>
-<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。67の部品を、土台の機能から、広げる機能、守って育てる機能へと順に並べました。節の中では、手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p><h2>並び順</h2><ol><li><strong>土台</strong>：<a href="#s0-0">画面と機械</a>　<a href="#s0-1">要求を受けて返事をする</a>　<a href="#s0-2">データを残す</a>　<a href="#s0-3">名前で見つけてもらい、本物だと示す</a></li><li><strong>広げる</strong>：<a href="#s1-0">速く返す、大勢に返す</a>　<a href="#s1-1">仕事を預ける、時刻に動かす</a>　<a href="#s1-2">箱に固めて、どこでも動かす</a>　<a href="#s1-3">AIやよその窓口を使う</a></li><li><strong>守って育てる</strong>：<a href="#s2-0">通す相手と、できることを決める</a>　<a href="#s2-1">記録する、見張る、備える</a>　<a href="#s2-2">直して届ける</a></li></ol><h2>混同しやすい名前</h2><ul><li><a href="../m03/">EBSとS3</a>：外付けドライブと、通信で頼む保管庫</li><li><a href="../06/">PostgreSQLとRedis</a>：消せない台帳と、作り直せる控え</li><li><a href="../m04/">ACMとTLS証明書</a>：証明書を出す係と、証明書そのもの</li><li><a href="../m07/">SQSとRabbitMQ</a>：店の外の受付箱と、店の中の受付箱</li><li><a href="../10/">Dockerfile・OCI Image・Docker</a>：作り方、箱、動かす係</li><li><a href="../m11/">ECR・ECS・Fargate・EC2</a>：箱の倉庫、司令塔、作業場、借りる機械</li><li><a href="../m10/">CloudWatchとPrometheus</a>：店の外の見張りと、店の中の見張り</li></ul><h2>土台</h2><p>この四つがそろうと、お客さんに画面を見せて、預かった物を残せます。</p><h3 class="shelf" id="s0-0">画面と機械</h3><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>WebUI</h4><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
+<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。67の部品を、受け持つ仕事ごとに並べました。手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p><h2>分類から探す</h2><p><a href="#s0">画面と機械</a>　<a href="#s1">要求を受けて返事をする</a>　<a href="#s2">データを残す</a>　<a href="#s3">名前で見つけてもらい、本物だと示す</a>　<a href="#s4">速く返す、大勢に返す</a>　<a href="#s5">仕事を預ける、時刻に動かす</a>　<a href="#s6">箱に固めて、どこでも動かす</a>　<a href="#s7">AIやよその窓口を使う</a>　<a href="#s8">通す相手と、できることを決める</a>　<a href="#s9">記録する、見張る、備える</a>　<a href="#s10">直して届ける</a></p><h2>混同しやすい名前</h2><ul><li><a href="../m03/">EBSとS3</a>：外付けドライブと、通信で頼む保管庫</li><li><a href="../06/">PostgreSQLとRedis</a>：消せない台帳と、作り直せる控え</li><li><a href="../m04/">ACMとTLS証明書</a>：証明書を出す係と、証明書そのもの</li><li><a href="../m07/">SQSとRabbitMQ</a>：店の外の受付箱と、店の中の受付箱</li><li><a href="../10/">Dockerfile・OCI Image・Docker</a>：作り方、箱、動かす係</li><li><a href="../m11/">ECR・ECS・Fargate・EC2</a>：箱の倉庫、司令塔、作業場、借りる機械</li><li><a href="../m10/">CloudWatchとPrometheus</a>：店の外の見張りと、店の中の見張り</li></ul><h2 id="s0">画面と機械</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
 <p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a></p></div></section>
 <section class="part" id="pc"><img src="../../assets/faces/pc.webp" alt="Local PCの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Local PC</h4><p class="full" lang="en">Local Personal Computer</p><p class="gloss">机の上のPC</p>
+<h3>Local PC</h3><p class="full" lang="en">Local Personal Computer</p><p class="gloss">机の上のPC</p>
 <p>机の上のPCです。閉じると、中の仕事も止まります。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section>
 <section class="part" id="server"><img src="../../assets/faces/server.webp" alt="Local Serverの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Local Server</h4><p class="gloss">店に置いた機械</p>
+<h3>Local Server</h3><p class="gloss">店に置いた機械</p>
 <p>店に置いてある機械です。Linuxを載せると、その上でソフトが動きます。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a>　<a href="../../guide/m12/">オンプレミスからAWSへの移行の仕上げ</a></p></div></section>
 <section class="part" id="linux"><img src="../../assets/faces/linux.webp" alt="Linuxの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Linux</h4><p class="gloss">機械を取り仕切る基本ソフト</p>
+<h3>Linux</h3><p class="gloss">機械を取り仕切る基本ソフト</p>
 <p>機械の上で、ソフトに居場所と順番を割り当てます。通信の中継はしません。</p><p class="sub">リナックスと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a></p></div></section>
 <section class="part" id="ec2"><img src="../../assets/faces/ec2.webp" alt="EC2の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>EC2</h4><p class="full" lang="en">Amazon Elastic Compute Cloud</p><p class="gloss">店の外に借りる機械</p>
-<p>店の外にある機械を、時間で借りたものです。中のLinuxやソフトの世話は、借りた人がします。</p><p class="sub">Cが二つ続くので、EC2と呼びます。Elasticは、必要に応じて増減できるという意味です。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section><h3 class="shelf" id="s0-1">要求を受けて返事をする</h3><section class="part" id="nginx"><img src="../../assets/faces/nginx.webp" alt="NGINXの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>NGINX</h4><p class="gloss">要求の受付と振り分け</p>
+<h3>EC2</h3><p class="full" lang="en">Amazon Elastic Compute Cloud</p><p class="gloss">店の外に借りる機械</p>
+<p>店の外にある機械を、時間で借りたものです。中のLinuxやソフトの世話は、借りた人がします。</p><p class="sub">Cが二つ続くので、EC2と呼びます。Elasticは、必要に応じて増減できるという意味です。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section><h2 id="s1">要求を受けて返事をする</h2><section class="part" id="nginx"><img src="../../assets/faces/nginx.webp" alt="NGINXの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>NGINX</h3><p class="gloss">要求の受付と振り分け</p>
 <p>届いた要求を見て、写真を返すか、別のソフトへ回すかを決めます。</p><p class="sub">エンジンエックスと読みます。標準のポート番号は、80（HTTP）、443（HTTPS）です。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a></p></div></section>
 <section class="part" id="apache"><img src="../../assets/faces/apache.webp" alt="Apache HTTP Serverの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Apache HTTP Server</h4><p class="gloss">要求の受付と振り分け</p>
+<h3>Apache HTTP Server</h3><p class="gloss">要求の受付と振り分け</p>
 <p>届いた要求を見て、写真を返すか、別のソフトへ回すかを決めます。NGINXと同じ役目です。</p><p class="sub">アパッチと読みます。標準のポート番号は、80（HTTP）、443（HTTPS）です。</p></div></section>
 <section class="part" id="app"><img src="../../assets/faces/app.webp" alt="受付ロジックの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>受付ロジック</h4><p class="full" lang="en">Application Logic</p><p class="gloss">この店だけの決まりごと</p>
+<h3>受付ロジック</h3><p class="full" lang="en">Application Logic</p><p class="gloss">この店だけの決まりごと</p>
 <p>感想を受けるか断るか、どこに残すかを決める、この店だけのプログラムです。</p><p class="sub">出てくる解説：<a href="../../guide/04/">WebサーバーとAPIの分担：NGINX・Uvicorn・FastAPI</a></p></div></section>
 <section class="part" id="python"><img src="../../assets/faces/python.webp" alt="Pythonの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Python</h4><p class="gloss">Pythonのプログラムを動かす土台</p>
+<h3>Python</h3><p class="gloss">Pythonのプログラムを動かす土台</p>
 <p>Pythonで書いたプログラムを動かす土台です。</p><p class="sub">パイソンと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/04/">WebサーバーとAPIの分担：NGINX・Uvicorn・FastAPI</a></p></div></section>
 <section class="part" id="uvicorn"><img src="../../assets/faces/uvicorn.webp" alt="Uvicornの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Uvicorn</h4><p class="gloss">Pythonの受付で要求を待つ係</p>
+<h3>Uvicorn</h3><p class="gloss">Pythonの受付で要求を待つ係</p>
 <p>要求が来るのを待ち、Pythonのプログラムに渡します。</p><p class="sub">出てくる解説：<a href="../../guide/04/">WebサーバーとAPIの分担：NGINX・Uvicorn・FastAPI</a></p></div></section>
 <section class="part" id="fastapi"><img src="../../assets/faces/fastapi.webp" alt="FastAPIの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>FastAPI</h4><p class="gloss">Pythonの受付づくりの道具箱</p>
+<h3>FastAPI</h3><p class="gloss">Pythonの受付づくりの道具箱</p>
 <p>Pythonで受付を書くための道具箱です。置いただけでは動きません。</p><p class="sub">出てくる解説：<a href="../../guide/04/">WebサーバーとAPIの分担：NGINX・Uvicorn・FastAPI</a></p></div></section>
 <section class="part" id="node"><img src="../../assets/faces/node.webp" alt="Node.jsの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Node.js</h4><p class="gloss">JavaScriptのプログラムを動かす土台</p>
+<h3>Node.js</h3><p class="gloss">JavaScriptのプログラムを動かす土台</p>
 <p>JavaScriptで書いたプログラムを動かす土台です。自分で要求を待つこともできます。</p><p class="sub">ノードジェイエスと読みます。</p></div></section>
 <section class="part" id="express"><img src="../../assets/faces/express.webp" alt="Expressの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Express</h4><p class="gloss">Node.jsの受付づくりの道具箱</p>
+<h3>Express</h3><p class="gloss">Node.jsの受付づくりの道具箱</p>
 <p>Node.jsで受付を書くための道具箱です。置いただけでは動きません。</p></div></section>
 <section class="part" id="api"><img src="../../assets/faces/api.webp" alt="API Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>API Gateway</h4><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
-<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p><p class="sub">出てくる解説：<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a>　<a href="../../guide/ex06/">一斉アクセスをSQSで受け止める</a>　<a href="../../guide/ex08/">BedrockとほかのAI APIを並べて呼ぶ</a></p></div></section><h3 class="shelf" id="s0-2">データを残す</h3><section class="part" id="disk"><img src="../../assets/faces/disk.webp" alt="Diskの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Disk</h4><p class="gloss">消えない置き場所</p>
+<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
+<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p><p class="sub">出てくる解説：<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a>　<a href="../../guide/ex06/">一斉アクセスをSQSで受け止める</a>　<a href="../../guide/ex08/">BedrockとほかのAI APIを並べて呼ぶ</a></p></div></section><h2 id="s2">データを残す</h2><section class="part" id="disk"><img src="../../assets/faces/disk.webp" alt="Diskの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Disk</h3><p class="gloss">消えない置き場所</p>
 <p>電源を切っても消えない置き場所です。自分からは返事をしません。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a></p></div></section>
 <section class="part" id="ebs"><img src="../../assets/faces/ebs.webp" alt="EBSの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>EBS</h4><p class="full" lang="en">Amazon Elastic Block Store</p><p class="gloss">借りた機械の外付けドライブ</p>
+<h3>EBS</h3><p class="full" lang="en">Amazon Elastic Block Store</p><p class="gloss">借りた機械の外付けドライブ</p>
 <p>借りた機械につなぐディスクです。機械を取り替えても、中身は残ります。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section>
 <section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>S3</h4><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
+<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
 <p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/m03/">EBSとS3の違い：写真を保管庫へ移す</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a></p></div></section>
 <section class="part" id="postgres"><img src="../../assets/faces/postgres.webp" alt="PostgreSQLの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>PostgreSQL</h4><p class="gloss">感想の台帳</p>
+<h3>PostgreSQL</h3><p class="gloss">感想の台帳</p>
 <p>感想の台帳です。追記と検索を順序よくさばき、ディスクに確定させます。</p><p class="sub">ポストグレスキューエルと読みます。標準のポート番号は、5432です。</p><p class="sub">出てくる解説：<a href="../../guide/05/">データベースの保存とバックアップ：PostgreSQL</a></p></div></section>
 <section class="part" id="mysql"><img src="../../assets/faces/mysql.webp" alt="MySQLの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>MySQL</h4><p class="gloss">感想の台帳</p>
+<h3>MySQL</h3><p class="gloss">感想の台帳</p>
 <p>感想の台帳です。PostgreSQLと同じ役目です。</p><p class="sub">マイエスキューエルと読みます。標準のポート番号は、3306です。</p></div></section>
 <section class="part" id="rds"><img src="../../assets/faces/rds.webp" alt="RDSの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>RDS</h4><p class="full" lang="en">Amazon Relational Database Service</p><p class="gloss">台帳の預かり所</p>
+<h3>RDS</h3><p class="full" lang="en">Amazon Relational Database Service</p><p class="gloss">台帳の預かり所</p>
 <p>感想の台帳を、機械の世話ごと預かります。控えも自動で取ります。</p><p class="sub">標準のポート番号は、5432（PostgreSQLの場合）です。</p><p class="sub">出てくる解説：<a href="../../guide/m05/">RDSへの移行：データベースの引っ越しと復元</a>　<a href="../../guide/ex05/">SchedulerとLambdaでRDSを毎朝集計する</a></p></div></section>
 <section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>DynamoDB</h4><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
-<p>番号を言うと、その1件をすぐ返す記録棚です。</p><p class="sub">出てくる解説：<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a>　<a href="../../guide/ex11/">EC2からLambdaへ：使わない月の費用</a></p></div></section><h3 class="shelf" id="s0-3">名前で見つけてもらい、本物だと示す</h3><section class="part" id="resolver"><img src="../../assets/faces/resolver.webp" alt="教材用DNSサーバーの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>教材用DNSサーバー</h4><p class="full" lang="en">Domain Name System Server</p><p class="gloss">名前から住所を答える案内役</p>
+<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
+<p>番号を言うと、その1件をすぐ返す記録棚です。</p><p class="sub">出てくる解説：<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a>　<a href="../../guide/ex11/">EC2からLambdaへ：使わない月の費用</a></p></div></section><h2 id="s3">名前で見つけてもらい、本物だと示す</h2><section class="part" id="resolver"><img src="../../assets/faces/resolver.webp" alt="教材用DNSサーバーの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>教材用DNSサーバー</h3><p class="full" lang="en">Domain Name System Server</p><p class="gloss">名前から住所を答える案内役</p>
 <p>名前を聞かれたら、住所を答えます。写真そのものは運びません。</p><p class="sub">Domain Name Systemを略してDNSと呼びます。標準のポート番号は、53です。</p><p class="sub">出てくる解説：<a href="../../guide/02/">DNSのしくみ：名前から住所を引く</a></p></div></section>
 <section class="part" id="dns"><img src="../../assets/faces/dns.webp" alt="Route 53の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Route 53</h4><p class="full" lang="en">Amazon Route 53</p><p class="gloss">住所の案内板</p>
+<h3>Route 53</h3><p class="full" lang="en">Amazon Route 53</p><p class="gloss">住所の案内板</p>
 <p>店の名前の住所を答える、外の案内役です。答えを何秒覚えておいてよいかも伝えます。</p><p class="sub">53は、名前の案内（DNS）が使う標準のポート番号です。</p><p class="sub">出てくる解説：<a href="../../guide/m02/">Route 53での切り替えとポート番号</a></p></div></section>
 <section class="part" id="cert"><img src="../../assets/faces/cert.webp" alt="TLS証明書の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>TLS証明書</h4><p class="full" lang="en">Transport Layer Security Certificate</p><p class="gloss">本物の店だと示す書類</p>
+<h3>TLS証明書</h3><p class="full" lang="en">Transport Layer Security Certificate</p><p class="gloss">本物の店だと示す書類</p>
 <p>「この店は本物です」と示す書類です。端末と店の間の通信を、盗み見や書き換えから守るときに使います。</p><p class="sub">Transport Layer Securityを略してTLSと呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/03/">TLS証明書の更新：Certbotと有効期限</a></p></div></section>
 <section class="part" id="ca"><img src="../../assets/faces/ca.webp" alt="教材用認証局の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>教材用認証局</h4><p class="full" lang="en">Certificate Authority</p><p class="gloss">証明書に署名する役所</p>
+<h3>教材用認証局</h3><p class="full" lang="en">Certificate Authority</p><p class="gloss">証明書に署名する役所</p>
 <p>申請した名前を確かめて、証明書に署名します。この教材だけで通じる架空の認証局です。</p><p class="sub">日本語では認証局と呼びます。</p></div></section>
 <section class="part" id="certbot"><img src="../../assets/faces/certbot.webp" alt="Certbotの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Certbot</h4><p class="gloss">証明書をもらい直す係</p>
+<h3>Certbot</h3><p class="gloss">証明書をもらい直す係</p>
 <p>期限の前に、認証局から新しい証明書をもらってきます。</p><p class="sub">出てくる解説：<a href="../../guide/03/">TLS証明書の更新：Certbotと有効期限</a></p></div></section>
 <section class="part" id="acm"><img src="../../assets/faces/acm.webp" alt="ACMの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ACM</h4><p class="full" lang="en">AWS Certificate Manager</p><p class="gloss">証明書を出して更新する係</p>
-<p>CloudFrontやALBで使う証明書を出し、期限の前に自動で新しくします。</p><p class="sub">出てくる解説：<a href="../../guide/m04/">CloudFrontとACM：写真の配信と証明書</a></p></div></section><h2>広げる</h2><p>お客さんや仕事が増えたときに、土台へ足します。</p><h3 class="shelf" id="s1-0">速く返す、大勢に返す</h3><section class="part" id="redis"><img src="../../assets/faces/redis.webp" alt="Redisの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Redis</h4><p class="full" lang="en">Remote Dictionary Server</p><p class="gloss">すぐ出せる控え置き場</p>
+<h3>ACM</h3><p class="full" lang="en">AWS Certificate Manager</p><p class="gloss">証明書を出して更新する係</p>
+<p>CloudFrontやALBで使う証明書を出し、期限の前に自動で新しくします。</p><p class="sub">出てくる解説：<a href="../../guide/m04/">CloudFrontとACM：写真の配信と証明書</a></p></div></section><h2 id="s4">速く返す、大勢に返す</h2><section class="part" id="redis"><img src="../../assets/faces/redis.webp" alt="Redisの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Redis</h3><p class="full" lang="en">Remote Dictionary Server</p><p class="gloss">すぐ出せる控え置き場</p>
 <p>よく聞かれる答えの写しを、すぐ出せる所に置きます。消えても台帳から作り直せます。いつ捨てるかは、使う側のプログラムが決めます。</p><p class="sub">頭とおしりの文字をつないでRedisと呼びます。標準のポート番号は、6379です。</p><p class="sub">出てくる解説：<a href="../../guide/06/">キャッシュのしくみ：Redisの控えを捨てるきっかけ</a></p></div></section>
 <section class="part" id="elasticache"><img src="../../assets/faces/elasticache.webp" alt="ElastiCacheの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ElastiCache</h4><p class="full" lang="en">Amazon ElastiCache</p><p class="gloss">みんなで使う控え置き場</p>
+<h3>ElastiCache</h3><p class="full" lang="en">Amazon ElastiCache</p><p class="gloss">みんなで使う控え置き場</p>
 <p>どの受付からも同じように使える、写しの置き場所です。</p><p class="sub">標準のポート番号は、6379です。</p><p class="sub">出てくる解説：<a href="../../guide/m06/">ElastiCache：受付を二台に増やす準備</a></p></div></section>
 <section class="part" id="alb"><img src="../../assets/faces/alb.webp" alt="ALBの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ALB</h4><p class="full" lang="en">Application Load Balancer</p><p class="gloss">お客さんを受付に振り分ける係</p>
+<h3>ALB</h3><p class="full" lang="en">Application Load Balancer</p><p class="gloss">お客さんを受付に振り分ける係</p>
 <p>お客さんの要求を、元気な受付だけに回します。</p><p class="sub">Load Balancerは、負荷をならす物という意味です。標準のポート番号は、80（HTTP）、443（HTTPS）です。</p><p class="sub">出てくる解説：<a href="../../guide/m11/">ECR・ECS・Fargate・ALBの違いと分担</a></p></div></section>
 <section class="part" id="cloudfront"><img src="../../assets/faces/cloudfront.webp" alt="CloudFrontの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>CloudFront</h4><p class="full" lang="en">Amazon CloudFront</p><p class="gloss">世界各地にある写真の配信拠点</p>
-<p>お客さんの近くに写真の写しを置き、続けて見られたら、そこから返します。</p><p class="sub">標準のポート番号は、80（HTTP）、443（HTTPS）です。</p><p class="sub">出てくる解説：<a href="../../guide/m04/">CloudFrontとACM：写真の配信と証明書</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a></p></div></section><h3 class="shelf" id="s1-1">仕事を預ける、時刻に動かす</h3><section class="part" id="rabbit"><img src="../../assets/faces/rabbit.webp" alt="RabbitMQの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>RabbitMQ</h4><p class="gloss">仕事の受付箱</p>
+<h3>CloudFront</h3><p class="full" lang="en">Amazon CloudFront</p><p class="gloss">世界各地にある写真の配信拠点</p>
+<p>お客さんの近くに写真の写しを置き、続けて見られたら、そこから返します。</p><p class="sub">標準のポート番号は、80（HTTP）、443（HTTPS）です。</p><p class="sub">出てくる解説：<a href="../../guide/m04/">CloudFrontとACM：写真の配信と証明書</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a></p></div></section><h2 id="s5">仕事を預ける、時刻に動かす</h2><section class="part" id="rabbit"><img src="../../assets/faces/rabbit.webp" alt="RabbitMQの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>RabbitMQ</h3><p class="gloss">仕事の受付箱</p>
 <p>頼まれた仕事の受付票を、順番に預かります。仕事そのものはしません。</p><p class="sub">MQはMessage Queue（伝言の待ち行列）の略です。標準のポート番号は、5672です。</p><p class="sub">出てくる解説：<a href="../../guide/07/">メッセージキューのしくみ：RabbitMQとWorker</a></p></div></section>
 <section class="part" id="worker"><img src="../../assets/faces/worker.webp" alt="Workerの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Worker</h4><p class="gloss">受付票を取って働く係</p>
+<h3>Worker</h3><p class="gloss">受付票を取って働く係</p>
 <p>受付票を1枚ずつ取り、見本を作ります。終わったら、終わったと伝えます。</p><p class="sub">出てくる解説：<a href="../../guide/07/">メッセージキューのしくみ：RabbitMQとWorker</a>　<a href="../../guide/ex06/">一斉アクセスをSQSで受け止める</a></p></div></section>
 <section class="part" id="queue"><img src="../../assets/faces/queue.webp" alt="SQSの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>SQS</h4><p class="full" lang="en">Amazon Simple Queue Service</p><p class="gloss">店の外の受付箱</p>
+<h3>SQS</h3><p class="full" lang="en">Amazon Simple Queue Service</p><p class="gloss">店の外の受付箱</p>
 <p>受付票を、店の外で預かります。店が止まっていても受け取り続けます。</p><p class="sub">Queueは、待ち行列という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/m07/">SQSへの移行：キューの引き継ぎ</a>　<a href="../../guide/ex06/">一斉アクセスをSQSで受け止める</a></p></div></section>
 <section class="part" id="mq"><img src="../../assets/faces/mq.webp" alt="Amazon MQの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Amazon MQ</h4><p class="gloss">RabbitMQと話が通じる、店の外の受付箱</p>
+<h3>Amazon MQ</h3><p class="gloss">RabbitMQと話が通じる、店の外の受付箱</p>
 <p>RabbitMQと同じ話し方が通じる、外の受付箱です。</p><p class="sub">MQはMessage Queue（伝言の待ち行列）の略です。</p></div></section>
 <section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Lambda</h4><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
+<h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
 <p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p><p class="sub">出てくる解説：<a href="../../guide/m08/">Lambdaとは：並べて動かす小さな処理</a>　<a href="../../guide/ex03/">S3に届いた写真だけをLambdaで縮小する</a>　<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a></p></div></section>
 <section class="part" id="cron"><img src="../../assets/faces/cron.webp" alt="cronの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>cron</h4><p class="gloss">決まった時刻に仕事を始めさせる時計</p>
+<h3>cron</h3><p class="gloss">決まった時刻に仕事を始めさせる時計</p>
 <p>決まった時刻になったら、仕事を始めさせます。仕事そのものはしません。</p><p class="sub">クロンと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/08/">アクセスログの集計：cronと日本時間</a></p></div></section>
 <section class="part" id="schedule"><img src="../../assets/faces/schedule.webp" alt="EventBridge Schedulerの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>EventBridge Scheduler</h4><p class="full" lang="en">Amazon EventBridge Scheduler</p><p class="gloss">店の外の目覚まし時計</p>
-<p>決まった時刻に、外の仕事を始めさせます。店の時計は要りません。</p><p class="sub">出てくる解説：<a href="../../guide/m09/">EventBridge SchedulerとLambda：cronからの移行</a>　<a href="../../guide/ex05/">SchedulerとLambdaでRDSを毎朝集計する</a>　<a href="../../guide/ex09/">FargateとECSで夜間だけ処理する</a></p></div></section><h3 class="shelf" id="s1-2">箱に固めて、どこでも動かす</h3><section class="part" id="dockerfile"><img src="../../assets/faces/dockerfile.webp" alt="Dockerfileの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Dockerfile</h4><p class="gloss">箱の作り方を書いた手順書</p>
+<h3>EventBridge Scheduler</h3><p class="full" lang="en">Amazon EventBridge Scheduler</p><p class="gloss">店の外の目覚まし時計</p>
+<p>決まった時刻に、外の仕事を始めさせます。店の時計は要りません。</p><p class="sub">出てくる解説：<a href="../../guide/m09/">EventBridge SchedulerとLambda：cronからの移行</a>　<a href="../../guide/ex05/">SchedulerとLambdaでRDSを毎朝集計する</a>　<a href="../../guide/ex09/">FargateとECSで夜間だけ処理する</a></p></div></section><h2 id="s6">箱に固めて、どこでも動かす</h2><section class="part" id="dockerfile"><img src="../../assets/faces/dockerfile.webp" alt="Dockerfileの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Dockerfile</h3><p class="gloss">箱の作り方を書いた手順書</p>
 <p>イメージの作り方を書いた手順書です。どの部品の、どの版を使うかも書きます。</p><p class="sub">出てくる解説：<a href="../../guide/10/">Dockerのしくみ：Dockerfile・OCI Image・Compose</a></p></div></section>
 <section class="part" id="image"><img src="../../assets/faces/image.webp" alt="OCIイメージの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>OCIイメージ</h4><p class="full" lang="en">Open Container Initiative Image</p><p class="gloss">中身ごと固めた箱</p>
+<h3>OCIイメージ</h3><p class="full" lang="en">Open Container Initiative Image</p><p class="gloss">中身ごと固めた箱</p>
 <p>プログラムと必要な部品を、丸ごと固めた成果物です。中身ごとに指紋が付きます。</p><p class="sub">OCIは、箱の形を決めている団体の略称です。</p><p class="sub">出てくる解説：<a href="../../guide/10/">Dockerのしくみ：Dockerfile・OCI Image・Compose</a></p></div></section>
 <section class="part" id="container"><img src="../../assets/faces/container.webp" alt="Dockerの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Docker</h4><p class="gloss">箱を取り出して動かす係</p>
+<h3>Docker</h3><p class="gloss">箱を取り出して動かす係</p>
 <p>イメージを取り出して、どの機械でも同じように動かします。</p><p class="sub">ドッカーと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/10/">Dockerのしくみ：Dockerfile・OCI Image・Compose</a></p></div></section>
 <section class="part" id="compose"><img src="../../assets/faces/compose.webp" alt="Docker Composeの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Docker Compose</h4><p class="gloss">起動のしかたの控え書き</p>
+<h3>Docker Compose</h3><p class="gloss">起動のしかたの控え書き</p>
 <p>何を、どの設定で起動するかを書き残し、毎回同じように起動します。別の機械の設定を写してくる役ではありません。</p><p class="sub">出てくる解説：<a href="../../guide/10/">Dockerのしくみ：Dockerfile・OCI Image・Compose</a></p></div></section>
 <section class="part" id="ecr"><img src="../../assets/faces/ecr.webp" alt="ECRの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ECR</h4><p class="full" lang="en">Amazon Elastic Container Registry</p><p class="gloss">箱の倉庫</p>
+<h3>ECR</h3><p class="full" lang="en">Amazon Elastic Container Registry</p><p class="gloss">箱の倉庫</p>
 <p>できあがったイメージを、指紋付きで預かります。</p><p class="sub">Registryは、登録所という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/m11/">ECR・ECS・Fargate・ALBの違いと分担</a></p></div></section>
 <section class="part" id="ecs"><img src="../../assets/faces/ecs.webp" alt="ECSの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ECS</h4><p class="full" lang="en">Amazon Elastic Container Service</p><p class="gloss">箱の司令塔</p>
+<h3>ECS</h3><p class="full" lang="en">Amazon Elastic Container Service</p><p class="gloss">箱の司令塔</p>
 <p>何をいくつ動かすかを決め、新しい版が元気だと分かってから入れ替えます。</p><p class="sub">出てくる解説：<a href="../../guide/m11/">ECR・ECS・Fargate・ALBの違いと分担</a>　<a href="../../guide/ex09/">FargateとECSで夜間だけ処理する</a></p></div></section>
 <section class="part" id="fargate"><img src="../../assets/faces/fargate.webp" alt="Fargateの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Fargate</h4><p class="full" lang="en">AWS Fargate</p><p class="gloss">機械の世話がいらない、箱の作業場</p>
-<p>コンテナを動かす場所を、機械を選ばずに借ります。</p><p class="sub">ファーゲートと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/m11/">ECR・ECS・Fargate・ALBの違いと分担</a>　<a href="../../guide/ex09/">FargateとECSで夜間だけ処理する</a></p></div></section><h3 class="shelf" id="s1-3">AIやよその窓口を使う</h3><section class="part" id="local_llm"><img src="../../assets/faces/local_llm.webp" alt="Local LLMの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Local LLM</h4><p class="full" lang="en">Local Large Language Model</p><p class="gloss">社内だけで文を読む係</p>
+<h3>Fargate</h3><p class="full" lang="en">AWS Fargate</p><p class="gloss">機械の世話がいらない、箱の作業場</p>
+<p>コンテナを動かす場所を、機械を選ばずに借ります。</p><p class="sub">ファーゲートと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/m11/">ECR・ECS・Fargate・ALBの違いと分担</a>　<a href="../../guide/ex09/">FargateとECSで夜間だけ処理する</a></p></div></section><h2 id="s7">AIやよその窓口を使う</h2><section class="part" id="local_llm"><img src="../../assets/faces/local_llm.webp" alt="Local LLMの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Local LLM</h3><p class="full" lang="en">Local Large Language Model</p><p class="gloss">社内だけで文を読む係</p>
 <p>社内の機械だけで文を読み、書き直します。文は外に出ません。</p><p class="sub">Large Language Model（大規模言語モデル）を略してLLMと呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section>
 <section class="part" id="bedrock"><img src="../../assets/faces/bedrock.webp" alt="Bedrockの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Bedrock</h4><p class="full" lang="en">Amazon Bedrock</p><p class="gloss">文を送ると返事をくれる、外のAI</p>
+<h3>Bedrock</h3><p class="full" lang="en">Amazon Bedrock</p><p class="gloss">文を送ると返事をくれる、外のAI</p>
 <p>文を送ると、要約や翻訳を返す外のサービスです。</p><p class="sub">Bedrockは、岩盤という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a>　<a href="../../guide/ex08/">BedrockとほかのAI APIを並べて呼ぶ</a></p></div></section>
 <section class="part" id="external_api"><img src="../../assets/faces/external_api.webp" alt="外部AI APIの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>外部AI API</h4><p class="full" lang="en">External Application Programming Interface</p><p class="gloss">よその会社の窓口</p>
-<p>よその会社が開いている窓口です。止まることもあります。</p><p class="sub">Application Programming Interfaceを略してAPIと呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/ex08/">BedrockとほかのAI APIを並べて呼ぶ</a></p></div></section><h2>守って育てる</h2><p>動き始めた店を守り、故障に気づき、直した物を届けます。</p><h3 class="shelf" id="s2-0">通す相手と、できることを決める</h3><section class="part" id="vpc"><img src="../../assets/faces/vpc.webp" alt="VPCの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>VPC</h4><p class="full" lang="en">Amazon Virtual Private Cloud</p><p class="gloss">自分専用の網</p>
+<h3>外部AI API</h3><p class="full" lang="en">External Application Programming Interface</p><p class="gloss">よその会社の窓口</p>
+<p>よその会社が開いている窓口です。止まることもあります。</p><p class="sub">Application Programming Interfaceを略してAPIと呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/ex08/">BedrockとほかのAI APIを並べて呼ぶ</a></p></div></section><h2 id="s8">通す相手と、できることを決める</h2><section class="part" id="vpc"><img src="../../assets/faces/vpc.webp" alt="VPCの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>VPC</h3><p class="full" lang="en">Amazon Virtual Private Cloud</p><p class="gloss">自分専用の網</p>
 <p>借りた機械どうしと、店の機械をつなぐ、外の人には見えない網です。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section>
 <section class="part" id="sg"><img src="../../assets/faces/sg.webp" alt="Security Groupの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Security Group</h4><p class="gloss">機械の入口の門番</p>
+<h3>Security Group</h3><p class="gloss">機械の入口の門番</p>
 <p>借りた機械の入口に立ち、だれを通すかを決めます。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section>
 <section class="part" id="iam"><img src="../../assets/faces/iam.webp" alt="IAMの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>IAM</h4><p class="full" lang="en">AWS Identity and Access Management</p><p class="gloss">だれが何をしてよいかの許可証</p>
+<h3>IAM</h3><p class="full" lang="en">AWS Identity and Access Management</p><p class="gloss">だれが何をしてよいかの許可証</p>
 <p>だれが、どの保管庫で、何をしてよいかを書いた許可証です。</p><p class="sub">出てくる解説：<a href="../../guide/m03/">EBSとS3の違い：写真を保管庫へ移す</a>　<a href="../../guide/ex10/">S3の画像が403になる原因：OACとパス</a></p></div></section>
 <section class="part" id="firewall"><img src="../../assets/faces/firewall.webp" alt="Corporate Firewallの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Corporate Firewall</h4><p class="gloss">社内と外の境の門</p>
+<h3>Corporate Firewall</h3><p class="gloss">社内と外の境の門</p>
 <p>社内と外の境にある門です。通してよい通信だけを通します。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section>
 <section class="part" id="proxy"><img src="../../assets/faces/proxy.webp" alt="Proxyの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Proxy</h4><p class="full" lang="en">Proxy Server</p><p class="gloss">外への通信の取り次ぎ役</p>
-<p>外への通信をまとめて引き受け、宛先を確かめてから送ります。</p><p class="sub">Proxyは、代理という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section><h3 class="shelf" id="s2-1">記録する、見張る、備える</h3><section class="part" id="logs"><img src="../../assets/faces/logs.webp" alt="ログ保管庫の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>ログ保管庫</h4><p class="full" lang="en">Log Store</p><p class="gloss">記録の受け取り窓口と保管庫</p>
+<h3>Proxy</h3><p class="full" lang="en">Proxy Server</p><p class="gloss">外への通信の取り次ぎ役</p>
+<p>外への通信をまとめて引き受け、宛先を確かめてから送ります。</p><p class="sub">Proxyは、代理という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section><h2 id="s9">記録する、見張る、備える</h2><section class="part" id="logs"><img src="../../assets/faces/logs.webp" alt="ログ保管庫の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>ログ保管庫</h3><p class="full" lang="en">Log Store</p><p class="gloss">記録の受け取り窓口と保管庫</p>
 <p>いつ、だれが、何を見たかの記録を受け取り、探しやすく整理してためます。別の機械からも受け取れます。</p><p class="sub">出てくる解説：<a href="../../guide/08/">アクセスログの集計：cronと日本時間</a></p></div></section>
 <section class="part" id="fluent"><img src="../../assets/faces/fluent.webp" alt="Fluent Bitの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Fluent Bit</h4><p class="gloss">記録を送り続ける係</p>
+<h3>Fluent Bit</h3><p class="gloss">記録を送り続ける係</p>
 <p>機械が動いている間、中の記録を別の置き場所へ送り続けます。始める合図は要りません。</p><p class="sub">出てくる解説：<a href="../../guide/09/">サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></p></div></section>
 <section class="part" id="report"><img src="../../assets/faces/report.webp" alt="集計スクリプトの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>集計スクリプト</h4><p class="full" lang="en">Report</p><p class="gloss">記録を数えて報告を書く係</p>
+<h3>集計スクリプト</h3><p class="full" lang="en">Report</p><p class="gloss">記録を数えて報告を書く係</p>
 <p>ためた記録を数えて、その日の報告を1つ書きます。</p><p class="sub">出てくる解説：<a href="../../guide/08/">アクセスログの集計：cronと日本時間</a>　<a href="../../guide/m09/">EventBridge SchedulerとLambda：cronからの移行</a></p></div></section>
 <section class="part" id="athena"><img src="../../assets/faces/athena.webp" alt="Athenaの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Athena</h4><p class="full" lang="en">Amazon Athena</p><p class="gloss">保管庫の記録を調べる係</p>
+<h3>Athena</h3><p class="full" lang="en">Amazon Athena</p><p class="gloss">保管庫の記録を調べる係</p>
 <p>保管庫に置いた記録を、必要なときだけ調べて数えます。</p><p class="sub">アテナと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/ex12/">CloudFrontのログをAthenaで集計する</a></p></div></section>
 <section class="part" id="prometheus"><img src="../../assets/faces/prometheus.webp" alt="Prometheusの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Prometheus</h4><p class="gloss">設備の見張り役</p>
+<h3>Prometheus</h3><p class="gloss">設備の見張り役</p>
 <p>決まった間隔で「動いていますか」と尋ね、返事を記録します。</p><p class="sub">プロメテウスと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/09/">サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></p></div></section>
 <section class="part" id="alertmanager"><img src="../../assets/faces/alertmanager.webp" alt="Alertmanagerの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Alertmanager</h4><p class="gloss">知らせを配る係</p>
+<h3>Alertmanager</h3><p class="gloss">知らせを配る係</p>
 <p>見張り役から聞いた異常を、だれに、どう知らせるかを決めて送ります。</p><p class="sub">出てくる解説：<a href="../../guide/09/">サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></p></div></section>
 <section class="part" id="grafana"><img src="../../assets/faces/grafana.webp" alt="Grafanaの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Grafana</h4><p class="gloss">記録をグラフにする係</p>
+<h3>Grafana</h3><p class="gloss">記録をグラフにする係</p>
 <p>見張り役の記録を、グラフにして見せます。電話はかけません。</p><p class="sub">出てくる解説：<a href="../../guide/09/">サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></p></div></section>
 <section class="part" id="cloudwatch"><img src="../../assets/faces/cloudwatch.webp" alt="CloudWatchの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>CloudWatch</h4><p class="full" lang="en">Amazon CloudWatch</p><p class="gloss">店の外の見張り役</p>
+<h3>CloudWatch</h3><p class="full" lang="en">Amazon CloudWatch</p><p class="gloss">店の外の見張り役</p>
 <p>店の外から返事を確かめ、記録を預かり、異常を知らせます。</p><p class="sub">出てくる解説：<a href="../../guide/m10/">CloudWatchとPrometheusの違い：店の外からの監視</a></p></div></section>
 <section class="part" id="backup"><img src="../../assets/faces/backup.webp" alt="バックアップの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>バックアップ</h4><p class="full" lang="en">Backup</p><p class="gloss">控えを取る係</p>
-<p>毎晩、決まった時刻に自分から動きます。台帳に頼んで中身を受け取り、別の媒体にしまいます。</p><p class="sub">出てくる解説：<a href="../../guide/05/">データベースの保存とバックアップ：PostgreSQL</a></p></div></section><h3 class="shelf" id="s2-2">直して届ける</h3><section class="part" id="git"><img src="../../assets/faces/git.webp" alt="Gitの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Git</h4><p class="gloss">原稿の変更の記録係</p>
+<h3>バックアップ</h3><p class="full" lang="en">Backup</p><p class="gloss">控えを取る係</p>
+<p>毎晩、決まった時刻に自分から動きます。台帳に頼んで中身を受け取り、別の媒体にしまいます。</p><p class="sub">出てくる解説：<a href="../../guide/05/">データベースの保存とバックアップ：PostgreSQL</a></p></div></section><h2 id="s10">直して届ける</h2><section class="part" id="git"><img src="../../assets/faces/git.webp" alt="Gitの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Git</h3><p class="gloss">原稿の変更の記録係</p>
 <p>原稿の変更を1つずつ記録し、下書きと校了を枝で分けます。</p><p class="sub">ギットと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/11/">CI/CDのしくみ：GitとGitHub Actionsで自動公開</a></p></div></section>
 <section class="part" id="github"><img src="../../assets/faces/github.webp" alt="GitHubの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>GitHub</h4><p class="gloss">原稿の預かり所</p>
+<h3>GitHub</h3><p class="gloss">原稿の預かり所</p>
 <p>記録した原稿を、店の外からも見られる場所で預かり、届いたことを知らせます。</p><p class="sub">出てくる解説：<a href="../../guide/11/">CI/CDのしくみ：GitとGitHub Actionsで自動公開</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a>　<a href="../../guide/ex12/">CloudFrontのログをAthenaで集計する</a></p></div></section>
 <section class="part" id="actions"><img src="../../assets/faces/actions.webp" alt="GitHub Actionsの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>GitHub Actions</h4><p class="gloss">テストと公開を自動で進める係</p>
+<h3>GitHub Actions</h3><p class="gloss">テストと公開を自動で進める係</p>
 <p>原稿が届いたらテストし、合格した物を公開します。</p><p class="sub">出てくる解説：<a href="../../guide/11/">CI/CDのしくみ：GitとGitHub Actionsで自動公開</a>　<a href="../../guide/m12/">オンプレミスからAWSへの移行の仕上げ</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a></p></div></section>
 <section class="part" id="jenkins"><img src="../../assets/faces/jenkins.webp" alt="Jenkinsの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>Jenkins</h4><p class="gloss">テストと公開を自動で進める係</p>
+<h3>Jenkins</h3><p class="gloss">テストと公開を自動で進める係</p>
 <p>原稿が届いたらテストし、合格した物を公開します。Actionsと同じ役目です。</p></div></section>
 <section class="part" id="codebuild"><img src="../../assets/faces/codebuild.webp" alt="CodeBuildの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h4>CodeBuild</h4><p class="full" lang="en">AWS CodeBuild</p><p class="gloss">テストと組み立ての作業場</p>
+<h3>CodeBuild</h3><p class="full" lang="en">AWS CodeBuild</p><p class="gloss">テストと組み立ての作業場</p>
 <p>テストと組み立てを、外の機械で動かします。</p></div></section>
 </main>
 <footer>

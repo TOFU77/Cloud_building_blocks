@@ -689,9 +689,9 @@ function drawShelf() {
   const scroll = box.scrollTop;
   box.replaceChildren(...[head,
     !opened && el('p', {}, 'この注文の部品は、一度RUNで試すと並びます。　', btn('先に並べる', () => { D.tried[D.order] = true; save(D); render(); })),
-    ...SHELVES.flatMap((t) => {
-      const mine = t.sections.map((x) => [x.short, x.parts.filter((i) => ids.includes(i))]).filter(([, list]) => list.length);
-      return mine.length ? [el('p', { className: 'tier', textContent: t.name }), ...mine.flatMap(([name, list]) => cat(name, name, list.length, list.some((i) => news.has(i)), () => el('div', { className: 'goods' }, list.map(good))))] : [];
+    ...SHELVES.flatMap(({ short, parts }) => {
+      const mine = parts.filter((i) => ids.includes(i));
+      return mine.length ? cat(short, short, mine.length, mine.some((i) => news.has(i)), () => el('div', { className: 'goods' }, mine.map(good))) : [];
     }),
     ...(sets.length ? cat('sets', '組で置く', sets.length, false, () => el('div', { className: 'sets' }, el('p', { className: 'sub', textContent: '一つずつ組める人の近道です。設定と外への線は、自分で決めます。' }), sets.map(setCard))) : []),
   ].filter(Boolean));
