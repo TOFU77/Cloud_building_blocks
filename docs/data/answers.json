@@ -910,6 +910,75 @@
      "optional": false
     }
    ]
+  },
+  {
+   "id": "EX16",
+   "solution": "IAMの許可を、見本の保管庫に写真を足すことだけに絞る。合鍵はIAMロールで、働く間だけ貸す",
+   "alternative": "アルバイトはIAM Identity Centerでログインし、写真を足す役目だけを持つ。原版はS3のバージョニングで、上書きの前の版も残す",
+   "failures": [
+    {
+     "type": "C",
+     "wrong": "IAMから原版の保管庫にも線を引く",
+     "symptom": "消すことはできないのに、同じ名前で足すと原版が書き換わる",
+     "probe": "合鍵が届く保管庫を数える",
+     "fix": "見本の保管庫だけに絞る",
+     "optional": false
+    },
+    {
+     "type": "C",
+     "wrong": "期限のないアクセスキーを端末に書き込む",
+     "symptom": "拾われた合鍵が、翌日も使える",
+     "probe": "合鍵の期限を見る",
+     "fix": "IAMロールで、期限のある鍵を貸す",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX17",
+   "solution": "Cognitoが本人だと確かめて入場券を渡す。受付は、入場券が本物か、その家族の写真かを確かめてから渡す。保管庫は、受付だけに渡す",
+   "alternative": "ALBがCognitoに本人確認を頼み、だれが来たかを受付に伝える。その家族の写真かどうかは、同じように受付が確かめる",
+   "failures": [
+    {
+     "type": "C",
+     "wrong": "入場券が本物かどうかだけを確かめる",
+     "symptom": "番号を書き換えると、隣の家族の写真が見える",
+     "probe": "受付が、写真の持ち主を見ているか確かめる",
+     "fix": "入場券の本人と、写真の持ち主を比べる",
+     "optional": false
+    },
+    {
+     "type": "C",
+     "wrong": "保管庫の写真を、だれにでも直接渡す",
+     "symptom": "受付を通らずに、写真を開ける",
+     "probe": "保管庫の住所を直接開く",
+     "fix": "受付だけに渡す",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX18",
+   "solution": "使っていないNAT Gatewayを外す。EBSは控えを取って返し、記録は30日で消す。AWS Budgetsが、予算の80%で主人に知らせる",
+   "alternative": "夏の受付をFargateで動かし、休みの間は0個にする。去年の予約は、ふだんの台帳のRDSに移しておく",
+   "failures": [
+    {
+     "type": "J",
+     "wrong": "使わないNAT Gatewayを借りたままにする",
+     "symptom": "機械を止めたのに、月48点の請求が届く",
+     "probe": "請求の大きい順に、借りている物を見る",
+     "fix": "NAT Gatewayを外す",
+     "optional": false
+    },
+    {
+     "type": "I",
+     "wrong": "予算を超えてから知らせる",
+     "symptom": "知らせが届いたときには、もう予算を超えている",
+     "probe": "知らせるきっかけを見る",
+     "fix": "予算の80%で知らせる",
+     "optional": false
+    }
+   ]
   }
  ],
  "title": "Cloud building blocks"

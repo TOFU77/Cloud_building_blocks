@@ -15,6 +15,7 @@ export function wireOf(kind, from, to) {
   if (['prometheus', 'cloudwatch'].includes(from) && to !== 'alertmanager') return as('cue', 'を見張る');
   if (to === 'alertmanager' || CI.includes(to)) return as('cue', 'に知らせる');
   if (from === 'scaling') return as('cue', 'の台数を変える');
+  if (to === 'cognito') return as('request', 'に本人確認を頼む');
   if (to === 'nat') return as('request', 'を通って外へ出る');
   if (['cron', 'schedule'].includes(from) || (from === 'ecs' && to === 'fargate')) return as('cue', 'を動かす');
   if (CI.includes(from) && to === 'container') return as('cue', 'の版を入れ替える');

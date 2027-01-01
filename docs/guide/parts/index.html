@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>AWSとサーバーの用語集：69の部品の正式名称と役目｜Cloud building blocks</title>
-<meta name="description" content="ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品69個を、正式名称・一言のたとえ・絵で説明します。">
+<title>AWSとサーバーの用語集：71の部品の正式名称と役目｜Cloud building blocks</title>
+<meta name="description" content="ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品71個を、正式名称・一言のたとえ・絵で説明します。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/parts/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Cloud building blocks">
-<meta property="og:title" content="AWSとサーバーの用語集：69の部品の正式名称と役目">
-<meta property="og:description" content="ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品69個を、正式名称・一言のたとえ・絵で説明します。">
+<meta property="og:title" content="AWSとサーバーの用語集：71の部品の正式名称と役目">
+<meta property="og:description" content="ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品71個を、正式名称・一言のたとえ・絵で説明します。">
 <meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/parts/">
 <meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -19,14 +19,14 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../guide/guide.css">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "AWSとサーバーの用語集：69の部品の正式名称と役目", "description": "ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品69個を、正式名称・一言のたとえ・絵で説明します。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/parts/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "AWSとサーバーの用語集：69の部品の正式名称と役目", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/parts/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "AWSとサーバーの用語集：71の部品の正式名称と役目", "description": "ECR・ECS・Fargate・Lambda・Route 53など、略語や造語の多いAWSのサービスと、Linux・NGINX・Dockerなどサーバーの部品71個を、正式名称・一言のたとえ・絵で説明します。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/parts/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "AWSとサーバーの用語集：71の部品の正式名称と役目", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/parts/"}]}]</script>
 </head>
 <body>
 <header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
-<h1>AWSとサーバーの用語集：69の部品の正式名称と役目</h1>
-<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。69の部品を、受け持つ仕事ごとに並べました。手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p><h2>分類から探す</h2><p><a href="#s0">画面と機械</a>　<a href="#s1">要求を受けて返事をする</a>　<a href="#s2">データを残す</a>　<a href="#s3">名前で見つけてもらい、本物だと示す</a>　<a href="#s4">速く返す、大勢に返す</a>　<a href="#s5">仕事を預ける、時刻に動かす</a>　<a href="#s6">箱に固めて、どこでも動かす</a>　<a href="#s7">AIやよその窓口を使う</a>　<a href="#s8">通す相手と、できることを決める</a>　<a href="#s9">記録する、見張る、備える</a>　<a href="#s10">直して届ける</a></p><h2>混同しやすい名前</h2><ul><li><a href="../m03/">EBSとS3</a>：外付けドライブと、通信で頼む保管庫</li><li><a href="../06/">PostgreSQLとRedis</a>：消せない台帳と、作り直せる控え</li><li><a href="../m04/">ACMとTLS証明書</a>：証明書を出す係と、証明書そのもの</li><li><a href="../m07/">SQSとRabbitMQ</a>：店の外の受付箱と、店の中の受付箱</li><li><a href="../10/">Dockerfile・OCI Image・Docker</a>：作り方、箱、動かす係</li><li><a href="../m11/">ECR・ECS・Fargate・EC2</a>：箱の倉庫、司令塔、作業場、借りる機械</li><li><a href="../m10/">CloudWatchとPrometheus</a>：店の外の見張りと、店の中の見張り</li></ul><h2 id="s0">画面と機械</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h1>AWSとサーバーの用語集：71の部品の正式名称と役目</h1>
+<p class="lead">暗号のように見える略語も、正式名称と一言のたとえが分かると覚えやすくなります。71の部品を、受け持つ仕事ごとに並べました。手元で動かす部品が先、同じ役目のAWSのサービスが後です。</p><h2>分類から探す</h2><p><a href="#s0">画面と機械</a>　<a href="#s1">要求を受けて返事をする</a>　<a href="#s2">データを残す</a>　<a href="#s3">名前で見つけてもらい、本物だと示す</a>　<a href="#s4">速く返す、大勢に返す</a>　<a href="#s5">仕事を預ける、時刻に動かす</a>　<a href="#s6">箱に固めて、どこでも動かす</a>　<a href="#s7">AIやよその窓口を使う</a>　<a href="#s8">通す相手と、できることを決める</a>　<a href="#s9">記録する、見張る、備える</a>　<a href="#s10">直して届ける</a></p><h2>混同しやすい名前</h2><ul><li><a href="../m03/">EBSとS3</a>：外付けドライブと、通信で頼む保管庫</li><li><a href="../06/">PostgreSQLとRedis</a>：消せない台帳と、作り直せる控え</li><li><a href="../m04/">ACMとTLS証明書</a>：証明書を出す係と、証明書そのもの</li><li><a href="../m07/">SQSとRabbitMQ</a>：店の外の受付箱と、店の中の受付箱</li><li><a href="../10/">Dockerfile・OCI Image・Docker</a>：作り方、箱、動かす係</li><li><a href="../m11/">ECR・ECS・Fargate・EC2</a>：箱の倉庫、司令塔、作業場、借りる機械</li><li><a href="../m10/">CloudWatchとPrometheus</a>：店の外の見張りと、店の中の見張り</li></ul><h2 id="s0">画面と機械</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
 <p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex04/">API Gateway・Lambda・DynamoDBの組み合わせ</a></p></div></section>
 <section class="part" id="pc"><img src="../../assets/faces/pc.webp" alt="Local PCの役目を表す絵" width="128" height="128" loading="lazy"><div>
@@ -71,7 +71,7 @@
 <p>電源を切っても消えない置き場所です。自分からは返事をしません。</p><p class="sub">出てくる解説：<a href="../../guide/01/">Webサーバーのしくみ：Linux・NGINX・Diskの役割</a></p></div></section>
 <section class="part" id="ebs"><img src="../../assets/faces/ebs.webp" alt="EBSの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>EBS</h3><p class="full" lang="en">Amazon Elastic Block Store</p><p class="gloss">借りた機械の外付けドライブ</p>
-<p>借りた機械につなぐディスクです。機械を取り替えても、中身は残ります。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a></p></div></section>
+<p>借りた機械につなぐディスクです。機械を取り替えても、中身は残ります。</p><p class="sub">出てくる解説：<a href="../../guide/m01/">EC2・EBS・VPC・Security Groupの役割</a>　<a href="../../guide/ex18/">EC2を止めても請求が続く理由とAWS Budgets</a></p></div></section>
 <section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
 <p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p><p class="sub">出てくる解説：<a href="../../guide/m03/">EBSとS3の違い：写真を保管庫へ移す</a>　<a href="../../guide/ex01/">S3とCloudFrontで非公開の写真を配信する</a>　<a href="../../guide/ex02/">GitHub ActionsでS3のサイトを自動公開する</a></p></div></section>
@@ -176,7 +176,10 @@
 <p>奥の部屋の機械が、外へ頼みごとをするときだけ使う出口です。外の人は、ここから入れません。</p><p class="sub">Network Address Translation（住所の付け替え）を略して、NATと呼びます。ナットと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/ex15/">パブリックサブネットとプライベートサブネット、NAT Gatewayの役割</a></p></div></section>
 <section class="part" id="iam"><img src="../../assets/faces/iam.webp" alt="IAMの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>IAM</h3><p class="full" lang="en">AWS Identity and Access Management</p><p class="gloss">だれが何をしてよいかの許可証</p>
-<p>だれが、どの保管庫で、何をしてよいかを書いた許可証です。</p><p class="sub">出てくる解説：<a href="../../guide/m03/">EBSとS3の違い：写真を保管庫へ移す</a>　<a href="../../guide/ex10/">S3の画像が403になる原因：OACとパス</a></p></div></section>
+<p>だれが、どの保管庫で、何をしてよいかを書いた許可証です。</p><p class="sub">出てくる解説：<a href="../../guide/m03/">EBSとS3の違い：写真を保管庫へ移す</a>　<a href="../../guide/ex10/">S3の画像が403になる原因：OACとパス</a>　<a href="../../guide/ex16/">IAMの最小権限とは：合鍵でできることを絞る</a></p></div></section>
+<section class="part" id="cognito"><img src="../../assets/faces/cognito.webp" alt="Cognitoの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Cognito</h3><p class="full" lang="en">Amazon Cognito</p><p class="gloss">本人だと確かめて、入場券を渡す係</p>
+<p>利用者が本人かどうかを確かめ、期限の付いた入場券を渡します。どの写真を見せてよいかは、受付が決めます。</p><p class="sub">コグニートと読みます。</p><p class="sub">出てくる解説：<a href="../../guide/ex17/">CognitoとIAMの違い：認証と認可</a></p></div></section>
 <section class="part" id="firewall"><img src="../../assets/faces/firewall.webp" alt="Corporate Firewallの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>Corporate Firewall</h3><p class="gloss">社内と外の境の門</p>
 <p>社内と外の境にある門です。通してよい通信だけを通します。</p><p class="sub">出てくる解説：<a href="../../guide/ex07/">社内の文章を外に出さずにBedrockを使う</a></p></div></section>
@@ -205,7 +208,10 @@
 <p>見張り役の記録を、グラフにして見せます。電話はかけません。</p><p class="sub">出てくる解説：<a href="../../guide/09/">サーバー監視とログ転送：Prometheus・Alertmanager・Fluent Bit</a></p></div></section>
 <section class="part" id="cloudwatch"><img src="../../assets/faces/cloudwatch.webp" alt="CloudWatchの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>CloudWatch</h3><p class="full" lang="en">Amazon CloudWatch</p><p class="gloss">店の外の見張り役</p>
-<p>店の外から返事を確かめ、記録を預かり、異常を知らせます。</p><p class="sub">出てくる解説：<a href="../../guide/m10/">CloudWatchとPrometheusの違い：店の外からの監視</a></p></div></section>
+<p>店の外から返事を確かめ、記録を預かり、異常を知らせます。</p><p class="sub">出てくる解説：<a href="../../guide/m10/">CloudWatchとPrometheusの違い：店の外からの監視</a>　<a href="../../guide/ex18/">EC2を止めても請求が続く理由とAWS Budgets</a></p></div></section>
+<section class="part" id="budgets"><img src="../../assets/faces/budgets.webp" alt="AWS Budgetsの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>AWS Budgets</h3><p class="gloss">予算に近づいたら知らせる会計係</p>
+<p>決めた予算と、いまの費用を見比べます。近づいたり超えたりしたら知らせます。知らせるだけで、設備は止めません。</p><p class="sub">バジェットと読みます。予算という意味です。</p><p class="sub">出てくる解説：<a href="../../guide/ex18/">EC2を止めても請求が続く理由とAWS Budgets</a></p></div></section>
 <section class="part" id="backup"><img src="../../assets/faces/backup.webp" alt="バックアップの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>バックアップ</h3><p class="full" lang="en">Backup</p><p class="gloss">控えを取る係</p>
 <p>毎晩、決まった時刻に自分から動きます。台帳に頼んで中身を受け取り、別の媒体にしまいます。</p><p class="sub">出てくる解説：<a href="../../guide/05/">データベースの保存とバックアップ：PostgreSQL</a></p></div></section><h2 id="s10">直して届ける</h2><section class="part" id="git"><img src="../../assets/faces/git.webp" alt="Gitの役目を表す絵" width="128" height="128" loading="lazy"><div>

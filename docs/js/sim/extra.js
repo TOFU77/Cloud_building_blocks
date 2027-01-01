@@ -752,6 +752,133 @@ export const EXTRA = {
     },
     breaks: [(s) => cut(s, one(s, 'container'), one(s, 'nat')), (s) => send(s, one(s, 'alb'), 'deep')],
   },
+
+  EX16: {
+    cfg: { iam: [
+      { key: 'x16do', label: 'してよいこと', grant: true, options: [['all', '何でも（店の全部）'], ['put', '線の先の保管庫に、写真を足すことだけ'], ['view', '線の先の保管庫を、見ることだけ']] },
+      { key: 'x16key', label: '合鍵の渡し方', options: [['long', '期限のないアクセスキーを端末に書き込む'], ['role', 'IAMロールで、働く間だけ使える鍵を貸す']] }] },
+    shelf: ['iam'],
+    start(s) {
+      const b = lay(s, 'お客さん', { s3: { pos: [12, 4], tag: '見本', locked: true } }), w = fixed(s, 'webui', [1, 4], 'アルバイト'), v = fixed(s, 's3', [12, 1], '原版'), i = add(s, 'iam', { pos: [7, 2] });
+      wire(s, [w, b.s3], [i, b.s3], [i, v]);
+    },
+    solve(s) {
+      const i = one(s, 'iam');
+      Object.assign(i.cfg, { x16do: 'put', x16key: 'role' });
+      cut(s, i, tagged(s, '原版'));
+    },
+    run(m) {
+      const w = m.part('webui')[0], show = m.part('s3').find((i) => i.tag === '見本'), master = m.part('s3').find((i) => i.tag === '原版'), go = to(m, w, 's3', (i) => i === show);
+      const keys = m.part('iam').filter((i) => to(m, i, 's3')), all = keys.find((i) => i.cfg.x16do === 'all'), put = (v) => all || keys.find((i) => i.cfg.x16do === 'put' && to(m, i, 's3', (x) => x === v));
+      const deny = (ok, good, bad, at) => m.say(ok ? good : bad, { at, ok });
+      const added = !!go && !!put(show), over = put(master), safe = !over, long = keys.find((i) => i.cfg.x16key === 'long');
+      m.clock = '午前';
+      if (go) { m.say('見本の写真を1枚足す', { via: via(go), kind: 'request' }); m.say(added ? '200　見本が1枚増えた' : '403　足すことを許されていない', { via: via(go), rev: true, kind: added ? 'response' : 'deny', ok: added }); }
+      else m.bad('アルバイトの画面が、見本の保管庫につながっていない', { at: w.id });
+      m.clock = '午後';
+      deny(!all, '原版を消すボタンを、間違えて押す。403で断る', '原版を消すボタンを、間違えて押す。本当に消えてしまう', master.id);
+      if (!all) deny(safe, '原版と同じ名前で写真を足す。403で断る', '原版と同じ名前で写真を足す。原版が書き換わってしまう', master.id);
+      deny(!all, '機械を10台増やすボタンを押す。403で断る', '機械を10台増やすボタンを押す。本当に増えて、費用がかかる', all?.id || w.id);
+      m.clock = '翌日';
+      if (keys.length) deny(!long, '拾われた合鍵を試される。期限が切れていて使えない', '拾われた合鍵を試される。まだ使えてしまう', (long || keys[0]).id);
+      const none = why('アルバイトが、何も許されていない', '合鍵の届く先', 'AWS IAM から Amazon S3（見本）へ、通信の線', m.part('iam')[0]?.id || show.id);
+      return [
+        check('見本に写真を足せる', added, added ? '1枚増えた' : go ? '403' : '届かない', !go ? why('アルバイトの写真が、見本の保管庫に届かない', 'アルバイトの画面から出る線', 'WebUI（アルバイト）から Amazon S3（見本）へ、通信の線', w.id)
+          : keys.some((i) => to(m, i, 's3', (x) => x === show)) ? why('見ることはできても、足すことができない', '合鍵でしてよいこと', 'AWS IAM の「してよいこと」', keys[0].id) : none),
+        check('原版は、消えも書き換わりもしない', safe, safe ? '無事' : all ? '消える' : '書き換わる', all ? why('合鍵一つで、店の全部に手が届いてしまう', '合鍵でしてよいこと', 'AWS IAM の「してよいこと」', all.id) : why('足すことを許しただけなのに、同じ名前の原版が上書きされる', '合鍵の届く先', 'AWS IAM から Amazon S3（原版）へ引いた線', over?.id)),
+        check('機械を増やせない', !all, all ? '増やせる' : '403', why('写真の仕事の合鍵で、機械まで借りられる', '合鍵でしてよいこと', 'AWS IAM の「してよいこと」', all?.id)),
+        check('拾われた合鍵は、翌日には使えない', keys.length > 0 && !long, !keys.length ? '合鍵がない' : long ? '使える' : '期限切れ', keys.length ? why('落とした合鍵が、いつまでも使えてしまう', '合鍵の期限', 'AWS IAM の「合鍵の渡し方」', long?.id) : none),
+      ];
+    },
+    breaks: [(s) => wire(s, [one(s, 'iam'), tagged(s, '原版')]), set('x16key', 'long', 'iam')],
+  },
+
+  EX17: {
+    cfg: {
+      container: [{ key: 'x17see', label: '写真を渡す前に確かめること', options: [['none', '何も確かめない'], ['ticket', '入場券が本物か'], ['mine', '入場券が本物か、その家族の写真か']] }],
+      s3: [{ key: 'x17open', label: '写真を直接渡す相手', grant: true, options: [['any', 'だれでも'], ['app', '受付だけ（IAMロールで許す）']] }],
+    },
+    shelf: ['cognito'],
+    start(s) {
+      const b = lay(s, '佐藤さん', { webui: { pos: [1, 4], tag: '佐藤さん', locked: true }, alb: { pos: [4, 4], locked: true }, ec2: { pos: [7, 3], tag: '受付の機械', locked: true }, s3: { pos: [13, 4], tag: '家族の写真', locked: true } });
+      add(s, 'cognito', { pos: [4, 1] });
+      return b;
+    },
+    solve(s) {
+      wire(s, [one(s, 'webui'), one(s, 'cognito')]);
+      one(s, 'container').cfg.x17see = 'mine'; one(s, 's3').cfg.x17open = 'app';
+    },
+    run(m) {
+      const w = m.part('webui')[0], alb = to(m, w, 'alb'), box = to(m, alb?.to, 'container'), v = to(m, box?.to, 's3'), store = m.part('s3')[0], path = [...via(alb), ...via(box), ...via(v)];
+      // 本人確認を頼む所は、画面でも入口でも受付でもよい
+      const id = to(m, w, 'cognito') || to(m, alb?.to, 'cognito') || to(m, box?.to, 'cognito'), see = box?.to.cfg.x17see, direct = store.cfg.x17open === 'any';
+      const lack = v ? null : why('写真を頼む道が、途中で切れている', '画面から写真の保管庫までの線', 'WebUI から ALB、Docker、Amazon S3 へ、通信の線', box?.to.id || w.id);
+      const own = !!v && (see === 'none' || !!id), closed = !!v && see !== 'none', mine = !!v && see === 'mine';
+      m.clock = '佐藤さん';
+      if (id) m.say('Cognitoが本人だと確かめ、入場券を渡す', { via: via(id), kind: 'request' });
+      if (!v) m.bad('写真の保管庫まで、道がつながっていない', { at: box?.to.id || w.id });
+      else { m.say('自分の家族の写真を頼む', { via: path, kind: 'request' }); m.say(own ? '200　佐藤さんの写真' : '401　入場券を持っていない', { via: [...path].reverse(), rev: true, kind: own ? 'response' : 'deny', ok: own }); }
+      m.clock = '通りがかり';
+      if (v) m.say(closed ? '入場券なしで受付に頼む。401で断る' : '入場券なしで受付に頼む。写真が見えてしまう', { at: box.to.id, ok: closed });
+      m.say(direct ? '保管庫の住所を直接開く。写真が見えてしまう' : '保管庫の住所を直接開く。403で断る', { at: store.id, ok: !direct });
+      m.clock = '佐藤さん';
+      if (v) m.say(mine ? 'URLの番号を、隣の鈴木さんの番号に書き換える。403で断る' : 'URLの番号を、隣の鈴木さんの番号に書き換える。鈴木さんの写真が見えてしまう', { at: box.to.id, ok: mine });
+      const open = why('受付を通らずに、写真を直接開けてしまう', '保管庫が写真を渡す相手', 'Amazon S3 の「写真を直接渡す相手」', store.id);
+      return [
+        check('佐藤さんが、自分の家族の写真を見られる', own, own ? '200' : v ? '401' : '届かない', lack || why('本人なのに、入場券がなくて断られる', '本人だと確かめる部品', 'WebUI か ALB から Cognito へ、通信の線', m.part('cognito')[0]?.id || w.id)),
+        check('入場券のない人には、見えない', closed && !direct, closed && !direct ? '401と403' : '見えてしまう', lack || (!closed ? why('だれが頼んでも、受付が写真を渡してしまう', '受付が確かめること', 'Docker の「写真を渡す前に確かめること」', box?.to.id) : open)),
+        check('番号を書き換えても、隣の家族の写真は見えない', mine && !direct, mine && !direct ? '403' : '隣の写真が見える', lack || (!mine ? why('本人だと分かっても、だれの写真かを確かめていない', '受付が確かめること', 'Docker の「写真を渡す前に確かめること」', box?.to.id) : open)),
+      ];
+    },
+    breaks: [set('x17see', 'ticket', 'container'), set('x17open', 'any', 's3')],
+  },
+
+  EX18: {
+    cfg: {
+      ebs: [{ key: 'x18keep', label: '休みの間の持ち方', options: [['vol', 'ドライブのまま借り続ける'], ['snap', '控え（スナップショット）を取り、ドライブは返す']] }],
+      cloudwatch: [{ key: 'x18log', label: '動作の記録を残す期間', options: [['ever', 'ずっと残す'], ['month', '30日で消す']] }],
+      budgets: [
+        { key: 'x18to', label: '知らせる相手', options: [['none', '未設定'], ['owner', '主人のメール']] },
+        { key: 'x18at', label: '知らせるのは', options: [['over', '予算の20点を超えたとき'], ['near', '予算の80%（16点）に届いたとき']] }],
+    },
+    shelf: ['budgets', 'nat'],
+    start(s) {
+      lay(s, '泊まるお客さん');
+      const e = fixed(s, 'ec2', [3, 2], '夏の受付（停止中）'), l = add(s, 'linux', { host: e }), c = add(s, 'container', { host: l });
+      s.inst[c].tray = [0, 0]; s.inst[l].tray = [2.5, 0];
+      const d = add(s, 'ebs', { pos: [9, 2], tag: '夏の予約' }), n = add(s, 'nat', { pos: [9, 5] }), w = add(s, 'cloudwatch', { pos: [12, 3], tag: '夏の記録' });
+      link(s, 'data', c, d); wire(s, [c, n], [w, e]);
+    },
+    solve(s) {
+      remove(s, one(s, 'nat').id);
+      one(s, 'ebs').cfg.x18keep = 'snap'; one(s, 'cloudwatch').cfg.x18log = 'month';
+      const [x, y] = one(s, 'cloudwatch').pos, b = add(s, 'budgets', { pos: [x, y + 3] });
+      Object.assign(s.inst[b].cfg, { x18to: 'owner', x18at: 'near' });
+    },
+    run(m) {
+      const pc = m.part('ec2')[0], disks = m.part('ebs'), nats = m.part('nat'), logs = m.part('cloudwatch'), b = m.part('budgets'), disk = disks[0];
+      const fee = (i) => ({ ebs: i.cfg.x18keep === 'vol' ? 20 : 5, nat: 40, cloudwatch: i.cfg.x18log === 'ever' ? 15 : 3 })[i.part] || 0, text = { ebs: (i) => (i.cfg.x18keep === 'vol' ? '止めた機械のドライブを、借りたままにしている' : '予約の控えだけを預けている'), nat: () => '出口を、だれも通らないのに借りている', cloudwatch: (i) => (i.cfg.x18log === 'ever' ? '何年も前の記録まで、預け続けている' : '30日分の記録だけを預けている') };
+      const spend = [...nats, ...disks, ...logs], cost = spend.reduce((n, i) => n + fee(i), 0), big = spend.reduce((x, i) => (!x || fee(i) > fee(x) ? i : x), null), ok = cost <= 10;
+      m.clock = '休業の月';
+      m.say('機械は止めてあるので、動かす料金は0点', { at: pc.id });
+      for (const i of spend) m.say(`${text[i.part](i)}。${fee(i)}点`, { at: i.id, ok: fee(i) <= 5 });
+      m.say(`1か月の請求は${cost}点`, { at: big?.id || pc.id, ok });
+      m.clock = '次の月';
+      // 借りたまま忘れた機械の費用が、1日1点ずつ積もる
+      const bell = b.find((i) => i.cfg.x18to === 'owner' && i.cfg.x18at === 'near') || b.find((i) => i.cfg.x18to === 'owner') || b[0], heard = bell?.cfg.x18to === 'owner', early = heard && bell.cfg.x18at === 'near';
+      m.say('試しに借りた機械を返し忘れ、費用が毎日積もる', { at: pc.id });
+      m.say(early ? '16点に届いた日に、主人へメールが届く。予算を超える前に機械を返せる' : heard ? '20点を超えてから、主人へメールが届く。もう予算を超えている' : bell ? '予算に近づいたのに、知らせる相手が決まっていない' : '予算を見ている係がいない。来月の請求書まで、だれも気づかない', { at: bell?.id || pc.id, ok: !!early });
+      m.clock = '夏の前';
+      m.say(disk ? (disk.cfg.x18keep === 'snap' ? '控えから新しいドライブを作る。去年の予約が元に戻る' : 'ドライブをそのまま使う。去年の予約が残っている') : 'ドライブも控えもない。去年の予約が失われた', { at: disk?.id || pc.id, ok: !!disk });
+      const tip = { nat: ['使っていない出口に、毎月お金を払っている', '止めた機械のほかに、借りたままの設備', 'NAT Gateway を机から外す'], ebs: ['機械を止めても、ドライブの料金が続いている', '休みの間のドライブの持ち方', 'Amazon EBS の「休みの間の持ち方」'], cloudwatch: ['古い記録の預け賃が、積もり続けている', '記録を残しておく期間', 'CloudWatch の「動作の記録を残す期間」'] }[big?.part];
+      return [
+        check('休業中の請求が、月10点以内', ok, `${cost}点`, tip && why(...tip, big.id)),
+        check('夏の前に、去年の予約を元に戻せる', !!disk, disk ? '戻せる' : '失われた', why('費用と一緒に、予約の中身まで捨ててしまった', '去年の予約が入ったドライブ', 'Amazon EBS の「休みの間の持ち方」。外さずに、控えに替えます', pc.id)),
+        check('予算を超える前に、主人に知らせが届く', early, early ? '16点で届く' : heard ? '超えてから' : '届かない', !bell ? why('費用が増えても、請求書が来るまで分からない', '予算を見ている部品', '部品棚の AWS Budgets', pc.id) : why(heard ? '知らせが届いたときには、もう予算を超えている' : '知らせが、だれにも届かない', heard ? '知らせるきっかけ' : '知らせる相手', `AWS Budgets の「${heard ? '知らせるのは' : '知らせる相手'}」`, bell.id)),
+      ];
+    },
+    breaks: [(s) => { const [x, y] = one(s, 'ebs').pos; place(s, 'nat', { col: x, row: y + 3 }); }, set('x18at', 'over', 'budgets')],
+  },
 };
 
 // 応用編だけの設定を、部品の定義に足す。その注文でだけ見える

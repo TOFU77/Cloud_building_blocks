@@ -183,5 +183,17 @@
 {"circuit_id": "EX15-start", "order_id": "EX15", "variant": "start", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 6},
 {"circuit_id": "EX15-reference", "order_id": "EX15", "variant": "reference", "passed": true, "broken_order_ids": null, "node_count": 10, "edge_count": 7},
 {"circuit_id": "EX15-fault1", "order_id": "EX15", "variant": "fault1", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 6},
-{"circuit_id": "EX15-fault2", "order_id": "EX15", "variant": "fault2", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 7}
+{"circuit_id": "EX15-fault2", "order_id": "EX15", "variant": "fault2", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 7},
+{"circuit_id": "EX16-start", "order_id": "EX16", "variant": "start", "passed": false, "broken_order_ids": null, "node_count": 13, "edge_count": 9},
+{"circuit_id": "EX16-reference", "order_id": "EX16", "variant": "reference", "passed": true, "broken_order_ids": null, "node_count": 13, "edge_count": 8},
+{"circuit_id": "EX16-fault1", "order_id": "EX16", "variant": "fault1", "passed": false, "broken_order_ids": null, "node_count": 13, "edge_count": 9},
+{"circuit_id": "EX16-fault2", "order_id": "EX16", "variant": "fault2", "passed": false, "broken_order_ids": null, "node_count": 13, "edge_count": 8},
+{"circuit_id": "EX17-start", "order_id": "EX17", "variant": "start", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 6},
+{"circuit_id": "EX17-reference", "order_id": "EX17", "variant": "reference", "passed": true, "broken_order_ids": null, "node_count": 10, "edge_count": 7},
+{"circuit_id": "EX17-fault1", "order_id": "EX17", "variant": "fault1", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 7},
+{"circuit_id": "EX17-fault2", "order_id": "EX17", "variant": "fault2", "passed": false, "broken_order_ids": null, "node_count": 10, "edge_count": 7},
+{"circuit_id": "EX18-start", "order_id": "EX18", "variant": "start", "passed": false, "broken_order_ids": null, "node_count": 16, "edge_count": 9},
+{"circuit_id": "EX18-reference", "order_id": "EX18", "variant": "reference", "passed": true, "broken_order_ids": null, "node_count": 16, "edge_count": 8},
+{"circuit_id": "EX18-fault1", "order_id": "EX18", "variant": "fault1", "passed": false, "broken_order_ids": null, "node_count": 17, "edge_count": 8},
+{"circuit_id": "EX18-fault2", "order_id": "EX18", "variant": "fault2", "passed": false, "broken_order_ids": null, "node_count": 16, "edge_count": 8}
 ]}

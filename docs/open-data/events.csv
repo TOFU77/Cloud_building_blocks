@@ -1643,3 +1643,103 @@ EX15-fault2,6,点検の日,点検の人が、門番の決まりを間違えて�
 EX15-fault2,7,点検の日,奥の部屋なので、それでも外からは届かない,ok,false,,rds-5
 EX15-fault2,8,更新の日,受付が、NAT Gatewayを通って更新を取りに行く,ok,false,w17,
 EX15-fault2,9,更新の日,知らない人がNAT Gatewayから入ろうとする。断る,ok,false,,nat-16
+EX16-start,1,ふだん,お客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX16-start,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX16-start,3,午前,見本の写真を1枚足す,ok,false,w20,
+EX16-start,4,午前,200　見本が1枚増えた,ok,true,w20,
+EX16-start,5,午後,原版を消すボタンを、間違えて押す。本当に消えてしまう,failed,false,,s3-18
+EX16-start,6,午後,機械を10台増やすボタンを押す。本当に増えて、費用がかかる,failed,false,,iam-19
+EX16-start,7,翌日,拾われた合鍵を試される。まだ使えてしまう,failed,false,,iam-19
+EX16-reference,1,ふだん,お客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX16-reference,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX16-reference,3,午前,見本の写真を1枚足す,ok,false,w20,
+EX16-reference,4,午前,200　見本が1枚増えた,ok,true,w20,
+EX16-reference,5,午後,原版を消すボタンを、間違えて押す。403で断る,ok,false,,s3-18
+EX16-reference,6,午後,原版と同じ名前で写真を足す。403で断る,ok,false,,s3-18
+EX16-reference,7,午後,機械を10台増やすボタンを押す。403で断る,ok,false,,webui-17
+EX16-reference,8,翌日,拾われた合鍵を試される。期限が切れていて使えない,ok,false,,iam-19
+EX16-fault1,1,ふだん,お客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX16-fault1,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX16-fault1,3,午前,見本の写真を1枚足す,ok,false,w20,
+EX16-fault1,4,午前,200　見本が1枚増えた,ok,true,w20,
+EX16-fault1,5,午後,原版を消すボタンを、間違えて押す。403で断る,ok,false,,s3-18
+EX16-fault1,6,午後,原版と同じ名前で写真を足す。原版が書き換わってしまう,failed,false,,s3-18
+EX16-fault1,7,午後,機械を10台増やすボタンを押す。403で断る,ok,false,,webui-17
+EX16-fault1,8,翌日,拾われた合鍵を試される。期限が切れていて使えない,ok,false,,iam-19
+EX16-fault2,1,ふだん,お客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX16-fault2,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX16-fault2,3,午前,見本の写真を1枚足す,ok,false,w20,
+EX16-fault2,4,午前,200　見本が1枚増えた,ok,true,w20,
+EX16-fault2,5,午後,原版を消すボタンを、間違えて押す。403で断る,ok,false,,s3-18
+EX16-fault2,6,午後,原版と同じ名前で写真を足す。403で断る,ok,false,,s3-18
+EX16-fault2,7,午後,機械を10台増やすボタンを押す。403で断る,ok,false,,webui-17
+EX16-fault2,8,翌日,拾われた合鍵を試される。まだ使えてしまう,failed,false,,iam-19
+EX17-start,1,ふだん,佐藤さんの画面が、受付に頼む,ok,false,w11;w12,
+EX17-start,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w13,
+EX17-start,3,佐藤さん,自分の家族の写真を頼む,ok,false,w11;w12;w15,
+EX17-start,4,佐藤さん,200　佐藤さんの写真,ok,true,w15;w12;w11,
+EX17-start,5,通りがかり,入場券なしで受付に頼む。写真が見えてしまう,failed,false,,container-9
+EX17-start,6,通りがかり,保管庫の住所を直接開く。写真が見えてしまう,failed,false,,s3-7
+EX17-start,7,佐藤さん,URLの番号を、隣の鈴木さんの番号に書き換える。鈴木さんの写真が見えてしまう,failed,false,,container-9
+EX17-reference,1,ふだん,佐藤さんの画面が、受付に頼む,ok,false,w11;w12,
+EX17-reference,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w13,
+EX17-reference,3,佐藤さん,Cognitoが本人だと確かめ、入場券を渡す,ok,false,w17,
+EX17-reference,4,佐藤さん,自分の家族の写真を頼む,ok,false,w11;w12;w15,
+EX17-reference,5,佐藤さん,200　佐藤さんの写真,ok,true,w15;w12;w11,
+EX17-reference,6,通りがかり,入場券なしで受付に頼む。401で断る,ok,false,,container-9
+EX17-reference,7,通りがかり,保管庫の住所を直接開く。403で断る,ok,false,,s3-7
+EX17-reference,8,佐藤さん,URLの番号を、隣の鈴木さんの番号に書き換える。403で断る,ok,false,,container-9
+EX17-fault1,1,ふだん,佐藤さんの画面が、受付に頼む,ok,false,w11;w12,
+EX17-fault1,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w13,
+EX17-fault1,3,佐藤さん,Cognitoが本人だと確かめ、入場券を渡す,ok,false,w17,
+EX17-fault1,4,佐藤さん,自分の家族の写真を頼む,ok,false,w11;w12;w15,
+EX17-fault1,5,佐藤さん,200　佐藤さんの写真,ok,true,w15;w12;w11,
+EX17-fault1,6,通りがかり,入場券なしで受付に頼む。401で断る,ok,false,,container-9
+EX17-fault1,7,通りがかり,保管庫の住所を直接開く。403で断る,ok,false,,s3-7
+EX17-fault1,8,佐藤さん,URLの番号を、隣の鈴木さんの番号に書き換える。鈴木さんの写真が見えてしまう,failed,false,,container-9
+EX17-fault2,1,ふだん,佐藤さんの画面が、受付に頼む,ok,false,w11;w12,
+EX17-fault2,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w13,
+EX17-fault2,3,佐藤さん,Cognitoが本人だと確かめ、入場券を渡す,ok,false,w17,
+EX17-fault2,4,佐藤さん,自分の家族の写真を頼む,ok,false,w11;w12;w15,
+EX17-fault2,5,佐藤さん,200　佐藤さんの写真,ok,true,w15;w12;w11,
+EX17-fault2,6,通りがかり,入場券なしで受付に頼む。401で断る,ok,false,,container-9
+EX17-fault2,7,通りがかり,保管庫の住所を直接開く。写真が見えてしまう,failed,false,,s3-7
+EX17-fault2,8,佐藤さん,URLの番号を、隣の鈴木さんの番号に書き換える。403で断る,ok,false,,container-9
+EX18-start,1,ふだん,泊まるお客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX18-start,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX18-start,3,休業の月,機械は止めてあるので、動かす料金は0点,ok,false,,ec2-17
+EX18-start,4,休業の月,出口を、だれも通らないのに借りている。40点,failed,false,,nat-21
+EX18-start,5,休業の月,止めた機械のドライブを、借りたままにしている。20点,failed,false,,ebs-20
+EX18-start,6,休業の月,何年も前の記録まで、預け続けている。15点,failed,false,,cloudwatch-22
+EX18-start,7,休業の月,1か月の請求は75点,failed,false,,nat-21
+EX18-start,8,次の月,試しに借りた機械を返し忘れ、費用が毎日積もる,ok,false,,ec2-17
+EX18-start,9,次の月,予算を見ている係がいない。来月の請求書まで、だれも気づかない,failed,false,,ec2-17
+EX18-start,10,夏の前,ドライブをそのまま使う。去年の予約が残っている,ok,false,,ebs-20
+EX18-reference,1,ふだん,泊まるお客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX18-reference,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX18-reference,3,休業の月,機械は止めてあるので、動かす料金は0点,ok,false,,ec2-17
+EX18-reference,4,休業の月,予約の控えだけを預けている。5点,ok,false,,ebs-20
+EX18-reference,5,休業の月,30日分の記録だけを預けている。3点,ok,false,,cloudwatch-22
+EX18-reference,6,休業の月,1か月の請求は8点,ok,false,,ebs-20
+EX18-reference,7,次の月,試しに借りた機械を返し忘れ、費用が毎日積もる,ok,false,,ec2-17
+EX18-reference,8,次の月,16点に届いた日に、主人へメールが届く。予算を超える前に機械を返せる,ok,false,,budgets-26
+EX18-reference,9,夏の前,控えから新しいドライブを作る。去年の予約が元に戻る,ok,false,,ebs-20
+EX18-fault1,1,ふだん,泊まるお客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX18-fault1,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX18-fault1,3,休業の月,機械は止めてあるので、動かす料金は0点,ok,false,,ec2-17
+EX18-fault1,4,休業の月,出口を、だれも通らないのに借りている。40点,failed,false,,nat-27
+EX18-fault1,5,休業の月,予約の控えだけを預けている。5点,ok,false,,ebs-20
+EX18-fault1,6,休業の月,30日分の記録だけを預けている。3点,ok,false,,cloudwatch-22
+EX18-fault1,7,休業の月,1か月の請求は48点,failed,false,,nat-27
+EX18-fault1,8,次の月,試しに借りた機械を返し忘れ、費用が毎日積もる,ok,false,,ec2-17
+EX18-fault1,9,次の月,16点に届いた日に、主人へメールが届く。予算を超える前に機械を返せる,ok,false,,budgets-26
+EX18-fault1,10,夏の前,控えから新しいドライブを作る。去年の予約が元に戻る,ok,false,,ebs-20
+EX18-fault2,1,ふだん,泊まるお客さんの画面が、受付に頼む,ok,false,w12;w13,
+EX18-fault2,2,ふだん,受付が、台帳から答えをそろえる,ok,false,w14,
+EX18-fault2,3,休業の月,機械は止めてあるので、動かす料金は0点,ok,false,,ec2-17
+EX18-fault2,4,休業の月,予約の控えだけを預けている。5点,ok,false,,ebs-20
+EX18-fault2,5,休業の月,30日分の記録だけを預けている。3点,ok,false,,cloudwatch-22
+EX18-fault2,6,休業の月,1か月の請求は8点,ok,false,,ebs-20
+EX18-fault2,7,次の月,試しに借りた機械を返し忘れ、費用が毎日積もる,ok,false,,ec2-17
+EX18-fault2,8,次の月,20点を超えてから、主人へメールが届く。もう予算を超えている,failed,false,,budgets-26
+EX18-fault2,9,夏の前,控えから新しいドライブを作る。去年の予約が元に戻る,ok,false,,ebs-20

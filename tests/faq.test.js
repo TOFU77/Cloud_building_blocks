@@ -12,7 +12,7 @@ const fails = (o, s) => { const r = runOrder(o, s); assert.equal(r.pass, false);
 
 test('補足は、出題者から遊ぶ人への言葉になっている', () => {
   const said = orders.filter((o) => o.faq || o.premise);
-  assert.deepEqual(said.map((o) => o.id), ['01', '03', '05', '06', '07', '08', '09', '10', '11', 'M02', 'M03', 'M04', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', ...Array.from({ length: 15 }, (_, k) => `EX${String(k + 1).padStart(2, '0')}`)]);
+  assert.deepEqual(said.map((o) => o.id), ['01', '03', '05', '06', '07', '08', '09', '10', '11', 'M01', 'M02', 'M03', 'M04', 'M05', 'M06', 'M07', 'M08', 'M09', 'M10', 'M11', ...Array.from({ length: 18 }, (_, k) => `EX${String(k + 1).padStart(2, '0')}`)]);
   for (const o of said) for (const t of [...(o.premise || []), ...(o.faq || []).flatMap((x) => x.text)]) {
     assert.match(t, /[。]$/, t);
     assert.doesNotMatch(t, /私|ください|プレイヤー|初学者/, t);   // 依頼主の言葉や、外から遊ぶ人を呼ぶ言葉を混ぜない

@@ -175,3 +175,15 @@ EX15-start,EX15,start,false,,10,6
 EX15-reference,EX15,reference,true,,10,7
 EX15-fault1,EX15,fault1,false,,10,6
 EX15-fault2,EX15,fault2,false,,10,7
+EX16-start,EX16,start,false,,13,9
+EX16-reference,EX16,reference,true,,13,8
+EX16-fault1,EX16,fault1,false,,13,9
+EX16-fault2,EX16,fault2,false,,13,8
+EX17-start,EX17,start,false,,10,6
+EX17-reference,EX17,reference,true,,10,7
+EX17-fault1,EX17,fault1,false,,10,7
+EX17-fault2,EX17,fault2,false,,10,7
+EX18-start,EX18,start,false,,16,9
+EX18-reference,EX18,reference,true,,16,8
+EX18-fault1,EX18,fault1,false,,17,8
+EX18-fault2,EX18,fault2,false,,16,8

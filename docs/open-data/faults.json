@@ -85,5 +85,11 @@
 {"fault_id": "EX14-F1", "order_id": "EX14", "circuit_id": "EX14-fault1", "type": "J", "type_name": "費用・工数の超過", "wrong": "空いても、増やしたまま", "symptom": "昼のあとも4台が動き、1日64点になる", "probe": "時間帯ごとの台数を見る", "fix": "空いてきたら台数を減らす"},
 {"fault_id": "EX14-F2", "order_id": "EX14", "circuit_id": "EX14-fault2", "type": "E", "type_name": "処理能力不足・待ち行列の滞留", "wrong": "いちばん少ない台数が1台", "symptom": "深夜に1台壊れると、注文を受けられない", "probe": "空いている時間の台数を見る", "fix": "いちばん少ない台数を2台にする"},
 {"fault_id": "EX15-F1", "order_id": "EX15", "circuit_id": "EX15-fault1", "type": "A", "type_name": "経路・宛先の誤り", "wrong": "NAT Gatewayへの線を外す", "symptom": "蔵書は探せるのに、更新だけが止まる", "probe": "奥の部屋から外へ出る道をたどる", "fix": "DockerからNAT Gatewayへ線を引く"},
-{"fault_id": "EX15-F2", "order_id": "EX15", "circuit_id": "EX15-fault2", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "ALBも奥の部屋へ移す", "symptom": "利用者も入れなくなる", "probe": "利用者から入口までの道をたどる", "fix": "ALBを外に面した部屋に戻す"}
+{"fault_id": "EX15-F2", "order_id": "EX15", "circuit_id": "EX15-fault2", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "ALBも奥の部屋へ移す", "symptom": "利用者も入れなくなる", "probe": "利用者から入口までの道をたどる", "fix": "ALBを外に面した部屋に戻す"},
+{"fault_id": "EX16-F1", "order_id": "EX16", "circuit_id": "EX16-fault1", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "IAMから原版の保管庫にも線を引く", "symptom": "消すことはできないのに、同じ名前で足すと原版が書き換わる", "probe": "合鍵が届く保管庫を数える", "fix": "見本の保管庫だけに絞る"},
+{"fault_id": "EX16-F2", "order_id": "EX16", "circuit_id": "EX16-fault2", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "期限のないアクセスキーを端末に書き込む", "symptom": "拾われた合鍵が、翌日も使える", "probe": "合鍵の期限を見る", "fix": "IAMロールで、期限のある鍵を貸す"},
+{"fault_id": "EX17-F1", "order_id": "EX17", "circuit_id": "EX17-fault1", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "入場券が本物かどうかだけを確かめる", "symptom": "番号を書き換えると、隣の家族の写真が見える", "probe": "受付が、写真の持ち主を見ているか確かめる", "fix": "入場券の本人と、写真の持ち主を比べる"},
+{"fault_id": "EX17-F2", "order_id": "EX17", "circuit_id": "EX17-fault2", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "保管庫の写真を、だれにでも直接渡す", "symptom": "受付を通らずに、写真を開ける", "probe": "保管庫の住所を直接開く", "fix": "受付だけに渡す"},
+{"fault_id": "EX18-F1", "order_id": "EX18", "circuit_id": "EX18-fault1", "type": "J", "type_name": "費用・工数の超過", "wrong": "使わないNAT Gatewayを借りたままにする", "symptom": "機械を止めたのに、月48点の請求が届く", "probe": "請求の大きい順に、借りている物を見る", "fix": "NAT Gatewayを外す"},
+{"fault_id": "EX18-F2", "order_id": "EX18", "circuit_id": "EX18-fault2", "type": "I", "type_name": "観測・通知の欠落", "wrong": "予算を超えてから知らせる", "symptom": "知らせが届いたときには、もう予算を超えている", "probe": "知らせるきっかけを見る", "fix": "予算の80%で知らせる"}
 ]}

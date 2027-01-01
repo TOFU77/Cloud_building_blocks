@@ -41,6 +41,7 @@
 <section class="part" id="sg"><img src="../../assets/faces/sg.webp" alt="Security Groupの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>Security Group</h3><p class="gloss">機械の入口の門番</p>
 <p>借りた機械の入口に立ち、だれを通すかを決めます。</p></div></section>
+<h2>迷いやすいところ</h2><h3>AWSの当番、あなたの当番（EC2）</h3><p>AWSを使っても、仕事の全部がなくなるわけではありません。どこまでがAWSの当番で、どこからが使う人の当番かという分け方を、責任共有モデルと呼びます。</p><p>店の機械では、故障した部品の交換も、Linuxの更新も、あなたの当番でした。EC2に移すと、建物と機械の世話はAWSの当番になります。Linuxの更新、載せたソフトの更新、Security Groupの設定は、あなたの当番のまま残ります。</p>
 <h2>店主に引き渡せる条件</h2><ul><li>本番は旧機</li><li>写真と投稿2件が一致</li><li>滞留700件以下</li></ul><p>試験：予備機を再起動し毎秒150件を10秒送る</p>
 <h2>よくある誤りと直し方</h2><h3>最新版を再取得</h3><dl><dt>症状</dt><dd>挙動が違う</dd><dt>確かめ方</dt><dd>成果物ID</dd><dt>直し方</dt><dd>11の版に固定</dd></dl><h3>一時領域だけに複製</h3><dl><dt>症状</dt><dd>交換で消失</dd><dt>確かめ方</dt><dd>再接続先</dd><dt>直し方</dt><dd>EBSから復元</dd></dl>
 <details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>EC2とEBSに11の固定版とデータを複製。検証側の定時処理を停止</dd><dt>別解</dt><dd>別のEC2に控えから復元して照合</dd></dl></details>

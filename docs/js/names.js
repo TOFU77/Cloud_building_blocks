@@ -61,6 +61,8 @@ export const NAMES = {
   alb: n('Application Load Balancer', 'お客さんを受付に振り分ける係', { note: 'Load Balancerは、負荷をならす物という意味です。', port: '80（HTTP）、443（HTTPS）' }),
   scaling: n('Amazon EC2 Auto Scaling', '混み具合で受付の数を変える係', { note: 'Auto Scalingは、大きさを自動で変えるという意味です。' }),
   nat: n('Network Address Translation Gateway', '奥の部屋から外へ出るだけの、一方通行の出口', { note: 'Network Address Translation（住所の付け替え）を略して、NATと呼びます。ナットと読みます。' }),
+  cognito: n('Amazon Cognito', '本人だと確かめて、入場券を渡す係', { note: 'コグニートと読みます。' }),
+  budgets: n('AWS Budgets', '予算に近づいたら知らせる会計係', { note: 'バジェットと読みます。予算という意味です。' }),
   codebuild: n('AWS CodeBuild', 'テストと組み立ての作業場'),
   api: n('Amazon API Gateway', '要求の受付窓口', { note: 'APIはApplication Programming Interface（プログラムどうしの窓口）の略です。' }),
   dynamodb: n('Amazon DynamoDB', '番号で引く記録棚'),
@@ -83,7 +85,7 @@ export const SHELVES = [
   s('仕事を預ける、時刻に動かす', '仕事を預ける', 'rabbit worker queue mq lambda cron schedule'),
   s('箱に固めて、どこでも動かす', '固めて動かす', 'dockerfile image container compose ecr ecs fargate'),
   s('AIやよその窓口を使う', 'AIと外の窓口', 'local_llm bedrock external_api'),
-  s('通す相手と、できることを決める', '通すか決める', 'vpc sg nat iam firewall proxy'),
-  s('記録する、見張る、備える', '見張る、備える', 'logs fluent report athena prometheus alertmanager grafana cloudwatch backup'),
+  s('通す相手と、できることを決める', '通すか決める', 'vpc sg nat iam cognito firewall proxy'),
+  s('記録する、見張る、備える', '見張る、備える', 'logs fluent report athena prometheus alertmanager grafana cloudwatch budgets backup'),
   s('直して届ける', '直して届ける', 'git github actions jenkins codebuild'),
 ];

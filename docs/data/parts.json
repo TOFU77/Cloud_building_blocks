@@ -646,5 +646,13 @@
   "group": "境界",
   "lesson": "内から外へ出る道と、外から内へ入る道を区別。",
   "texture": "assets/faces/nat.webp"
+ },
+ {
+  "id": "budgets",
+  "name": "AWS Budgets",
+  "label": "AWS Budgets",
+  "group": "運用",
+  "lesson": "予算の知らせと、費用を止める操作を区別。",
+  "texture": "assets/faces/budgets.webp"
  }
 ]

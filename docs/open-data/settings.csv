@@ -12,6 +12,8 @@ sg,open,通す相手,check,検査用の端末だけ,false,true
 sg,open,通す相手,all,お客さん全員,false,true
 ebs,copy,中身,empty,空のまま,true,false
 ebs,copy,中身,copy,店の写真と感想を写す,false,false
+ebs,x18keep,休みの間の持ち方,vol,ドライブのまま借り続ける,true,false
+ebs,x18keep,休みの間の持ち方,snap,控え（スナップショット）を取り、ドライブは返す,false,false
 dns,target,案内する先,shop,店の展示機,true,false
 dns,target,案内する先,ec2,外の機械（EC2）,false,false
 dns,target,案内する先,alb,ALB,false,false
@@ -26,6 +28,11 @@ iam,x10path,読んでよい場所,old,昨日までの展示の場所だけ,true,
 iam,x10path,読んでよい場所,both,昨日までの場所と、新作の場所,false,true
 iam,x10who,読んでよい相手,this,この展示の配信拠点だけ,true,true
 iam,x10who,読んでよい相手,any,どの配信拠点でも,false,true
+iam,x16do,してよいこと,all,何でも（店の全部）,true,true
+iam,x16do,してよいこと,put,線の先の保管庫に、写真を足すことだけ,false,true
+iam,x16do,してよいこと,view,線の先の保管庫を、見ることだけ,false,true
+iam,x16key,合鍵の渡し方,long,期限のないアクセスキーを端末に書き込む,true,false
+iam,x16key,合鍵の渡し方,role,IAMロールで、働く間だけ使える鍵を貸す,false,false
 acm,region,証明書を出す場所,tokyo,東京,true,false
 acm,region,証明書を出す場所,virginia,米国東部（バージニア北部）,false,false
 rds,sync,台帳を写すとき,run,書込みを止めずに一度だけ写す,true,false
@@ -72,6 +79,8 @@ cloudwatch,to,知らせる相手,none,未設定,true,false
 cloudwatch,to,知らせる相手,phone,店主の電話,false,false
 cloudwatch,log,記録の受け取り,off,許可しない,true,true
 cloudwatch,log,記録の受け取り,on,許可する,false,true
+cloudwatch,x18log,動作の記録を残す期間,ever,ずっと残す,true,false
+cloudwatch,x18log,動作の記録を残す期間,month,30日で消す,false,false
 ecr,tag,版の指定,latest,latest（いちばん新しいもの）,true,false
 ecr,tag,版の指定,digest,合格した版の指紋,false,false
 ecs,swap,入れ替え方,stop,先に今の版を止める,true,false
@@ -90,6 +99,10 @@ scaling,x14after,空いてきたら,keep,増やしたままにする,true,false
 scaling,x14after,空いてきたら,less,台数を減らす,false,false
 nat,x15room,置く部屋,open,外に面した部屋,true,false
 nat,x15room,置く部屋,deep,奥の部屋,false,false
+budgets,x18to,知らせる相手,none,未設定,true,false
+budgets,x18to,知らせる相手,owner,主人のメール,false,false
+budgets,x18at,知らせるのは,over,予算の20点を超えたとき,true,false
+budgets,x18at,知らせるのは,near,予算の80%（16点）に届いたとき,false,false
 api,x6ack,参加者に「受け取りました」と言うのは,before,届いたらすぐ,true,false
 api,x6ack,参加者に「受け取りました」と言うのは,after,受付票を残してから,false,false
 proxy,x7to,送ってよい宛先,any,どこでも,true,true
@@ -181,6 +194,9 @@ container,photo,写真の探し方,object,保管庫の番号で探す,false,fals
 container,cache,一覧の控え,own,それぞれの機械のメモリ,true,false
 container,cache,一覧の控え,each,共有の控えに、見るたび新しい名前で,false,false
 container,cache,一覧の控え,shared,共有の控えに、写真ごとに同じ名前で,false,false
+container,x17see,写真を渡す前に確かめること,none,何も確かめない,true,false
+container,x17see,写真を渡す前に確かめること,ticket,入場券が本物か,false,false
+container,x17see,写真を渡す前に確かめること,mine,入場券が本物か、その家族の写真か,false,false
 actions,when,動き出すのは,any,どの枝に届いても,true,false
 actions,when,動き出すのは,main,校了の枝に届いたときだけ,false,false
 actions,test,テストに落ちたら,go,それでも公開する,true,false
@@ -229,3 +245,5 @@ s3,x10pub,だれでも開ける状態,off,しない,true,true
 s3,x10pub,だれでも開ける状態,on,する,false,true
 s3,x12who,中を読める人,any,だれでも,true,true
 s3,x12who,中を読める人,staff,編集室だけ,false,true
+s3,x17open,写真を直接渡す相手,any,だれでも,true,true
+s3,x17open,写真を直接渡す相手,app,受付だけ（IAMロールで許す）,false,true

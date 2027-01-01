@@ -32,6 +32,7 @@
 <h2>この注文で覚える部品</h2><section class="part" id="rds"><img src="../../assets/faces/rds.webp" alt="RDSの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>RDS</h3><p class="full" lang="en">Amazon Relational Database Service</p><p class="gloss">台帳の預かり所</p>
 <p>感想の台帳を、機械の世話ごと預かります。控えも自動で取ります。</p><p class="sub">標準のポート番号は、5432（PostgreSQLの場合）です。</p></div></section>
+<h2>迷いやすいところ</h2><h3>AWSの当番、あなたの当番（RDS）</h3><p>台帳をRDSに移すと、機械の世話に加えて、Linuxの更新と、台帳のソフトを直す作業もAWSの当番になります。</p><p>台帳に何を書くか、だれに見せるか、控えを何日分残すか、更新をいつ行うかは、あなたの当番のままです。壊れたときに控えから戻す練習も、あなたの仕事に残ります。</p>
 <h2>店主に引き渡せる条件</h2><ul><li>旧投稿と追加分が一致</li><li>書込再開</li><li>復元30分以内</li></ul><p>試験：最終同期後に1件追加し隔離した復元先で照合</p>
 <h2>よくある誤りと直し方</h2><h3>最終同期なし</h3><dl><dt>症状</dt><dd>投稿欠落</dd><dt>確かめ方</dt><dd>末尾IDと本文</dd><dt>直し方</dt><dd>差分を再投入</dd></dl><h3>一部だけ旧DB参照</h3><dl><dt>症状</dt><dd>画面ごとに値が違う</dd><dt>確かめ方</dt><dd>接続先一覧</dd><dt>直し方</dt><dd>全処理を切替</dd></dl>
 <details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>書込を一時停止しRDS for PostgreSQLへ移行。接続先を更新し追加後の控えを別DBへ復元</dd><dt>別解</dt><dd>変更分を継続反映し短時間だけ停止して切替</dd></dl></details>
