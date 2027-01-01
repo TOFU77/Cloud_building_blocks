@@ -1,4 +1,5 @@
 // 盤面の描画と指の動き。視点と倍率はここだけが持ち、試験の判定には渡さない。
+import { tr } from './lang.js';
 import { baseBox } from './sim/base.js';
 import * as T from '../vendor/three.module.js';
 import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
@@ -568,7 +569,8 @@ export class BoardView {
     const g = c.getContext('2d');
     g.drawImage(this.gl.domElement, 0, 0);
     g.font = "700 20px 'Yu Gothic', YuGothic, sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (const [id, text] of chips) {
+    for (const [id, ja] of chips) {
+      const text = tr(ja);
       const p = this.L.pos.get(id);
       if (!p) continue;
       const [x, y] = this.toScreen(p[0], p[1] - (p[2] - 1) / 2 - 0.34, THICK), w = g.measureText(text).width + 16;

@@ -1,12 +1,13 @@
 // 机の絵と構成の説明を一枚の画像にする。画像は端末の中で作り、どこにも送らない
 import { REQUEST } from './describe.js';
+import { lang, tr } from './lang.js';
 
 const W = 1600, PAD = 48, FONT = "'Yu Gothic', YuGothic, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif";
 
 function lines(g, text, width) {
   const out = [];
   let line = '';
-  for (const ch of text) {
+  for (const ch of lang === 'en' ? text.split(/(?<= )/) : text) {   // 英語は単語の切れ目で折り返す
     if (g.measureText(line + ch).width > width) { out.push(line); line = ''; }
     line += ch;
   }
@@ -18,7 +19,7 @@ export async function poster({ board, title, message, from, parts, wires, checks
   const rows = [];
   const add = (text, { size = 22, color = '#fff', x = 0, gap = 10, before = 0 } = {}) => {
     g.font = `500 ${size}px ${FONT}`;
-    lines(g, text, W - PAD * 2 - x).forEach((t, i) => rows.push({ t, size, color, x: PAD + x + (i ? size : 0), h: size + gap, before: i ? 0 : before }));
+    lines(g, tr(text), W - PAD * 2 - x).forEach((t, i) => rows.push({ t, size, color, x: PAD + x + (i ? size : 0), h: size + gap, before: i ? 0 : before }));
   };
   const head = (t) => add(t, { size: 24, color: '#63ffba', before: 22 });
   head('この机の注文'); add(title); add(`${from}から、この机で仕組みを組む人への手紙：「${message}」`);
@@ -36,7 +37,7 @@ export async function poster({ board, title, message, from, parts, wires, checks
   g.fillStyle = '#fff982'; g.fillRect(0, 0, W, top);
   g.fillStyle = '#000871'; g.textBaseline = 'middle';
   g.font = `700 44px ${FONT}`;
-  g.fillText(`「${REQUEST}」`, PAD - 20, top / 2 + 2);
+  g.fillText(lang === 'en' ? `"${tr(REQUEST)}"` : `「${REQUEST}」`, PAD - 20, top / 2 + 2);
   g.drawImage(board, 0, top, W, bh);
   g.textBaseline = 'top';
   let y = top + bh;

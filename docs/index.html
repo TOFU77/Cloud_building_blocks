@@ -19,14 +19,15 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": ["WebApplication", "LearningResource"], "name": "Cloud building blocks", "description": "AWSの入門書や実践書を読む前の助走に。町の写真館の注文に応えながら、EC2・S3・Lambda・ECSやDockerの役目を、積み木のように組んで覚える無料の非公式教材です。全42問、登録不要、ブラウザだけで動きます。", "url": "https://tofu77.github.io/Cloud_building_blocks/", "inLanguage": "ja", "isAccessibleForFree": true, "applicationCategory": "EducationalApplication", "operatingSystem": "Webブラウザ", "browserRequirements": "JavaScript", "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja"}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=fe3c250f">
-<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=c149346e", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/layout.js": "./js/layout.js?v=81137714", "./js/names.js": "./js/names.js?v=ca727dab", "./js/roles.js": "./js/roles.js?v=9627c9d4", "./js/share.js": "./js/share.js?v=c734855a", "./js/sim/base.js": "./js/sim/base.js?v=ee3fafb6", "./js/sim/board.js": "./js/sim/board.js?v=ffb4d19d", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=12847f11", "./js/sim/extra.js": "./js/sim/extra.js?v=b100d7f5", "./js/sim/flow.js": "./js/sim/flow.js?v=8e4b07b4", "./js/sim/later.js": "./js/sim/later.js?v=72cff89a", "./js/sim/move.js": "./js/sim/move.js?v=52b32adc", "./js/sim/parts.js": "./js/sim/parts.js?v=46ee16bf", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/presets.js": "./js/sim/presets.js?v=87165b31", "./js/sim/restore.js": "./js/sim/restore.js?v=269f6e72", "./js/sim/scenes.js": "./js/sim/scenes.js?v=0ee703e9", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=1ad44f59", "./js/sim/wires.js": "./js/sim/wires.js?v=eb4f7be9", "./js/sim/zones.js": "./js/sim/zones.js?v=2ffc31a7", "./js/store.js": "./js/store.js?v=528984a6", "./js/view.js": "./js/view.js?v=24cbb257"}}</script>
+<link rel="stylesheet" href="css/style.css?v=6d0d9676">
+<script type="importmap">{"imports": {"./js/describe.js": "./js/describe.js?v=52e3222b", "./js/fold.js": "./js/fold.js?v=5806d50d", "./js/lang.js": "./js/lang.js?v=ff097751", "./js/layout.js": "./js/layout.js?v=81137714", "./js/names.js": "./js/names.js?v=ca727dab", "./js/roles.js": "./js/roles.js?v=9627c9d4", "./js/share.js": "./js/share.js?v=d753f9e2", "./js/sim/base.js": "./js/sim/base.js?v=ee3fafb6", "./js/sim/board.js": "./js/sim/board.js?v=ffb4d19d", "./js/sim/check.js": "./js/sim/check.js?v=3b2ea3fb", "./js/sim/engine.js": "./js/sim/engine.js?v=9c240bf6", "./js/sim/extra.js": "./js/sim/extra.js?v=b100d7f5", "./js/sim/flow.js": "./js/sim/flow.js?v=8e4b07b4", "./js/sim/later.js": "./js/sim/later.js?v=72cff89a", "./js/sim/move.js": "./js/sim/move.js?v=52b32adc", "./js/sim/parts.js": "./js/sim/parts.js?v=46ee16bf", "./js/sim/path.js": "./js/sim/path.js?v=ab6e5ca4", "./js/sim/presets.js": "./js/sim/presets.js?v=87165b31", "./js/sim/restore.js": "./js/sim/restore.js?v=269f6e72", "./js/sim/scenes.js": "./js/sim/scenes.js?v=0ee703e9", "./js/sim/swap.js": "./js/sim/swap.js?v=40ac6bac", "./js/sim/trials.js": "./js/sim/trials.js?v=1ad44f59", "./js/sim/wires.js": "./js/sim/wires.js?v=eb4f7be9", "./js/sim/zones.js": "./js/sim/zones.js?v=2ffc31a7", "./js/store.js": "./js/store.js?v=528984a6", "./js/view.js": "./js/view.js?v=1454c5cf"}}</script>
 </head>
 <body>
 <header class="bar top">
   <div class="brand"><h1>Cloud building blocks</h1><button id="notice" class="badge" aria-haspopup="dialog">非公式教材</button></div>
   <button id="order" class="order" aria-haspopup="dialog"></button>
   <div class="right">
+    <button id="lang" class="line" lang="en" aria-label="EN / JA"><span>EN</span>/<span>JA</span></button>
     <button id="undo" class="line" title="ひとつ前に戻す（Ctrl+Z）">戻す</button>
     <button id="top" class="line" aria-pressed="false" title="真上から見る">TOP</button>
     <button id="run" class="run" title="今の机で試験する">▶ RUN</button>
@@ -66,6 +67,6 @@
 <div id="tip" role="tooltip" hidden></div>
 <dialog id="dialog"></dialog>
 <noscript>この教材はJavaScriptで動きます。</noscript>
-<script type="module" src="js/main.js?v=716a681a"></script>
+<script type="module" src="js/main.js?v=ff4b248e"></script>
 </body>
 </html>

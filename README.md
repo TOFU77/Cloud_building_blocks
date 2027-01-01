@@ -70,6 +70,7 @@ Container、S3、Diskは線が集まるので2x2マスを使い、各辺に3か�
 ```
 python -m http.server 8765 -d docs     # http://localhost:8765/ を開く
 node --test                            # 判定・配置・配線のテスト
+node --expose-internals tools/strings.mjs   # 教材に出る日本語を書き出す。文を足したら docs/data/en.json に英訳も足す（漏れは node --test が見つける）
 python tools/build_assets.py           # ideaboard から docs/data と docs/assets/faces を作り直す（Pillow が必要）
 # 出題者からの補足と「迷ったときに開く手がかり」は tools/hosoku.json、注文12は tools/seiton.json を直し、build_assets.py を実行する
 python tools/open_data.py              # 注文・部品・判定を変えたら実行する。docs/open-data と sitemap.xml を作り直す（node が必要）。日付は中の DATE で直す

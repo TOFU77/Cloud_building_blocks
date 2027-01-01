@@ -1,5 +1,6 @@
 import { BoardView } from './view.js';
 import { load, save, fresh } from './store.js';
+import { start as startLang, toggle as toggleLang, lang, tr } from './lang.js';
 import { describe, REQUEST } from './describe.js';
 import { poster } from './share.js';
 import { spec, cfgAt, KINDS, mountHint, levelOf, sizeOf } from './sim/parts.js';
@@ -19,9 +20,10 @@ import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } fr
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, ...kids) => {
+  if (lang === 'en') { props = { ...props }; for (const k of ['textContent', 'title', 'alt', 'aria-label']) if (props[k]) props[k] = tr(props[k]); }
   const n = Object.assign(document.createElement(tag), props);
   for (const [k, v] of Object.entries(props)) if (k.includes('-') || k === 'role') n.setAttribute(k, v);
-  n.append(...kids.flat().filter((k) => k != null && k !== false));
+  n.append(...kids.flat().filter((k) => k != null && k !== false).map(tr));
   return n;
 };
 const btn = (text, onclick, className = 'mini', more = {}) => el('button', { type: 'button', textContent: text, onclick, className, ...more });
@@ -35,7 +37,7 @@ const ICON = {
 const push = (text, icon, onclick, more = {}) => {
   const b = btn('', onclick, 'push', more);
   b.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${ICON[icon]}"/></svg>`;
-  b.append(text);
+  b.append(tr(text));
   return b;
 };
 const json = async (f) => {
@@ -63,7 +65,7 @@ const ui = { selected: null, lens: 'request', linkKind: null, linkFrom: null, ca
 let view, before = null, route = null;   // before: TOPや経路を押す前の視点
 
 const orderOf = (id) => ORDERS.find((o) => o.id === id);
-const nameOf = (i) => PARTS.get(i.part).label + (i.tag ? `（${i.tag}）` : '');
+const nameOf = (i) => (lang === 'en' ? tr(PARTS.get(i.part).label) + (i.tag ? ` (${tr(i.tag)})` : '') : PARTS.get(i.part).label + (i.tag ? `（${i.tag}）` : ''));
 // 同じ名前の部品が盤にいくつもあるときは、載っている機械の名前を添える
 const fullName = (i) => {
   const root = i.host && B.rootOf(S, i.id);
@@ -624,7 +626,7 @@ function drawInspector() {
     // する・しないの設定は切り替えスイッチ、選ぶ設定はラジオボタン
     if (c.options.length === 2 && c.options[0][0] === 'off') {
       const on = now === 'on';
-      const b = el('button', { type: 'button', className: 'switch', role: 'switch', 'aria-checked': on, 'aria-label': `${c.label}：${text}`, onclick: () => set(c.key, on ? 'off' : 'on') },
+      const b = el('button', { type: 'button', className: 'switch', role: 'switch', 'aria-checked': on, 'aria-label': `${tr(c.label)}：${tr(text)}`, onclick: () => set(c.key, on ? 'off' : 'on') },
         el('span', { className: 'name' }, c.label, el('small', { textContent: text })), el('span', { className: 'track' }, el('span', { className: 'knob' })));
       return act2(b, c.key);
     }
@@ -667,7 +669,7 @@ function drawInspector() {
 // ---- 正式名称と役目 ----
 // 正式名称。見出しと同じ名前なら出さない
 const fullOf = (part) => { const f = NAMES[part]?.full; return f && f !== PARTS.get(part).name ? f : ''; };
-const trivia = (part) => { const x = NAMES[part] || {}; return [x.note, x.port && `標準のポート番号は、${x.port}です。`].filter(Boolean).join(''); };
+const trivia = (part) => { const x = NAMES[part] || {}; return [x.note, x.port && `標準のポート番号は、${x.port}です。`].filter(Boolean).map(tr).join(lang === 'en' ? ' ' : ''); };
 let tipTimer = 0, tipFor = null;
 function hideTip() { clearTimeout(tipTimer); tipFor = null; $('tip').hidden = true; }
 // 部品にマウスを載せて少し待つと、横に出る。key は同じ部品の上で動いている間は変わらない目印、box は部品の四角
@@ -778,7 +780,7 @@ function setCard(p) {
 function setDialog(p) {
   const label = (k) => PARTS.get(p.parts[k][0]).label;
   dialog(el('h2', { textContent: p.name }),
-    el('ul', { className: 'members' }, p.parts.map(([x, on]) => el('li', {}, img(x), el('div', {}, el('b', { textContent: PARTS.get(x).name }), el('p', { className: 'sub', textContent: (on === undefined ? '' : `${label(on)}に載せる。`) + (ROLE[x] || '') }))))),
+    el('ul', { className: 'members' }, p.parts.map(([x, on]) => el('li', {}, img(x), el('div', {}, el('b', { textContent: PARTS.get(x).name }), el('p', { className: 'sub', textContent: (on === undefined ? '' : tr(`${label(on)}に載せる。`)) + tr(ROLE[x] || '') }))))),
     el('h3', { textContent: '組の中の線' }), el('ul', { className: 'wires' }, p.lines.map(([k, a, b]) => { const w = wireOf(k, p.parts[a][0], p.parts[b][0]); return el('li', {}, el('span', { className: `dot ${w.look}` }), el('span', { textContent: `${label(a)} が ${label(b)}${w.verb}` })); })),
     el('p', { className: 'lesson', textContent: '設定ははじめの状態で置きます。設定と、組の外への線は、置いたあとに決めます。' }),
     el('div', { className: 'row' }, btn('机に置く', () => { shut(); putSet(p, [...view.center]); }, 'go'), btn('やめる', shut, 'line')));
@@ -926,7 +928,7 @@ function drawResult() {
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
     if (hint && gone) body.push(el('div', { className: 'hint' }, el('small', { textContent: 'はじめの机との違い' }), gone.text));
     body.push(el('div', { className: 'row' },
-      hint && gone && push(gone.label, 'undo', () => { change((s) => putBack(s, D.starts[D.order], gone.what)); event(`${gone.name}を元に戻した`); }),
+      hint > 0 && gone && push(gone.label, 'undo', () => { change((s) => putBack(s, D.starts[D.order], gone.what)); event(`${gone.name}を元に戻した`); }),
       hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id, true, true)),
       !D.lab.on && SHELF[D.order].length > 0 && $('shelf').hidden && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
       late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
@@ -1137,8 +1139,8 @@ async function makePoster() {
     board, ...describe(S, { names: PARTS, order: D.lab.on ? 1 : levelOf(D.order) }),
     title: D.lab.on ? `${LAB.title}　${D.lab.variant}案 ${LAB_NAME[D.lab.variant]}` : `注文${o.id} ${o.title}`,
     message: D.lab.on ? LAB.message : o.message,
-    from: D.lab.on ? '町の写真館の店主' : `${o.client}の${o.sender}`,
-    checks: result && !stale ? result.checks.map((c) => `${c.ok ? '○' : '×'} ${c.label}（結果：${c.got}）`) : [],
+    from: D.lab.on ? '町の写真館の店主' : lang === 'en' ? `${tr(o.sender)} (${tr(o.client)})` : `${o.client}の${o.sender}`,
+    checks: result && !stale ? result.checks.map((c) => `${c.ok ? '○' : '×'} ${tr(c.label)}${lang === 'en' ? ` (${tr(`結果：${c.got}`)})` : `（結果：${c.got}）`}`) : [],
   });
 }
 let sharing = false;
@@ -1171,7 +1173,7 @@ async function askAI() {
 }
 
 // ---- 知らせ・履歴・対話 ----
-function say(text, bad = false) { const h = $('hover'); h.textContent = text; h.className = bad ? 'bad' : ''; h.hidden = false; }
+function say(text, bad = false) { const h = $('hover'); h.textContent = tr(text); h.className = bad ? 'bad' : ''; h.hidden = false; }
 function hush() { $('hover').hidden = true; }
 // 画面の狭い端末では、盤のすぐ下に直近の2行を流す
 let recent = [];
@@ -1185,6 +1187,7 @@ function cast(e) {
 }
 const faces = (c) => c?.parts.length > 0 && el('span', { className: 'who', title: c.names.join(' → '), 'aria-hidden': 'true' }, c.parts.flatMap((p, k) => [k > 0 && el('i', { className: c.bad ? 'bad' : c.kind || '' }), el('span', { className: 'face' }, img(p))]));
 function event(text, bad = false, clock = '', who = null) {
+  text = tr(text); clock = tr(clock);
   const e = $('event'); e.replaceChildren(...[clock ? `${clock}　` : '', faces(who), text].filter(Boolean)); e.className = `event${bad ? ' bad' : ''}`;
   const now = recent.at(-1);
   if (now?.text === text && now.clock === clock) return;
@@ -1232,6 +1235,9 @@ const shut = () => $('dialog').close();
 
 // ---- 起動 ----
 async function boot() {
+  await startLang();
+  $('lang').onclick = toggleLang;
+  $('lang').title = lang === 'en' ? '日本語に切り替える (Japanese)' : '英語に切り替える (English)';
   const [parts, orders, notice, bench] = await Promise.all([json('parts'), json('orders'), json('notice'), json('benchmarks')]);
   BENCH = bench;
   NOTICE = notice;

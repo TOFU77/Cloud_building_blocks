@@ -411,5 +411,5 @@ export class Sim {
 
 const LABEL = { redis: 'Redis', rabbit: 'RabbitMQ', worker: 'Worker', logs: 'Log Store', report: 'Report', prometheus: 'Prometheus', grafana: 'Grafana',
   alertmanager: 'Alertmanager', fluent: 'Fluent Bit', container: 'Docker', compose: 'Compose', actions: 'Actions', jenkins: 'Jenkins', github: 'GitHub', nginx: 'NGINX', apache: 'Apache', uvicorn: 'Uvicorn', node: 'Node.js', postgres: 'PostgreSQL', mysql: 'MySQL',
-  webui: 'WebUI', resolver: 'DNS Server', ca: 'CA', cert: 'TLS Cert', certbot: 'Certbot', app: 'App Logic', disk: 'Disk', backup: 'Backup', image: 'OCI Image', dockerfile: 'Dockerfile', git: 'Git', server: 'Local Server', pc: 'Local PC' };
+  webui: 'WebUI', alb: 'ALB', resolver: 'DNS Server', ca: 'CA', cert: 'TLS Cert', certbot: 'Certbot', app: 'App Logic', disk: 'Disk', backup: 'Backup', image: 'OCI Image', dockerfile: 'Dockerfile', git: 'Git', server: 'Local Server', pc: 'Local PC' };
 const label = (i) => LABEL[i.part] || i.part;

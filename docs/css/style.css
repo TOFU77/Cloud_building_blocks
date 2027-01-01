@@ -25,6 +25,9 @@ ul, ol { list-style: none; }
 .bar { display: flex; align-items: center; gap: 12px; min-height: var(--bar); padding: 0 14px; background: var(--deep); z-index: 5; }
 .top { border-bottom: 2px solid var(--mint); padding-top: env(safe-area-inset-top); }
 .bottom { border-top: 2px solid var(--mint); padding-bottom: env(safe-area-inset-bottom); }
+body.en #history li { grid-template-columns: 74px 1fr; }   /* 英語の曜日や「Everyday」が入る幅 */
+#lang { padding-inline: 8px; font-size: 13px; letter-spacing: .02em; color: var(--lav); }
+#lang span { opacity: .6; } body.en #lang span:first-child, body:not(.en) #lang span:last-child { opacity: 1; color: var(--yellow); font-weight: 700; }
 .brand { flex: 1 1 0; display: flex; align-items: center; gap: 12px; min-width: 0; }
 .bar h1 { font-size: 21px; font-weight: 700; letter-spacing: .03em; white-space: nowrap; }
 .badge { font-size: 13px; border: 1px solid var(--lav); color: var(--lav); border-radius: 3px; padding: 0 8px; min-height: 28px; white-space: nowrap; }
@@ -320,6 +323,7 @@ summary { cursor: pointer; margin: 14px 0 8px; }
 .over { color: var(--orange); } .fine { color: var(--mint); }
 input[type=range] { width: 100%; accent-color: var(--yellow); }
 
+@media (max-width: 374px) { .top .order.order { font-size: 13px; padding-inline: 2px; } .top .right .line, body.en .top .right .line { padding-inline: 4px; font-size: 13px; } .top .run.run { font-size: 14px; padding-inline: 6px; } }
 @media (max-width: 760px) {
   .bar { padding-inline: 8px; gap: 6px; }
   .bar h1 { display: none; }
@@ -329,6 +333,9 @@ input[type=range] { width: 100%; accent-color: var(--yellow); }
   .order small { display: none; }
   .right { gap: 6px; flex: 0 0 auto; }
   .line { padding-inline: 8px; }
+  .top { gap: 5px; } .top .right { gap: 5px; } .top .line { padding-inline: 6px; } .top .order { font-size: 15px; padding-inline: 3px; } .top .badge { font-size: 11px; padding-inline: 3px; } body.en .top .line { padding-inline: 5px; font-size: 15px; }
+  .top { padding-inline: 6px; } .top .run { padding-inline: 8px; }
+  #lang { font-size: 0; } #lang span { font-size: 13px; } body.en #lang span:first-child, body:not(.en) #lang span:last-child { display: none; } #lang span { opacity: 1; }   /* 狭い画面では、切り替える先だけを見せる */
   .run { padding-inline: 10px; font-size: 16px; }
   #fit, #zoom, #hist, #ask .pc { display: none; }
   #ask .sp { display: inline; }
