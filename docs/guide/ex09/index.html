@@ -41,6 +41,7 @@
 <section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
 <p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。ECSが、変換のコンテナを、店の受付と同じように一日中動かし続けようとしています。Schedulerは、まだどこにもつながっていません。</li><li>FargateのDockerは、来館者に返事をするEC2のDockerとは別の箱です。同じ保管庫を読み書きします。</li></ul>
 <h2>館長に引き渡せる条件</h2><ul><li>変換ファイル1点</li><li>途中終了なし</li><li>完了後の稼働タスク0件</li></ul><p>試験：40分のジョブを夜間に1件</p>
 <h2>よくある誤りと直し方</h2><h3>教材の短時間枠で実行</h3><dl><dt>症状</dt><dd>途中終了</dd><dt>確かめ方</dt><dd>実行枠の上限</dd><dt>直し方</dt><dd>40分を満たす枠へ</dd></dl><h3>常駐サービスで再起動</h3><dl><dt>症状</dt><dd>朝も稼働</dd><dt>確かめ方</dt><dd>希望タスク数</dd><dt>直し方</dt><dd>単発起動</dd></dl>
 <details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>SchedulerからECSの単発Fargateタスクを起動しS3へ保存後終了</dd><dt>別解</dt><dd>夜だけEC2でコンテナを動かし完了後停止</dd></dl></details>

@@ -15,7 +15,7 @@ from open_data_core import DIR, export, inspect, jsonld, page_body, sitemap, wri
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 BASE = "https://tofu77.github.io/Cloud_building_blocks/"
-DATE = "2026-12-30"   # 注文・判定・部品のどれかを変えたら直す
+DATE = "2027-01-01"   # 注文・判定・部品のどれかを変えたら直す
 VARIANTS = {"start": "注文が届いたときの机。まだ合格しない", "reference": "構成例。合格する", "alternative": "別解。合格する", "fault1": "構成例に、一つ目の故障を入れたもの", "fault2": "構成例に、二つ目の故障を入れたもの"}
 CHAPTER = {"AWS移行編": "移行編"}
 

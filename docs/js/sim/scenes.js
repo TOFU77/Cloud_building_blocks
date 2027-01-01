@@ -119,7 +119,7 @@ export function example(order, alt = false) {
 }
 
 // 構成例を、左から右へ読めるように並べた机。注文12は、その人の机をそのまま並べ直す
-export const model = (order, start) => flow(order === '12' && start ? clone(start) : example(order));
+export const model = (order, start) => EXTRA[order] ? example(order) : flow(order === '12' && start ? clone(start) : example(order));
 
 // answers.json の failures と同じ順。合格した盤面に一つだけ故障を入れる
 export const BREAK = {

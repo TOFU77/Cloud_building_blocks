@@ -1,4 +1,5 @@
 // 盤面の描画と指の動き。視点と倍率はここだけが持ち、試験の判定には渡さない。
+import { baseBox } from './sim/base.js';
 import * as T from '../vendor/three.module.js';
 import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
 import { sizeOf } from './sim/parts.js';
@@ -194,6 +195,8 @@ export class BoardView {
   marks() {
     const g = this.layers.mark;
     this.clear(g);
+    const b0 = this.ui.fold ? null : baseBox(this.state, this.L);   // 応用編の基本システム
+    if (b0) { this.rect(g, b0.x, b0.y, b0.w, b0.h, 0x151060, 0.002, 0.85); this.frame(g, b0.x, b0.y, b0.w, b0.h, COLOR.mint, 0.003, 0.04, 0.3); }
     for (const b of this.L.blocks) {
       const c = [b.x + b.n / 2, b.y + b.n / 2], put = (geo, mat, y, dx = 0, dz = 0) => { const m = new T.Mesh(geo, mat); m.userData.keep = true; m.position.set(c[0] + dx, y, c[1] + dz); g.add(m); };
       put(GEO[b.n].shadow, MAT.shadow, 0.03, 0.05, 0.12);

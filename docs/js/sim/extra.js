@@ -1,9 +1,12 @@
-// 応用編。依頼主ごとに独立した机で、前の注文は引き継がない
-import { SPEC, levelOf } from './parts.js';
+// 応用編。依頼主ごとに独立した机で、前の注文は引き継がない。下に基本システム（base.js）、上に主題の部品を置き、
+// 一応は動くが条件を満たさない、素の組み方から始める
+import { SPEC, levelOf, sizeOf } from './parts.js';
+import { arrange } from '../layout.js';
 import { empty, add, link, list, remove, place } from './board.js';
 import { check, why } from './check.js';
+import { lay, tie, hasBase, routine } from './base.js';
 
-const all = (s, ...parts) => list(s).filter((i) => parts.includes(i.part));
+const all = (s, ...parts) => list(s).filter((i) => !i.base && parts.includes(i.part));   // 基本システムの部品は数えない
 const one = (s, ...parts) => all(s, ...parts)[0];
 const tagged = (s, tag) => list(s).find((i) => i.tag === tag);
 const set = (key, value, ...parts) => (s) => all(s, ...parts).forEach((i) => { i.cfg[key] = value; });
@@ -34,12 +37,30 @@ export const EXTRA = {
       s3: [{ key: 'x1open', label: '写真を渡す相手', grant: true, options: [['none', 'いない'], ['cf', 'この配信拠点だけ'], ['any', 'だれでも']] }],
     },
     shelf: ['cloudfront', 's3'],
-    start: (s) => fixed(s, 'webui', [2, 3], 'ご家族'),
+    start(s) {
+      lay(s, 'お客さん', { s3: { pos: [12, 3], tag: '写真', cfg: { x1open: 'any' } } });
+      const w = fixed(s, 'webui', [1, 4], 'ご家族');
+      add(s, 'cloudfront', { pos: [6, 2] });
+      wire(s, [w, one(s, 's3')]);
+    },
     solve(s) {
-      const cf = add(s, 'cloudfront', { pos: [6, 3], cfg: { x1keep: 'on', x1sign: 'on' } });
-      wire(s, [one(s, 'webui'), cf], [cf, add(s, 's3', { pos: [10, 3], cfg: { x1open: 'cf' } })]);
+      const w = one(s, 'webui'), cf = one(s, 'cloudfront'), v = one(s, 's3');
+      cut(s, w, v); Object.assign(cf.cfg, { x1keep: 'on', x1sign: 'on' }); v.cfg.x1open = 'cf';
+      wire(s, [w, cf], [cf, v]);
     },
     run(m) {
+      const fam = m.part('webui')[0], raw = !to(m, fam, 'cloudfront') && to(m, fam, 's3');
+      if (raw) {   // 配信拠点を通さず、保管庫を直接開いている
+        const open = raw.to.cfg.x1open === 'any', no = why('ご家族の端末が、遠くの保管庫を毎回直接開いている', 'ご家族の端末が、写真を頼む相手', 'WebUI（ご家族）から CloudFront へ、通信の線', fam.id);
+        for (const n of [1, 2]) {
+          if (n === 2) m.clock = '5秒';
+          m.say(n === 1 ? '保管庫に、写真を直接頼む' : '同じ写真を、もう一度頼む', { via: via(raw), kind: 'request' });
+          m.say(open ? `200　${n}回目の写真。遠くから届く` : '403　保管庫が渡さない', { via: via(raw), rev: true, kind: open ? 'response' : 'deny', ok: open });
+        }
+        if (open) m.say('住所を知っていれば、だれでも保管庫を直接開ける', { at: raw.to.id, ok: false });
+        return [check('写真が2回とも見える', open, open ? '2回' : '見えない', no), check('保管庫まで取りに行くのは1回', false, open ? '2回' : '0回', no),
+          check('保管庫を直接開くと断られる', !open, open ? '開けてしまう' : '403', why('ご家族の端末が、保管庫を直接開けてしまう', '写真を渡す相手', 'Amazon S3 の「写真を渡す相手」', raw.to.id))];
+      }
       const r = walk(m, m.part('webui')[0], [
         ['cloudfront', '写真を頼む', 'ご家族の端末が、写真を頼む相手がいない', '端末から出る通信の線', 'CloudFront へ、通信の線'],
         ['s3', '控えがないので、保管庫へ取りに行く', '配信拠点が、写真を取りに行けない', '配信拠点の元の置き場', 'CloudFront から Amazon S3 へ、通信の線']]);
@@ -74,10 +95,16 @@ export const EXTRA = {
       cloudfront: [{ key: 'x2url', label: '記事の住所', options: [['same', '新しい版も、同じ住所に上書き'], ['ver', '版ごとに新しい住所を案内']] }],
     },
     shelf: ['actions', 's3', 'cloudfront'],
-    start: (s) => fixed(s, 'github', [3, 3]),
+    start(s) {
+      const b = lay(s, '読者', { s3: { pos: [12, 2], tag: '記事' } }), hub = fixed(s, 'github', [5, 1]), ci = add(s, 'actions', { host: hub }), cf = add(s, 'cloudfront', { pos: [4, 6] });
+      tie(s, b.webui, cf);
+      wire(s, [hub, ci], [ci, b.s3], [cf, b.alb]);
+    },
     solve(s) {
-      const hub = one(s, 'github'), ci = add(s, 'actions', { host: hub.id, cfg: { x2when: 'main', x2key: 'short' } }), v = add(s, 's3', { pos: [11, 3] });
-      wire(s, [hub, ci], [ci, v], [add(s, 'cloudfront', { pos: [15, 3], cfg: { x2url: 'ver' } }), v]);
+      const cf = one(s, 'cloudfront');
+      Object.assign(one(s, 'actions').cfg, { x2when: 'main', x2key: 'short' }); cf.cfg.x2url = 'ver';
+      s.links = s.links.filter((l) => l.from !== cf.id);
+      wire(s, [cf, one(s, 's3')]);
     },
     run(m) {
       const hub = m.part('github')[0];
@@ -87,14 +114,16 @@ export const EXTRA = {
         ['actions', '届いたと知らせる', '原稿は届いたのに、だれも公開を始めない', '原稿が届いたことを知らせる相手', 'GitHub に載せた Actions へ、通信の線', (i) => m.running(i)],
         ['s3', '記事を置く', '公開の仕事が、記事を置く場所を知らない', '記事を置く先', 'Actions から Amazon S3 へ、通信の線']]);
       const [, ci, v] = r.at, cf = v && m.part('cloudfront').find((c) => to(m, c, 's3', (x) => x.id === v.id));
+      const old = v && !cf && m.part('cloudfront').find((c) => m.outs(c.id, 'request').length);
       let no = r.fail;
-      if (v && !cf) { m.bad('読者が、記事を受け取る場所がない', { at: v.id }); no = why('記事は置いたのに、読者に届かない', '読者に記事を返す配信拠点', 'CloudFront から Amazon S3 へ、通信の線', v.id); }
+      if (old) { m.clock = '翌朝'; m.say('配信拠点が、受付に記事をもらいに行く。受付にあるのは昨日の記事', { via: m.outs(old.id, 'request').map((o) => o.link.id), at: old.id, ok: false }); no = why('新しい記事は保管庫にあるのに、読者には昨日の記事が届く', '配信拠点が、記事を取りに行く先', 'CloudFront から Amazon S3 へ、通信の線', old.id); }
+      else if (v && !cf) { m.bad('読者が、記事を受け取る場所がない', { at: v.id }); no = why('記事は置いたのに、読者に届かない', '読者に記事を返す配信拠点', 'CloudFront から Amazon S3 へ、通信の線', v.id); }
       const draft = ci?.cfg.x2when === 'any' && v, fresh = !no && cf.cfg.x2url === 'ver', safe = ci?.cfg.x2key === 'short';
       if (draft) m.bad('下書きまで公開した', { at: ci.id });
       if (!no) { m.clock = '翌朝'; m.say(fresh ? '読者が新しい版を開く' : '同じ住所なので、配信拠点が昨日の控えを返す', { at: cf.id, ok: fresh }); }
       return [
         check('下書きは公開しない', !no && !draft, draft ? '1件公開' : no ? '公開が先' : '0件', no || why('読者に、編集長の下書きが見える', '公開の仕事が動き出すきっかけ', 'Actions の「動き出すのは」', ci?.id)),
-        check('翌朝、読者が新しい版を読める', fresh, fresh ? '新版' : no ? '公開が先' : '昨日の版', no || why('朝になっても、昨日の記事のまま', '配信拠点の控えと、記事の住所', 'CloudFront の「記事の住所」', cf?.id)),
+        check('翌朝、読者が新しい版を読める', fresh, fresh ? '新版' : no && !old ? '公開が先' : '昨日の版', no || why('朝になっても、昨日の記事のまま', '配信拠点の控えと、記事の住所', 'CloudFront の「記事の住所」', cf?.id)),
         check('ずっと使える鍵を書いていない', safe, ci ? (safe ? 'なし' : '鍵がある') : '公開が先', ci ? why('鍵を写し取られると、いつまでも保管庫に入られる', '公開の仕事が、保管庫に入る方法', 'Actions の「保管庫に入る方法」', ci.id) : no),
       ];
     },
@@ -107,11 +136,15 @@ export const EXTRA = {
       lambda: [{ key: 'x3name', label: '見本に付ける名前', options: [['new', '作るたびに新しい名前'], ['id', '原版と同じ番号']] }],
     },
     shelf: ['lambda', 's3'],
-    start: (s) => fixed(s, 's3', [3, 3], '原版'),
+    start(s) {
+      const src = lay(s, 'お客さん', { s3: { pos: [5, 3], tag: '原版', locked: true } }).s3, l = add(s, 'lambda', { pos: [10, 3] });
+      add(s, 's3', { pos: [14, 3], tag: '見本' });
+      wire(s, [src, l], [l, src]);
+    },
     solve(s) {
-      const l = add(s, 'lambda', { pos: [7, 3], cfg: { x3name: 'id' } }), src = tagged(s, '原版');
-      src.cfg.x3call = 'in';
-      wire(s, [src, l], [l, add(s, 's3', { pos: [11, 3] })]);
+      const src = tagged(s, '原版'), l = one(s, 'lambda');
+      cut(s, l, src); src.cfg.x3call = 'in'; l.cfg.x3name = 'id';
+      wire(s, [l, tagged(s, '見本')]);
     },
     run(m) {
       const src = tagged(m.s, '原版');
@@ -144,12 +177,26 @@ export const EXTRA = {
       { key: 'x4pass', label: '照会券', options: [['off', '確かめない'], ['on', '先に確かめる']] },
       { key: 'x4find', label: '記録の探し方', options: [['scan', '全員分を取り出してから探す'], ['key', 'その受付番号だけを引く']] }] },
     shelf: ['api', 'lambda', 'dynamodb', 'ec2'],
-    start: (s) => fixed(s, 'webui', [2, 3], 'お客さん'),
+    start(s) {
+      const w = lay(s, 'お客さん', { webui: { pos: [1, 4], tag: 'お客さん', locked: true } }).webui, a = add(s, 'api', { pos: [5, 4] }), d = add(s, 'dynamodb', { pos: [13, 4] });
+      add(s, 'lambda', { pos: [9, 2] });
+      wire(s, [w, a], [a, d]);
+    },
     solve(s) {
-      const a = add(s, 'api', { pos: [6, 3] }), l = add(s, 'lambda', { pos: [10, 3], cfg: { x4pass: 'on', x4find: 'key' } });
-      wire(s, [one(s, 'webui'), a], [a, l], [l, add(s, 'dynamodb', { pos: [14, 3] })]);
+      const a = one(s, 'api'), l = one(s, 'lambda'), d = one(s, 'dynamodb');
+      cut(s, a, d); Object.assign(l.cfg, { x4pass: 'on', x4find: 'key' });
+      wire(s, [a, l], [l, d]);
     },
     run(m) {
+      const gate = to(m, m.part('webui')[0], 'api'), raw = gate && !to(m, gate.to, 'lambda') && to(m, gate.to, 'dynamodb');
+      if (raw) {   // 窓口が、記録棚の中身をそのまま返している
+        const cost = m.part('ec2').length * 100, no = (symptom) => why(symptom, '窓口と記録の間で、番号と券を確かめる部品', 'API Gateway から AWS Lambda へ、AWS Lambda から DynamoDB へ、通信の線', gate.to.id);
+        m.say('受付番号と照会券を送る', { via: via(gate), kind: 'request' });
+        m.say('窓口が、記録棚に直接頼む', { via: via(raw), kind: 'request' });
+        m.say('確かめる人がいないので、全員分の記録をそのまま返す', { via: via(raw), rev: true, kind: 'response', ok: false });
+        return [check('正しい状態を1件だけ返す', false, '全員分', no('ほかのお客さんの分まで、一覧で返している')), check('無効な券には、何も教えない', false, '1件教えた', no('券がなくても、修理の様子が分かってしまう')),
+          check('月の計算費が5点以内', cost <= 5, `${cost}点`, why('月1万回なのに、計算費が高い', '使わない間も動いている機械', 'Amazon EC2 を棚に戻す', m.part('ec2')[0]?.id))];
+      }
       const r = walk(m, m.part('webui')[0], [
         ['api', '受付番号と照会券を送る', 'お客さんの問い合わせを、受ける窓口がない', '端末から出る通信の線', 'API Gateway へ、通信の線'],
         ['lambda', '番号を調べる仕事を始める', '窓口は開いたのに、調べる人がいない', '窓口の奥で動く仕事', 'API Gateway から AWS Lambda へ、通信の線'],
@@ -166,7 +213,7 @@ export const EXTRA = {
         check('月の計算費が5点以内', !r.fail && cost <= 5, r.fail ? '返らない' : `${cost}点`, r.fail || why('月1万回なのに、計算費が高い', '使わない間も動いている機械', 'Amazon EC2 を棚に戻す', m.part('ec2')[0]?.id)),
       ];
     },
-    breaks: [set('x4pass', 'off', 'lambda'), (s) => add(s, 'ec2', { pos: [10, 7] })],
+    breaks: [set('x4pass', 'off', 'lambda'), (s) => add(s, 'ec2', { pos: [13, 8] })],
   },
 
   EX05: {
@@ -178,13 +225,29 @@ export const EXTRA = {
         { key: 'x5file', label: '同じ日の表がもうあるとき', options: [['add', '下に書き足す'], ['replace', '作り直して置き換える']] }],
     },
     shelf: ['schedule', 'lambda', 's3'],
-    start: (s) => fixed(s, 'rds', [10, 6], '売上と店舗台帳'),
+    start(s) {
+      const b = lay(s, '加盟店', { rds: { pos: [14, 5], tag: '売上と店舗台帳', locked: true }, s3: { pos: [13, 2], tag: '表' } }), t = add(s, 'schedule', { pos: [3, 3] });
+      add(s, 'lambda', { pos: [8, 3] });
+      wire(s, [t, b.container]);
+    },
     solve(s) {
-      const t = add(s, 'schedule', { pos: [2, 3], cfg: { x5tz: 'tokyo' } }), l = add(s, 'lambda', { pos: [6, 3], cfg: { x5day: 'jst', x5join: 'id', x5file: 'replace' } });
-      wire(s, [t, l], [l, one(s, 'rds')], [l, add(s, 's3', { pos: [10, 3] })]);
+      const t = one(s, 'schedule'), l = one(s, 'lambda');
+      s.links = s.links.filter((x) => x.from !== t.id);
+      t.cfg.x5tz = 'tokyo'; Object.assign(l.cfg, { x5day: 'jst', x5join: 'id', x5file: 'replace' });
+      wire(s, [t, l], [l, one(s, 'rds')], [l, one(s, 's3')]);
     },
     run(m) {
       const t = m.part('schedule')[0], db = m.part('rds')[0];
+      const desk = t && !to(m, t, 'lambda') && to(m, t, 'container');
+      if (desk) {   // 受付に、ついでに作らせている
+        const no = (symptom) => why(symptom, '時計が起こす相手', 'Scheduler から AWS Lambda へ、AWS Lambda から Amazon RDS と Amazon S3 へ、通信の線', t.id);
+        m.clock = t.cfg.x5tz === 'tokyo' ? '06:00' : '15:00';
+        m.say('受付に、売上の表も作らせる', { via: via(desk), kind: 'request' });
+        m.say('受付は、UTCの日付と店名のまま売上を写す', { via: via(to(m, desk.to, 'rds')), at: desk.to.id, kind: 'request', ok: false });
+        m.say('やり直すと、同じ表の下に書き足す', { via: via(to(m, desk.to, 's3')), at: desk.to.id, kind: 'request', ok: false });
+        return [check('日本時間の朝6時に、前の日の分だけを選ぶ', false, t.cfg.x5tz === 'tokyo' ? '日がずれる' : '15:00', no('受付の仕事のついでなので、日付の区切りが合わない')),
+          check('店名が変わっても、同じ店として数える', false, '2店に分かれる', no('店名を変えた店が、別の店になる')), check('やり直しても、表は1つで二重にならない', false, '二重', no('同じ売上が、2回ずつ数えられる'))];
+      }
       let l, no;
       if (!t) { m.clock = '06:00'; m.bad('朝6時になっても、だれも表を作り始めない', { at: db.id }); no = why('朝になっても、売上の表が届かない', '決まった時刻に仕事を始めさせる部品', 'Scheduler', db.id); }
       else {
@@ -224,18 +287,27 @@ export const EXTRA = {
     },
     shelf: ['api', 'queue'],
     start(s) {
-      fixed(s, 'webui', [2, 3], '参加者');
-      const os = add(s, 'linux', { host: fixed(s, 'server', [13, 3], '印刷所'), locked: true });
+      const w = lay(s, '参加者', { webui: { pos: [1, 4], tag: '参加者', locked: true } }).webui, a = add(s, 'api', { pos: [5, 4] }), shop = fixed(s, 'server', [14, 3], '印刷所'), os = add(s, 'linux', { host: shop, locked: true });
+      add(s, 'queue', { pos: [9, 2] });
       add(s, 'worker', { host: os, locked: true });
+      wire(s, [w, a], [a, shop]);
     },
     solve(s) {
-      const a = add(s, 'api', { pos: [6, 3], cfg: { x6ack: 'after' } }), q = add(s, 'queue', { pos: [10, 3] }), w = one(s, 'worker');
-      Object.assign(w.cfg, { x6rate: '100', x6dup: 'skip' });
-      wire(s, [one(s, 'webui'), a], [a, q], [w, q]);
+      const a = one(s, 'api'), q = one(s, 'queue'), w = one(s, 'worker');
+      cut(s, a, one(s, 'server')); a.cfg.x6ack = 'after'; Object.assign(w.cfg, { x6rate: '100', x6dup: 'skip' });
+      wire(s, [a, q], [w, q]);
     },
     run(m) {
       const w = m.part('worker')[0];
       m.clock = '12:00';
+      const gate = to(m, m.part('webui')[0], 'api'), raw = gate && !to(m, gate.to, 'queue') && to(m, gate.to, 'server');
+      if (raw) {   // 申込書を、印刷所へ直接流している
+        const no = (symptom) => why(symptom, '窓口と印刷所の間で、申込書をためておく場所', 'API Gateway から Amazon SQS へ、Worker から Amazon SQS へ、通信の線', gate.to.id);
+        m.say('申込書が千件届く', { via: via(gate), kind: 'request' });
+        m.say('千件を、そのまま印刷所へ流す', { via: via(raw), kind: 'request', ok: false });
+        m.say('印刷機は100枚で詰まり、残りの900件は消えた', { at: w.id, ok: false });
+        return [check('残してから「受け取りました」と返す', false, '残す前', no('受け取ったと言われたのに、申込書がない')), check('印刷は毎分100枚まで', false, '1000枚', no('印刷機が詰まってしまう')), check('10分後、ちょうど1000枚', false, '100枚', no('詰まっている間に届いた申込書が、どこにも残らない'))];
+      }
       const r = walk(m, m.part('webui')[0], [
         ['api', '申込書が千件届く', '参加者の申込書を、受ける窓口がない', '端末から出る通信の線', 'API Gateway へ、通信の線'],
         ['queue', '受付票を1000枚残す', '受け取った申込書を、ためておく場所がない', '印刷を待つ間の置き場所', 'API Gateway から Amazon SQS へ、通信の線']]);
@@ -268,33 +340,42 @@ export const EXTRA = {
       bedrock: [{ key: 'x7deal', label: '「学習に使わない」という契約', options: [['no', 'まだ確かめていない'], ['yes', '確かめた']] }],
     },
     shelf: ['local_llm', 'proxy', 'bedrock'],
-    start(s) { fixed(s, 'pc', [2, 3], '部長の席'); fixed(s, 'firewall', [12, 3], '社内と外の境'); },
+    start(s) {
+      const b = lay(s, '社員'), pc = fixed(s, 'pc', [2, 3], '部長の席'), l = add(s, 'local_llm', { host: pc }), gate = fixed(s, 'firewall', [11, 4], '社内と外の境');
+      add(s, 'proxy', { pos: [7, 2] });
+      wire(s, [l, b.s3], [l, gate], [gate, add(s, 'bedrock', { pos: [15, 4] })]);
+    },
     solve(s) {
-      const l = add(s, 'local_llm', { host: one(s, 'pc').id, cfg: { x7mask: 'twice' } }), p = add(s, 'proxy', { pos: [8, 3], cfg: { x7to: 'ok' } });
-      wire(s, [l, p], [p, one(s, 'firewall')], [one(s, 'firewall'), add(s, 'bedrock', { pos: [16, 3], cfg: { x7deal: 'yes' } })]);
+      const l = one(s, 'local_llm'), p = one(s, 'proxy'), gate = one(s, 'firewall');
+      cut(s, l, gate); l.cfg.x7mask = 'twice'; p.cfg.x7to = 'ok'; one(s, 'bedrock').cfg.x7deal = 'yes';
+      wire(s, [l, p], [p, gate]);
     },
     run(m) {
       const pc = m.part('pc')[0], l = m.part('local_llm').find((i) => m.running(i));
+      const skip = l && to(m, l, 'firewall');   // 中継を通さない抜け道
       let r = { at: [] }, no;
       if (!l) { m.bad('社内に、型番を消す機械がない', { at: pc.id }); no = why('会議の原文を、外に出せる形にできない', '型番を消す仕事をする場所', 'PC に載せた Local LLM', pc.id); }
       else {
-        r = walk(m, l, [
+        r = walk(m, l, skip ? [
+          ['firewall', '原文を、境の門へ直接送る', '', '', ''],
+          ['bedrock', '門を通って、要約を頼む', '門の先に、要約する相手がいない', '会社が承認した要約サービス', 'Firewall から Bedrock へ、通信の線']] : [
           ['proxy', '文を中継に渡す', '消したあとの文を、渡す相手がいない', '社内で外への通信をまとめる部品', 'Local LLM から Proxy へ、通信の線'],
           ['firewall', '境の門へ送る', '中継が、社外への門につながっていない', '中継から外へ出る道', 'Proxy から Firewall へ、通信の線'],
           ['bedrock', '門を通って、要約を頼む', '門の先に、要約する相手がいない', '会社が承認した要約サービス', 'Firewall から Bedrock へ、通信の線']]);
         no = r.fail;
       }
-      const p = r.at[1], b = r.at[3], done = !no, left = !l ? 0 : { raw: 3, once: 1, twice: 0 }[l.cfg.x7mask], deal = b?.cfg.x7deal === 'yes', strict = p?.cfg.x7to === 'ok';
+      const p = skip ? null : r.at[1], b = r.at[skip ? 2 : 3], done = !no, left = !l ? 0 : { raw: 3, once: 1, twice: 0 }[l.cfg.x7mask], deal = b?.cfg.x7deal === 'yes', strict = p?.cfg.x7to === 'ok';
       if (done) {
         m.say(left ? `型番が${left}件、社外へ出てしまった` : '型番のない文だけが、社外へ出た', { at: l.id, ok: !left });
-        m.say('要約が、部長の席に戻る', { via: via(to(m, l, 'proxy')), rev: true, kind: 'response' });
+        m.say('要約が、部長の席に戻る', { via: via(skip || to(m, l, 'proxy')), rev: true, kind: 'response' });
         if (!deal) m.bad('送った文がどう使われるか、だれも確かめていない', { at: b.id });
       }
+      if (skip) m.say('中継を通らないので、どの宛先にも送れてしまう', { at: l.id, ok: false });
       if (p) m.say(strict ? '承認していない宛先は、中継が断る' : '承認していない宛先にも送ってしまう', { at: p.id, ok: strict });
       return [
         check('原文も型番も、社外へ出ない', done && !left, done ? `${left}件` : '送れない', no || why('開発中の型番が、社外へ出ている', '社外へ送る直前の文', 'Local LLM の「型番の扱い」', l?.id)),
         check('承認した相手から、要約が戻る', done, done ? '戻る' : '戻らない', no),
-        check('承認していない宛先には送らない', strict, p ? (strict ? '断る' : '送ってしまう') : '中継がない', p ? why('知らない宛先にも、文を送れてしまう', '社外へ送ってよい宛先', 'Proxy の「送ってよい宛先」', p.id) : no),
+        check('承認していない宛先には送らない', strict, p ? (strict ? '断る' : '送ってしまう') : '中継がない', p ? why('知らない宛先にも、文を送れてしまう', '社外へ送ってよい宛先', 'Proxy の「送ってよい宛先」', p.id) : skip ? why('中継を通らずに、社外へ出る抜け道がある', 'Local LLM から出る通信の線', 'Local LLM から Proxy へ、Proxy から Firewall へ、通信の線。Firewall への直接の線は外す', l.id) : no),
         check('「学習に使わない」契約を確かめてある', deal, b ? (deal ? '確認済み' : '未確認') : '相手がいない', b ? why('通信はできるが、文がどう使われるか分からない', '要約サービスとの契約', 'Bedrock の「学習に使わない」という契約', b.id) : no),
       ];
     },
@@ -307,14 +388,28 @@ export const EXTRA = {
       lambda: [{ key: 'x8wait', label: '二社への頼み方', options: [['all', '両方そろうまで待ち、片方が失敗したらやめる'], ['each', '別々に待ち、届いた訳から返す']] }],
     },
     shelf: ['api', 'lambda', 'bedrock', 'external_api'],
-    start: (s) => fixed(s, 'webui', [2, 3], '営業部'),
+    start(s) {
+      const w = lay(s, '営業部', { webui: { pos: [1, 4], tag: '営業部', locked: true } }).webui;
+      add(s, 'api', { pos: [5, 2] }); add(s, 'lambda', { pos: [9, 2] });
+      wire(s, [w, add(s, 'bedrock', { pos: [14, 2] })], [w, add(s, 'external_api', { pos: [14, 5] })]);
+    },
     solve(s) {
-      const a = add(s, 'api', { pos: [6, 3] }), l = add(s, 'lambda', { pos: [10, 3], cfg: { x8wait: 'each' } });
-      one(s, 'webui').cfg.x8key = 'back';
-      wire(s, [one(s, 'webui'), a], [a, l], [l, add(s, 'bedrock', { pos: [14, 2] })], [l, add(s, 'external_api', { pos: [14, 5] })]);
+      const w = one(s, 'webui'), a = one(s, 'api'), l = one(s, 'lambda'), two = all(s, 'bedrock', 'external_api');
+      two.forEach((x) => cut(s, w, x)); w.cfg.x8key = 'back'; l.cfg.x8wait = 'each';
+      wire(s, [w, a], [a, l], ...two.map((x) => [l, x]));
     },
     run(m) {
       const web = m.part('webui')[0];
+      const raw = ['bedrock', 'external_api'].map((p) => to(m, web, p)).filter(Boolean);
+      if (raw.length) {   // ブラウザから、二社へ直接頼んでいる
+        const two = raw.length === 2, no = (symptom) => why(symptom, '二社に頼む部品', 'WebUI から API Gateway、AWS Lambda を通って二社へ、通信の線。WebUI から二社への直接の線は外す', web.id);
+        raw.forEach((o, k) => m.say(k ? '二社目にも、鍵を付けて直接頼む' : 'ブラウザが、鍵を付けて直接頼む', { via: via(o), kind: 'request' }));
+        if (two) m.say('訳が2つ並ぶ', { via: raw.map((o) => o.link.id), rev: true, kind: 'response' });
+        m.clock = '休止中';
+        m.bad('二社目が休止すると、画面が待ち続けて何も出ない', { at: web.id });
+        m.bad('ブラウザの中に、二社の鍵が見えている', { at: web.id });
+        return [check('ふだんは、訳が2つ並ぶ', two, two ? '2つ' : 'そろわない', no('訳が一つしか届かない')), check('片方が休止中でも、もう片方の訳と知らせが出る', false, '0', no('片方が止まると、両方の訳が出ない')), check('ブラウザに鍵を置いていない', false, '2件', no('ブラウザから直接頼むには、ブラウザに鍵を置くしかない'))];
+      }
       const r = walk(m, web, [
         ['api', '原稿を送る', '原稿を受け取る窓口がない', '端末から出る通信の線', 'API Gateway へ、通信の線'],
         ['lambda', '二社に頼む仕事を始める', '窓口は開いたのに、二社に頼む人がいない', '窓口の奥で動く仕事', 'API Gateway から AWS Lambda へ、通信の線'],
@@ -346,14 +441,27 @@ export const EXTRA = {
       fargate: [{ key: 'x9time', label: '借りる時間の上限', options: [['15', '15分'], ['60', '60分']] }],
     },
     shelf: ['schedule', 'ecs', 'fargate', 'container'],
-    start: (s) => fixed(s, 's3', [15, 6], '映像'),
+    start(s) {
+      const v = lay(s, '来館者', { s3: { pos: [15, 4], tag: '映像', locked: true } }).s3, e = add(s, 'ecs', { pos: [6, 3] }), f = add(s, 'fargate', { pos: [10, 1] });
+      add(s, 'schedule', { pos: [2, 3] });
+      wire(s, [e, f], [add(s, 'container', { host: f }), v]);
+    },
     solve(s) {
-      const t = add(s, 'schedule', { pos: [2, 3] }), e = add(s, 'ecs', { pos: [6, 3], cfg: { x9kind: 'once' } }), f = add(s, 'fargate', { pos: [10, 3], cfg: { x9time: '60' } });
-      wire(s, [t, e], [e, f], [add(s, 'container', { host: f }), one(s, 's3')]);
+      const e = one(s, 'ecs');
+      e.cfg.x9kind = 'once'; one(s, 'fargate').cfg.x9time = '60';
+      wire(s, [one(s, 'schedule'), e]);
     },
     run(m) {
       const t = m.part('schedule')[0], v = m.part('s3')[0];
       let no, e, f, c, out;
+      const on = m.part('ecs').find((x) => x.cfg.x9kind === 'keep' && to(m, x, 'fargate')), box = on && to(m, on, 'fargate').to, film = box && to(m, m.part('container').find((i) => i.host === box.id), 's3');
+      if (film && !(t && to(m, t, 'ecs'))) {   // 店を開けておくのと同じ動かし方で、変換もさせている
+        const no = why('夜だけの仕事なのに、昼も夜も動き続けている', '仕事を始めさせる部品と、終わったあとの動かし方', 'Scheduler から Amazon ECS へ、通信の線', on.id), full = box.cfg.x9time === '60';
+        m.clock = '昼'; m.say('時刻を待たずに、変換を始める', { via: via(film), kind: 'request' });
+        m.say(full ? '終わると、また同じ映像を変換し始める' : '15分で時間切れ。また最初からやり直す', { via: via(to(m, on, 'fargate')), at: box.id, kind: 'request', ok: false });
+        m.clock = '08:00'; m.say('館長が出勤しても、まだ動いている', { at: on.id, ok: false });
+        return [check('変換した映像が1点できる', false, full ? '何度も作る' : '0点', no), check('途中で止まらない', full, full ? '40分' : '15分で停止', why('変換が途中で止まり、映像ができない', '1本にかかる時間と、借りる時間', 'Fargate の「借りる時間の上限」', box.id)), check('朝には、動いている物が0', false, '1つ残る', no)];
+      }
       m.clock = '02:00';
       if (!t) { m.bad('夜になっても、だれも変換を始めない', { at: v.id }); no = why('朝になっても、変換した映像がない', '夜に仕事を始めさせる部品', 'Scheduler', v.id); }
       else {
@@ -392,8 +500,8 @@ export const EXTRA = {
     },
     shelf: ['iam'],
     start(s) {
-      const w = fixed(s, 'webui', [2, 3], 'お客さん'), c = fixed(s, 'cloudfront', [6, 3]), v = fixed(s, 's3', [10, 3]);
-      wire(s, [w, c], [c, v], [add(s, 'iam', { pos: [10, 6] }), v]);
+      const b = lay(s, 'お客さん', { webui: { pos: [1, 4], tag: 'お客さん', locked: true }, s3: { pos: [12, 4], tag: '展示の写真', locked: true } }), c = fixed(s, 'cloudfront', [6, 4]);
+      wire(s, [b.webui, c], [c, b.s3], [add(s, 'iam', { pos: [9, 2] }), b.s3]);
     },
     solve: set('x10path', 'both', 'iam'),
     run(m) {
@@ -422,11 +530,12 @@ export const EXTRA = {
     cfg: {},
     shelf: ['lambda'],
     start(s) {
-      const w = fixed(s, 'webui', [2, 3], 'お客さん'), a = fixed(s, 'api', [6, 3]), d = fixed(s, 'dynamodb', [14, 3]), e = add(s, 'ec2', { pos: [10, 6], tag: '展示会用' });
+      const w = lay(s, 'お客さん', { webui: { pos: [1, 4], tag: 'お客さん', locked: true } }).webui, a = fixed(s, 'api', [5, 4]), d = fixed(s, 'dynamodb', [13, 4]), e = add(s, 'ec2', { pos: [9, 5], tag: '展示会用' });
+      add(s, 'lambda', { pos: [9, 2] });
       wire(s, [w, a], [a, e], [e, d]);
     },
     solve(s) {
-      const l = add(s, 'lambda', { pos: [10, 3] });
+      const l = one(s, 'lambda');
       remove(s, one(s, 'ec2').id);
       wire(s, [one(s, 'api'), l], [l, one(s, 'dynamodb')]);
     },
@@ -451,7 +560,7 @@ export const EXTRA = {
       ];
     },
     breaks: [
-      (s) => add(s, 'ec2', { pos: [10, 6], tag: '展示会用' }),
+      (s) => add(s, 'ec2', { pos: [13, 7], tag: '展示会用' }),
       (s) => all(s, 'lambda').forEach((l) => cut(s, one(s, 'api'), l)),
     ],
   },
@@ -463,12 +572,16 @@ export const EXTRA = {
     },
     shelf: ['s3', 'schedule', 'lambda', 'athena', 'ec2'],
     start(s) {
-      const hub = fixed(s, 'github', [2, 3]), ci = add(s, 'actions', { host: hub, locked: true }), v = fixed(s, 's3', [9, 3], '記事', { x12who: 'staff' }), c = fixed(s, 'cloudfront', [13, 3]);
-      wire(s, [hub, ci], [ci, v], [c, v]);
+      const b = lay(s, '読者', { s3: { pos: [15, 1], tag: '記事', locked: true, cfg: { x12who: 'staff' } } }), hub = fixed(s, 'github', [2, 1]), ci = add(s, 'actions', { host: hub, locked: true }), c = fixed(s, 'cloudfront', [3, 6]);
+      const t = add(s, 'schedule', { pos: [6, 4] }), l = add(s, 'lambda', { pos: [9, 4] }), q = add(s, 'athena', { pos: [12, 4] });
+      add(s, 's3', { pos: [15, 5], tag: '閲覧の記録' });
+      tie(s, b.webui, c);
+      wire(s, [hub, ci], [ci, b.s3], [c, b.s3], [t, l], [l, q], [q, b.s3]);
     },
     solve(s) {
-      const log = add(s, 's3', { pos: [13, 7], cfg: { x12who: 'staff' } }), t = add(s, 'schedule', { pos: [2, 8] }), l = add(s, 'lambda', { pos: [6, 8], cfg: { x12odd: 'split' } }), q = add(s, 'athena', { pos: [10, 8] });
-      wire(s, [one(s, 'cloudfront'), log], [t, l], [l, q], [q, log]);
+      const log = tagged(s, '閲覧の記録'), q = one(s, 'athena');
+      cut(s, q, tagged(s, '記事')); log.cfg.x12who = 'staff'; one(s, 'lambda').cfg.x12odd = 'split';
+      wire(s, [one(s, 'cloudfront'), log], [q, log]);
     },
     run(m) {
       const cf = m.part('cloudfront')[0], site = tagged(m.s, '記事'), t = m.part('schedule')[0], sink = to(m, cf, 's3', (x) => x.id !== site.id);
@@ -509,5 +622,21 @@ export const EXTRA = {
 
 // 応用編だけの設定を、部品の定義に足す。その注文でだけ見える
 for (const [o, x] of Object.entries(EXTRA)) {
+  const { run, start } = x;
+  // 上の座標は左上に詰めて書く。置くときに、机の中ほどへ寄せ、主題を基本システムのすぐ上まで下ろす
+  x.start = (s) => {
+    start(s);
+    const top = list(s).filter((i) => i.pos && !i.base);
+    for (const i of list(s)) if (i.pos && !i.tray && list(s).some((c) => c.host === i.id)) i.tray = [0, 1];
+    const ids = new Set(top.map((i) => i.id)), low = Math.max(...top.map((i) => i.pos[1] + sizeOf(i.part)), ...arrange(s).trays.filter((t) => ids.has(t.root)).map((t) => Math.ceil(t.y + t.h)));
+    for (const i of list(s)) if (i.pos) i.pos = [i.pos[0] + 4, i.pos[1] + 2 + (i.base ? 0 : 7 - low)];
+  };
+  x.run = (m) => {
+    const gap = hasBase(m.s) && routine(m);
+    const part = m.part.bind(m);
+    m.part = (...names) => part(...names).filter((i) => !i.base);   // 主題の試験は、基本システムの部品を数えない
+    const checks = run(m);
+    return gap ? [...checks, gap] : checks;
+  };
   for (const [part, cfg] of Object.entries(x.cfg)) (SPEC[part].cfg ||= []).push(...cfg.map((c) => ({ ...c, since: levelOf(o), until: levelOf(o) })));
 }

@@ -12,6 +12,7 @@ import { LOOKS, lineOf, wireOf } from './sim/wires.js';
 import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
 import { lost, putBack } from './sim/restore.js';
+import { baseBox, hasBase } from './sim/base.js';
 import { presetsFor, placePreset } from './sim/presets.js';
 import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } from './sim/scenes.js';
 
@@ -102,6 +103,8 @@ function goBack() {
   if (ui.selected && !S.inst[ui.selected]) deselect();
   keep(); render(); drawHistory();
 }
+// 机の部品がすべて入る所から始める。応用編は下まで使うので、下の帯の分をあける
+const seeAll = () => view.reveal([...view.L.pos.keys()], S.base ? { l: 0, r: 0, t: 14, b: 48 } : undefined);
 function enter() {
   stopPlay(); cancelModes(); closeResult();
   exp = null; undo = []; logAt = -1; result = null;
@@ -112,7 +115,7 @@ function enter() {
   if (!late()) ui.path = false;
   save(D); render(); drawHistory();
   recent = [];
-  view.reveal([...view.L.pos.keys()]);
+  seeAll();
   event(D.lab.on ? `比較 ${D.lab.variant}　${LAB_NAME[D.lab.variant]}` : ui.touch ? 'RUNで試験。部品を押すと、できることが横に出ます' : 'RUNを押すと、今の机のまま試験します');
 }
 
@@ -210,7 +213,7 @@ function decorate(L) {
     if (ui.lens !== 'request' || ui.carry || playing || (mini && ui.selected !== id && ui.linkFrom !== id)) continue;
     portsOf(i).forEach((kind) => {
       const linked = S.links.some((l) => l.from === id && l.kind === kind);
-      if (linked && ui.selected !== id && !(ui.linkFrom === id && ui.linkKind === kind)) return;
+      if ((linked || i.base) && ui.selected !== id && !(ui.linkFrom === id && ui.linkKind === kind)) return;
       const b = el('button', { type: 'button', className: `port ${kind}`, title: `${KINDS[kind].name}の線を引く`, 'aria-label': `${nameOf(i)}から${KINDS[kind].name}の線を引く`, 'aria-pressed': ui.linkFrom === id && ui.linkKind === kind });
       b.dataset.key = `${id}:${kind}`;
       portDrag(b, id, kind);
@@ -230,6 +233,8 @@ function decorate(L) {
     });
     put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
   };
+  const b0 = ui.fold ? null : baseBox(S, L);
+  if (b0) out.push({ at: [b0.x, b0.y], dx: 0, dy: 0, y: 0, el: el('span', { className: 'baseName', textContent: '基本システム（配線済み）' }) });
   for (const b of L.blocks) out.push({ at: [b.x, b.y, b.n], dx: 0, dy: 0, trim: 0, el: el('div', { className: `block${route && !b.ids.some((x) => route.parts.has(x)) ? ' dim' : ''}`, title: '長押しで中身の一覧' }, el('b', { textContent: blockName(b) }), el('p', { textContent: b.ids.map((x) => nameOf(S.inst[x])).join('・') })) });
   if (ui.lens === 'request') for (const w of L.bundles || []) out.push({ at: w.at, dx: 0, dy: 0, el: el('button', { type: 'button', className: 'chip mid bundle', textContent: `${w.ids.length}本`, title: '束ねた線の行き先を見る', onclick: () => bundleDialog(w.ids) }) });
   if (ui.fold) for (const t of L.trays) {
@@ -589,6 +594,7 @@ function drawInspector() {
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
+  if (i.base) body.push(el('p', { className: 'sub', textContent: '基本システムの部品です。配線は済んでいるので、変えなくても解けます。' }));
   const cfg = cfgAt(i.part, order);
   const set = (k, v) => { if (i.cfg[k] !== v) change((s) => { s.inst[i.id].cfg[k] = v; }); };
   if (cfg.length) body.push(el('h3', { textContent: '設定' }), el('div', { className: 'panel' }, cfg.map((c) => {
@@ -814,7 +820,7 @@ function ownDesk() {
   if (exp) endExp();
   change(() => { S = B.complete(B.clone(D.models[D.order])); });
   deselect(); view.forget(); ui.spots = null; render();
-  view.reveal([...view.L.pos.keys()]);
+  seeAll();
   event('自分の机に戻した');
 }
 function drawModel() {
@@ -1209,6 +1215,8 @@ async function boot() {
   PARTS = new Map(parts.map((p) => [p.id, p]));
   ORDERS = orders.orders; LAB = orders.lab;
   if (!PLAYABLE.includes(D.order)) D.order = '01';
+  // 基本システムが付く前の応用編の机は、新しい始まりに替える。納品の記録は残す
+  for (const o of PLAYABLE) if (o[0] === 'E' && (D.starts[o] || D.boards[o]) && !hasBase(D.starts[o] || D.boards[o])) { delete D.starts[o]; delete D.boards[o]; delete D.models[o]; delete D.places[o]; }
   // 解説ページの「机の上で組んで試す」から来たとき
   const asked = decodeURIComponent(location.hash.slice(1)), came = PLAYABLE.includes(asked);
   if (came) { D.lab.on = false; D.order = asked; ready(asked); history.replaceState(null, '', location.pathname + location.search); }

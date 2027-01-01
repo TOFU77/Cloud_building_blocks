@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { list, clone, link, add } from '../docs/js/sim/board.js';
+
+import { list, clone, link, add, remove } from '../docs/js/sim/board.js';
 import { plan, swap } from '../docs/js/sim/swap.js';
 import { lost, putBack } from '../docs/js/sim/restore.js';
 import { runOrder, PLAYABLE } from '../docs/js/sim/trials.js';
@@ -57,4 +58,21 @@ test('部品棚と用語集の並びに、どの部品も一度だけ出る', ()
 test('画面：リンクを作る a() を、同じ名前の変数で隠さない', () => {
   const src = readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8');
   for (const f of src.split(/\n(?=(?:async )?function )/)) if (/^\s+(?:const|let) a = /m.test(f.split(/\n}/)[0])) assert.doesNotMatch(f.split(/\n}/)[0], /(?<![\w.])a\('/, f.slice(0, 40));
+});
+
+test('応用編：始まりは素の組み方で不合格。基本システムは動いていて、切ると知らせ、そこだけ戻せる', () => {
+  for (const o of PLAYABLE.filter((x) => x[0] === 'E')) {
+    const base = startOf(o), good = example(o), fails = runOrder(o, base).checks.filter((c) => !c.ok);
+    assert.ok(base.base && fails.length, o);
+    assert.ok(!fails.some((c) => /ふだんの仕事/.test(c.label)), o);
+    for (const l of base.links.filter((x) => x.base)) {
+      const s = clone(good); s.links = s.links.filter((x) => x.id !== l.id);
+      const r = runOrder(o, s), edge = base.inst[l.to].part === 'cloudfront';   // 配信拠点への線は、基本システムの外
+      if (edge) continue;
+      assert.equal(r.pass, false, `${o} ${l.from} ${l.to}`);
+      assert.equal(lost(o, s, base)?.link.id, l.id, o);
+      assert.ok(runOrder(o, putBack(s, base, lost(o, s, base))).pass, o);
+    }
+    for (const i of list(base).filter((x) => x.base)) { const s = clone(good); assert.ok(remove(s, i.id), `${o} ${i.id}`); runOrder(o, s); }
+  }
 });

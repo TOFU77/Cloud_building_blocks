@@ -3,7 +3,7 @@
  "dataset": "cloud-building-blocks",
  "title": "システム構成の教材データ：回路と故障と試験結果",
  "description": "システム構成を学ぶ教材の課題36件について、構成例・別解・故障を入れた構成など164の回路を、部品と線の組として書き出し、試験の判定と記録を付けたデータです。故障の分類、症状、直し方も含みます。",
- "data_date": "2026-12-30",
+ "data_date": "2027-01-01",
  "data_date_note": "注文・部品・判定の内容を最後に変えた日",
  "creator": "福田徹",
  "homepage": "https://tofu77.github.io/Cloud_building_blocks/",
@@ -19,10 +19,10 @@
  "counts": {
   "orders": 36,
   "circuits": 164,
-  "nodes": 3356,
-  "edges": 2811,
+  "nodes": 3815,
+  "edges": 3131,
   "checks": 479,
-  "events": 1413,
+  "events": 1539,
   "faults": 72,
   "parts": 79,
   "settings": 207,
@@ -43,7 +43,7 @@
    "encoding": "UTF-8",
    "records": 36,
    "bytes": 36045,
-   "sha256": "96b47b0ab8805b3e7818d73cc21c9a7e83f07abaeac0eef58d39cd9747d89b73",
+   "sha256": "9778e6d1d67d9a05b1877a47881d1d89d83f42e5df2212c8155c99cb48876137",
    "description": "注文"
   },
   {
@@ -64,8 +64,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 164,
-   "bytes": 24999,
-   "sha256": "2d81614a55229f9aecc2ee6d6e3c3485aa2114e375f1b9f5e79bff2989fa8e90",
+   "bytes": 25061,
+   "sha256": "bcc3cde038078fe177affb01baf8a47bef4babb932b5de36b4e087b2b357ac04",
    "description": "回路"
   },
   {
@@ -75,8 +75,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 164,
-   "bytes": 5954,
-   "sha256": "230047ede36603213cf22152bb5eab612ec97392b3398859ee0d7365b3c10ec8",
+   "bytes": 6016,
+   "sha256": "1089834370acd98ffe5ad1dcd51c230bfd27b842759867e4642903f335c88891",
    "description": "回路"
   },
   {
@@ -85,9 +85,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/nodes.json",
    "media_type": "application/json",
    "encoding": "UTF-8",
-   "records": 3356,
-   "bytes": 602785,
-   "sha256": "5e8e0d06ff080bc8031fd4f04f5c1fda7ee6d9a73685f5bba92cddedc96f4157",
+   "records": 3815,
+   "bytes": 679231,
+   "sha256": "677c04a875b72f22ed78ac0251ccaa44db463b3246c46f6264220008e5e60ace",
    "description": "回路の部品"
   },
   {
@@ -96,9 +96,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/nodes.csv",
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
-   "records": 3356,
-   "bytes": 178746,
-   "sha256": "67c1c34fa31bf99aefa66a6e71edef27d375e3f39e2c6d455fdc9ac41b05a592",
+   "records": 3815,
+   "bytes": 197297,
+   "sha256": "4443f3a1d93be7173b99043b9c154d1f12e2ed559c5196fe35039437d2e45980",
    "description": "回路の部品"
   },
   {
@@ -107,9 +107,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/edges.json",
    "media_type": "application/json",
    "encoding": "UTF-8",
-   "records": 2811,
-   "bytes": 604057,
-   "sha256": "2b51e7cb20bde0202558a90146173fce7f395fee0889f6ba61b30ee3a324b125",
+   "records": 3131,
+   "bytes": 673733,
+   "sha256": "66954f4787a4e3b26f28cd15cb96a5fc19acc8c27bbf717369ae290bdd4b4c09",
    "description": "回路の線"
   },
   {
@@ -118,9 +118,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/edges.csv",
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
-   "records": 2811,
-   "bytes": 190513,
-   "sha256": "49d38c813c7a91171a30f7a0d654a3f7d9056c558a9e0bb3369d4d95ba218023",
+   "records": 3131,
+   "bytes": 213149,
+   "sha256": "84db26eba78efcf8afa1d0bcbcaf0a2aed6135ec19eaca613626ba2239b2763d",
    "description": "回路の線"
   },
   {
@@ -130,8 +130,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 479,
-   "bytes": 127612,
-   "sha256": "d56ed5705c607d3cd7b83cca569713367e7b547c9a9a34b6104c210385b88281",
+   "bytes": 128225,
+   "sha256": "009bdce53bc1937db795ea00c01a0631fc117e6c22f713f71f0116fcae47e408",
    "description": "試験の判定"
   },
   {
@@ -141,8 +141,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 479,
-   "bytes": 61675,
-   "sha256": "4dc7075b30f769286475ae5e3607ed91e2e3a996e164d81de64fb63dd1228e09",
+   "bytes": 62240,
+   "sha256": "b2e1f515e3c9c6e4ba2cdb30d1682344897f63259613589d8f12415c785763f6",
    "description": "試験の判定"
   },
   {
@@ -151,9 +151,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/events.json",
    "media_type": "application/json",
    "encoding": "UTF-8",
-   "records": 1413,
-   "bytes": 260406,
-   "sha256": "9cdb937317e9de7294cf14b9e405518d303ee53d57fff651fefcf7476ddc3262",
+   "records": 1539,
+   "bytes": 285074,
+   "sha256": "867ee37d0627e6b71fa48ead0fa9aed74d983e21186b9aeb6db939c27b711f80",
    "description": "試験の記録"
   },
   {
@@ -162,9 +162,9 @@
    "url": "https://tofu77.github.io/Cloud_building_blocks/open-data/events.csv",
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
-   "records": 1413,
-   "bytes": 104215,
-   "sha256": "e4872510824d7e57089da5f6f94fe73e4721f53da0ddbe56fa656f889d25b5a1",
+   "records": 1539,
+   "bytes": 114758,
+   "sha256": "d6fd8aff616243c6fe34d6f516b0cfdfd569f4cc58c4aaea54db03b6838cac5c",
    "description": "試験の記録"
   },
   {
@@ -175,7 +175,7 @@
    "encoding": "UTF-8",
    "records": 72,
    "bytes": 19669,
-   "sha256": "68e492af2a9f4de5443ac62e47a8f471c1eaafe1abce8873d57a44ed815e0285",
+   "sha256": "28934a8e276198c233aa5d33b7202197d342a6dbf572941309b378b1c8d55b43",
    "description": "故障"
   },
   {
@@ -197,7 +197,7 @@
    "encoding": "UTF-8",
    "records": 79,
    "bytes": 30120,
-   "sha256": "dc3f2eca761cfabfbb5b19716fb54fc6baddf1dbea8de058f09dd90a5c148a71",
+   "sha256": "9e1fa462dc1a83c70d9410c5ad73ac8067560ed326ce41d2ace4540a48e1b9df",
    "description": "部品"
   },
   {
@@ -219,7 +219,7 @@
    "encoding": "UTF-8",
    "records": 207,
    "bytes": 40210,
-   "sha256": "7a90005ce606cda29ebdd876e80ee074b55857de7ef6559e0dcb05e15e65a0ce",
+   "sha256": "56996f6643820d356f4d5e7db08c051bec5eac404610c56d2d2273df5a048834",
    "description": "部品の設定"
   },
   {
@@ -241,7 +241,7 @@
    "encoding": "UTF-8",
    "records": 12,
    "bytes": 2741,
-   "sha256": "d35788bdb841113a3cec089c4cd5266658e44b04bfc228b19150e37ac1389219",
+   "sha256": "5fbb92091f3e0af13befdfa4df461f32bed2ca14b7115bef0b9db79bb10a9a9c",
    "description": "移行の費用と性能"
   },
   {

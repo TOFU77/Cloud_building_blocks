@@ -41,6 +41,7 @@
 <section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
 <p>番号を言うと、その1件をすぐ返す記録棚です。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。窓口のAPI Gatewayが、DynamoDBに直接頼んでいます。券を確かめる部品が、間にありません。</li><li>この照会の道は、基本システムの受付と並ぶ、もう一つの入口です。受付の台帳とは別の記録棚を使います。</li></ul>
 <h2>店主に引き渡せる条件</h2><ul><li>正しい状態を1件返す</li><li>無効券への情報開示0件</li><li>計算費5点以内</li></ul><p>試験：有効な照会券1枚と無効な券1枚、月1万回相当</p>
 <h2>よくある誤りと直し方</h2><h3>券を検証しない</h3><dl><dt>症状</dt><dd>無効券で表示</dd><dt>確かめ方</dt><dd>拒否試験</dd><dt>直し方</dt><dd>照会前に検証</dd></dl><h3>常設機を追加</h3><dl><dt>症状</dt><dd>102点</dd><dt>確かめ方</dt><dd>稼働明細</dd><dt>直し方</dt><dd>不要な常設機を外す</dd></dl>
 <details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>API GatewayからLambdaで券を検証しDynamoDBをキー検索。計算費2点</dd><dt>別解</dt><dd>同じ関数で小規模な非公開の番号別オブジェクトを参照</dd></dl></details>

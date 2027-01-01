@@ -41,6 +41,7 @@
 <section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
 <p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。Schedulerが、お客さんの相手をしている受付を起こし、売上の表もついでに作らせています。</li><li>Lambdaに任せると、受付の仕事とは別の道で、台帳を読んで保管庫に表を置けます。</li></ul>
 <h2>事務局長に引き渡せる条件</h2><ul><li>前日分だけ抽出</li><li>店番号で結合</li><li>日別ファイル1点</li></ul><p>試験：日本時間の午前6時に同じ日を2回実行</p>
 <h2>よくある誤りと直し方</h2><h3>UTCで抽出</h3><dl><dt>症状</dt><dd>深夜の行がずれる</dd><dt>確かめ方</dt><dd>日境界</dd><dt>直し方</dt><dd>日本時間に統一</dd></dl><h3>実行ごとに追記</h3><dl><dt>症状</dt><dd>二重集計</dd><dt>確かめ方</dt><dd>日別行数</dd><dt>直し方</dt><dd>再計算して置換</dd></dl>
 <details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>SchedulerからLambdaを起動しRDSで店番号結合、前日名でS3保存</dd><dt>別解</dt><dd>独立機のcronからSQLを実行し同じ日別ファイルに置換</dd></dl></details>
