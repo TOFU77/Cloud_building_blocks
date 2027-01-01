@@ -62,6 +62,18 @@ function middle(pts) {
   return [0, 1].map((k) => pts[i][k] + (pts[i + 1][k] - pts[i][k]) * f);
 }
 
+// 部品の絵をくっきり縮める。ふつうの縮め方は、先に作った小さな絵を混ぜるのでぼやける。
+// 一段細かい絵を、1ピクセルの中の4か所で読んで平均し、輪郭を少しだけ立てる
+function crisp(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
+    vec2 px = dFdx(vMapUv), py = dFdy(vMapUv);
+    vec3 fine = 0.25 * (texture2D(map, vMapUv + 0.125 * px + 0.375 * py, -1.0).rgb + texture2D(map, vMapUv - 0.125 * px - 0.375 * py, -1.0).rgb
+      + texture2D(map, vMapUv + 0.375 * px - 0.125 * py, -1.0).rgb + texture2D(map, vMapUv - 0.375 * px + 0.125 * py, -1.0).rgb);
+    vec3 soft = texture2D(map, vMapUv, 0.5).rgb;
+    float shrink = clamp(log2(max(length(px), length(py)) * float(textureSize(map, 0).x)), 0.0, 1.0);   // 等倍より大きく見せるときは、立てない
+    diffuseColor.rgb *= clamp(fine + SHARP * shrink * (fine - soft), 0.0, 1.0);`.replace('SHARP', '0.3'));
+}
+
 export class BoardView {
   constructor(host, hooks) {
     this.host = host;
@@ -135,7 +147,7 @@ export class BoardView {
     const sh = new T.Mesh(geo.shadow, MAT.shadow); sh.position.set(0.05, 0.03, 0.12); sh.name = 'shadow';
     const rim = new T.Mesh(geo.rim, flat(COLOR.yellow)); rim.name = 'rim'; rim.visible = false; rim.position.y = 0.05;
     const body = new T.Mesh(geo.body, [MAT.top, MAT.side]);
-    const face = new T.Mesh(GEO.face, new T.MeshBasicMaterial({ map: this.map(part) }));
+    const face = new T.Mesh(GEO.face, new T.MeshBasicMaterial({ map: this.map(part) })); face.material.onBeforeCompile = crisp;
     face.position.y = THICK + 0.01; face.name = 'face';
     g.add(sh, rim, body, face);
     if (big > 1) { const plate = new T.Mesh(geo.plate, MAT.plate); plate.position.y = THICK + 0.004; const card = new T.Mesh(GEO.card, MAT.top); card.position.y = THICK + 0.007; g.add(plate, card); }
