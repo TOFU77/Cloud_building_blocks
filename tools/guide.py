@@ -28,6 +28,11 @@ TITLE = {
 }
 CHAPTER = [("基礎編", "ソフトウェアが、どんな仕事に分かれているかをつかみます。店の中の機械で写真を見せるところから、自動更新まで進みます。", r"\d"), ("移行編", "その仕事をだれに任せ、代わりに何を支払うかを考えます。店の機械の役目を、一つずつAWSへ移します。", "M"), ("応用編", "覚えたしくみを、別の依頼主の困りごとに当てはめます。依頼主も机も、一問ごとに変わります。", "E")]
 
+# 解説の末尾に添える、同じ作者の作品の紹介。解説（題と一段落）と、作者からのお知らせを分けて書く。置くのは EX10 だけ
+MORE = {"EX10": ("要約まで社内で済ませるなら", "この注文のLocal LLMは、型番を消す係でした。性能の足りる機械があれば、要約まで社内のAIに任せ、文章を外へ送らない方法もあります。",
+                 "作者からのお知らせ：AIを動かすパソコンを、お客さんの予算と用途に合わせて組む店の経営ゲーム「{0}」も作りました。Steamにあります（有料、無料体験版あり。OLC Salon Lab名義）。",
+                 "Minimal AI Build Shop 24-26", "https://store.steampowered.com/app/5466130?utm_source=cloudblocks&utm_campaign=ex10&utm_content=")}
+
 
 def load(name):
     return json.loads((ROOT / "docs/data" / f"{name}.json").read_text("utf8"))
@@ -154,6 +159,9 @@ def build_in(lang, docs, base, W):
         b.append(f"<h2>{e_('よくある誤りと直し方')}</h2>" + "".join(f'<h3>{e_(f["wrong"])}</h3><dl><dt>{e_("症状")}</dt><dd>{e_(f["symptom"])}</dd><dt>{e_("確かめ方")}</dt><dd>{e_(f["probe"])}</dd><dt>{e_("直し方")}</dt><dd>{e_(f["fix"])}</dd></dl>' for f in a["failures"]))
         b.append(f'<details><summary>{e_("構成例と別解を見る")}</summary><dl><dt>{e_("構成例")}</dt><dd>{e_(a["solution"])}</dd><dt>{e_("別解")}</dt><dd>{e_(a["alternative"])}</dd></dl></details>')
         b.append(f'<h2>{e_("この教材から、あなたへの問い")}</h2>{p_(o["reflection"])}')
+        if n in MORE:
+            head, text, news, name, to = MORE[n]
+            b.append(f'<h2>{e_(head)}</h2>{p_(text)}<p class="news">{t_(news, f'<a href="{esc(to + lang)}" rel="noopener">{e_(name)}</a>')}</p>')
         near = [(w, orders[j]["id"]) for w, j in (("前の解説", k - 1), ("次の解説", k + 1)) if 0 <= j < len(orders)]
         b.append(f'<nav class="near" aria-label="{e_("前後の解説")}">' + "".join(f'<a href="../{j.lower()}/"><small>{e_(w)}</small>{esc(TT[j])}</a>' for w, j in near) + "</nav>")
         page(f"{G}{n.lower()}/", t, about, "\n".join(b), [(t_("解説の一覧"), G)])
