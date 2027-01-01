@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { list, clone, link, add } from '../docs/js/sim/board.js';
 import { plan, swap } from '../docs/js/sim/swap.js';
 import { lost, putBack } from '../docs/js/sim/restore.js';
@@ -51,4 +52,9 @@ test('机に出る部品には、正式名称と一言の役目がある', () =>
 test('部品棚と用語集の並びに、どの部品も一度だけ出る', () => {
   const all = SHELVES.flatMap((x) => x.parts);
   assert.deepEqual([...all].sort(), Object.keys(NAMES).sort());
+});
+
+test('画面：リンクを作る a() を、同じ名前の変数で隠さない', () => {
+  const src = readFileSync(new URL('../docs/js/main.js', import.meta.url), 'utf8');
+  for (const f of src.split(/\n(?=(?:async )?function )/)) if (/^\s+(?:const|let) a = /m.test(f.split(/\n}/)[0])) assert.doesNotMatch(f.split(/\n}/)[0], /(?<![\w.])a\('/, f.slice(0, 40));
 });

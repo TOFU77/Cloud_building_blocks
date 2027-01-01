@@ -945,14 +945,14 @@ function deliver() {
 async function afterDelivery() {
   const o = orderOf(D.order), next = PLAYABLE[PLAYABLE.indexOf(D.order) + 1];
   try { ANSWERS ||= (await json('answers')).answers; } catch { ANSWERS = null; }
-  const a = ANSWERS?.find((x) => x.id === o.id);
+  const ans = ANSWERS?.find((x) => x.id === o.id);
   dialog(
     el('h2', { textContent: `「${o.title}」を納品した` }),
     el('div', { className: 'ask' }, el('h3', { textContent: 'この教材から、あなたへの問い' }), el('p', { textContent: o.reflection })),
     ...(faq(o, 'この注文で迷いやすいところ') || []),
-    a && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: a.solution }), el('dt', { textContent: /^\d|M05|M07|M12/.test(o.id) ? '別解' : '別解（考え方の紹介。この机の試験では試せません）' }), el('dd', { textContent: a.alternative }))),
-    a && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
-    a && el('div', { className: 'keys' }, a.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
+    ans && el('details', {}, el('summary', { textContent: '構成例と別解を見る' }), el('dl', { className: 'answer' }, el('dt', { textContent: '構成例' }), el('dd', { textContent: ans.solution }), el('dt', { textContent: /^\d|M05|M07|M12/.test(o.id) ? '別解' : '別解（考え方の紹介。この机の試験では試せません）' }), el('dd', { textContent: ans.alternative }))),
+    ans && el('h3', { textContent: 'わざと壊して、症状を見る（納品した机は残ります）' }),
+    ans && el('div', { className: 'keys' }, ans.failures.map((f, i) => push(f.wrong, 'play', () => startExp(i, f)))),
     el('div', { className: 'row' }, next
       ? btn(`次の注文 ${next} へ`, () => { shut(); goOrder(next); }, 'go')
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
