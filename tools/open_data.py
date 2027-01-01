@@ -33,10 +33,10 @@ def tables(X):
     nodes = lambda c: {n["id"]: n for n in c["nodes"]}
     return [
         {"name": "orders", "title": "注文", "about": "一件が一つの課題。教材の利用者は、依頼の手紙を読み、部品と線で仕組みを組んで試験に合格させる。",
-         "fields": [("order_id", "注文番号。01〜12は基礎編、M01〜M12は移行編、EX01〜EX18は応用編"), ("chapter", "章"), ("title", "題名"), ("client", "依頼主"), ("sender", "手紙の差出人"),
+         "fields": [("order_id", "注文番号。01〜12は基礎編、M01〜M12は移行編、EX01〜EX18は応用編"), ("chapter", "章"), ("section", "応用編の中の目的別の節。ほかの章は値なし"), ("title", "題名"), ("client", "依頼主"), ("sender", "手紙の差出人"),
                     ("message", "依頼の手紙"), ("previous_order_id", "机を引き継ぐ前の注文。独立した注文は値なし"), ("introduced_part_ids", "この注文で初めて扱う部品。応用編は値なし"),
                     ("trial", "行う試験の要約"), ("criteria", "合格条件"), ("reflection", "合格のあとに投げかける問い"), ("reference_text", "構成例の説明"), ("alternative_text", "別解の説明。試験できる別解があるとは限らない")],
-         "rows": [{"order_id": o["id"], "chapter": CHAPTER.get(o["chapter"], o["chapter"]), "title": o["title"], "client": o["client"], "sender": o["sender"], "message": o["message"],
+         "rows": [{"order_id": o["id"], "chapter": CHAPTER.get(o["chapter"], o["chapter"]), "section": o.get("section"), "title": o["title"], "client": o["client"], "sender": o["sender"], "message": o["message"],
                    "previous_order_id": o.get("previous"), "introduced_part_ids": o.get("introduced") or None, "trial": o["trial"], "criteria": o["criteria"], "reflection": o["reflection"],
                    "reference_text": ans[o["id"]]["solution"], "alternative_text": ans[o["id"]]["alternative"]} for o in orders["orders"]]},
         {"name": "circuits", "title": "回路", "about": "一件が一つの構成。部品は nodes、線は edges にあり、circuit_id でつなぐ。同じ注文の構成例と故障入りを比べると、故障の箇所が差分として取り出せる。",

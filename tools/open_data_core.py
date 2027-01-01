@@ -13,7 +13,7 @@ import io
 import json
 from pathlib import Path
 
-FORMAT_VERSION = "1.0"
+FORMAT_VERSION = "1.1"
 # ---- 書き換える ----
 AUTHOR = "福田徹"
 LICENSE_NAME = "CC BY-NC 4.0"

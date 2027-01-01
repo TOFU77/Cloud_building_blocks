@@ -179,7 +179,7 @@ const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
 // 1マスの部品の縁に合わせた位置を、大きな部品の縁へずらす
 const atEdge = (part, at) => at.map((v) => v + (Math.sign(v) * (sizeOf(part) - 1)) / 2);
 function portsOf(i) {
-  if (i.part === 's3' && (D.order !== 'EX03' || D.lab.on)) return [];   // 保管庫が自分から知らせるのは、この注文だけ
+  if (i.part === 's3' && (D.order !== 'EX06' || D.lab.on)) return [];   // 保管庫が自分から知らせるのは、この注文だけ
   if (D.order[0] === 'E' && !D.lab.on) return (spec(i.part).out || []).filter((k) => k === 'request');
   // 配信ソフトが別のソフトへ転送するのは、注文04から
   if (['nginx', 'apache'].includes(i.part) && (D.lab.on || D.order < '04')) return ['data'];
@@ -1034,6 +1034,7 @@ function orderDialog() {
   const o = orderOf(D.order);
   dialog(
     el('h2', { textContent: `注文${o.id}　${o.title}` }),
+    o.section && el('p', { className: 'sub', textContent: o.section }),
     letter(o.message, o.client, o.sender),
     o.premise && el('h3', { textContent: '出題者からの補足' }), o.premise && el('ul', { className: 'premise' }, o.premise.map((t) => el('li', { textContent: t }))),
     lineGuide(o.id),
@@ -1063,7 +1064,7 @@ function orderList() {
       shut();
       ready(o.id);
       goOrder(o.id);
-    } }, `${o.id}　${o.title}`, el('span', { textContent: state }));
+    } }, el('span', {}, `${o.id}　${o.title}`, o.section && el('small', { textContent: o.section })), el('span', { textContent: state }));
   };
   const lab = [el('button', { type: 'button', 'aria-current': D.lab.on, onclick: () => { shut(); goLab(D.lab.variant); } }, '写真配信の比較', el('span', { textContent: '別枠の実験' }))];
   const chapters = [...new Set(ORDERS.map((o) => o.chapter))];

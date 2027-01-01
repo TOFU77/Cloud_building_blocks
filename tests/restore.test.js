@@ -79,7 +79,7 @@ test('応用編：始まりは素の組み方で不合格。基本システム�
 });
 
 test('建物と部屋：設定を変えると部品が枠へ移り、部品を動かすと設定が変わる', () => {
-  for (const o of ['EX13', 'EX15']) for (const s of [startOf(o), example(o)]) {
+  for (const o of ['EX13', 'EX14']) for (const s of [startOf(o), example(o)]) {
     const { key, areas } = s.zones, inside = (i) => areas.find((a) => i.pos[0] >= a.x && i.pos[1] >= a.y && i.pos[0] + 1 <= a.x + a.w && i.pos[1] + 1 <= a.y + a.h)?.v;
     for (const i of list(s)) if (ruled(s, i)) assert.equal(inside(i), i.cfg[key], `${o} ${i.id}`);
     for (const id of list(s).filter((i) => ruled(s, i)).map((i) => i.id)) {

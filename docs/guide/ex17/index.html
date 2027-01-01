@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>CognitoとIAMの違い：認証と認可｜Cloud building blocks</title>
-<meta name="description" content="神社前の写真室の受付係から届く注文「家族だけの写真帳」を題材に、Cognito（本人だと確かめて、入場券を渡す係）、EC2（店の外に借りる機械）、S3（ファイルを丸ごと預ける保管庫）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<title>EC2からLambdaへ：使わない月の費用｜Cloud building blocks</title>
+<meta name="description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex17/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Cloud building blocks">
-<meta property="og:title" content="CognitoとIAMの違い：認証と認可">
-<meta property="og:description" content="神社前の写真室の受付係から届く注文「家族だけの写真帳」を題材に、Cognito（本人だと確かめて、入場券を渡す係）、EC2（店の外に借りる機械）、S3（ファイルを丸ごと預ける保管庫）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:title" content="EC2からLambdaへ：使わない月の費用">
+<meta property="og:description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex17/">
 <meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -19,32 +19,34 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../guide/guide.css">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "CognitoとIAMの違い：認証と認可", "description": "神社前の写真室の受付係から届く注文「家族だけの写真帳」を題材に、Cognito（本人だと確かめて、入場券を渡す係）、EC2（店の外に借りる機械）、S3（ファイルを丸ごと預ける保管庫）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex17/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "CognitoとIAMの違い：認証と認可", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex17/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "EC2からLambdaへ：使わない月の費用", "description": "修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex17/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "EC2からLambdaへ：使わない月の費用", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex17/"}]}]</script>
 </head>
 <body>
 <header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
-<h1>CognitoとIAMの違い：認証と認可</h1>
-<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX17「家族だけの写真帳」です。</p>
+<h1>EC2からLambdaへ：使わない月の費用</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX17「静かな月の請求書」です。</p>
 <p><a class="go" href="../../#EX17">この注文を、机の上で組んで試す</a></p>
-<h2>届いた手紙</h2><blockquote><p>七五三の写真を、ご家族だけが見られるようにしてください。隣のご家族の写真は、ログインしたお客さんにも見せられません。この前は、お客さんが番号を一つ変えたら、よその写真が開いたそうです。</p><footer>神社前の写真室　受付係より</footer></blockquote>
-<h2>この注文で覚える部品</h2><section class="part" id="cognito"><img src="../../assets/faces/cognito.webp" alt="Cognitoの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>Cognito</h3><p class="full" lang="en">Amazon Cognito</p><p class="gloss">本人だと確かめて、入場券を渡す係</p>
-<p>利用者が本人かどうかを確かめ、期限の付いた入場券を渡します。どの写真を見せてよいかは、受付が決めます。</p><p class="sub">コグニートと読みます。</p></div></section>
-<section class="part" id="ec2"><img src="../../assets/faces/ec2.webp" alt="EC2の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>EC2</h3><p class="full" lang="en">Amazon Elastic Compute Cloud</p><p class="gloss">店の外に借りる機械</p>
-<p>店の外にある機械を、時間で借りたものです。中のLinuxやソフトの世話は、借りた人がします。</p><p class="sub">Cが二つ続くので、EC2と呼びます。Elasticは、必要に応じて増減できるという意味です。</p></div></section>
-<section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
-<p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p></div></section>
-<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。写真は見られますが、だれが見ているのかを、どの部品も確かめていません。Cognitoは、まだどこにもつながっていません。</li><li>入場券は、ログインした人に渡される、期限の付いた証明です。実際の名前はトークンです。Cognitoの署名が付いているので、受付は偽物を見分けられます。</li></ul>
-<h2>迷いやすいところ</h2><h3>三つの「確かめる」の分担</h3><p>Cognitoは、来た人が本人かどうかを確かめます。これを認証と呼びます。</p><p>受付のプログラムは、その人に、その写真を見せてよいかを確かめます。これを認可と呼びます。だれの写真かを知っているのは、写真の台帳を持つ受付です。</p><p>IAMは、受付のプログラムが保管庫を開けてよいかを決めます。お客さん一人ひとりではなく、AWSの部品や、店で働く人の許可を扱います。</p>
-<h2>受付係に引き渡せる条件</h2><ul><li>本人の閲覧成功</li><li>入場券のない人の閲覧0件</li><li>隣の家族の写真の閲覧0件</li></ul><p>試験：佐藤さんが自分の家族の写真を開く。入場券のない人が、受付と保管庫の両方から開こうとする。最後に、佐藤さんがURLの番号を隣の鈴木さんの番号に書き換える</p>
-<h2>よくある誤りと直し方</h2><h3>入場券が本物かどうかだけを確かめる</h3><dl><dt>症状</dt><dd>番号を書き換えると、隣の家族の写真が見える</dd><dt>確かめ方</dt><dd>受付が、写真の持ち主を見ているか確かめる</dd><dt>直し方</dt><dd>入場券の本人と、写真の持ち主を比べる</dd></dl><h3>保管庫の写真を、だれにでも直接渡す</h3><dl><dt>症状</dt><dd>受付を通らずに、写真を開ける</dd><dt>確かめ方</dt><dd>保管庫の住所を直接開く</dd><dt>直し方</dt><dd>受付だけに渡す</dd></dl>
-<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>Cognitoが本人だと確かめて入場券を渡す。受付は、入場券が本物か、その家族の写真かを確かめてから渡す。保管庫は、受付だけに渡す</dd><dt>別解</dt><dd>ALBがCognitoに本人確認を頼み、だれが来たかを受付に伝える。その家族の写真かどうかは、同じように受付が確かめる</dd></dl></details>
-<h2>この教材から、あなたへの問い</h2><p>佐藤さんは、本人だと確かめてあります。それでも、受付がもう一つ確かめるのは、何のためですか。</p>
-<nav class="near" aria-label="前後の解説"><a href="../ex16/"><small>前の解説</small>IAMの最小権限とは：合鍵でできることを絞る</a><a href="../ex18/"><small>次の解説</small>EC2を止めても請求が続く理由とAWS Budgets</a></nav>
+<h2>届いた手紙</h2><blockquote><p>展示会のために私が借りた照会用の機械が、今も昼夜動いています。今月、お客さんからの照会は一万回しかありません。お客さんの使い方は変えずに、私が払う計算費を半分以下にできますか。</p><footer>修理工房　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
+<p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
+<section class="part" id="api"><img src="../../assets/faces/api.webp" alt="API Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
+<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p></div></section>
+<section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
+<p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p></div></section>
+<section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
+<p>番号を言うと、その1件をすぐ返す記録棚です。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。展示会のために借りたEC2が、照会のない夜も動いています。</li><li>計算費に数えるのは、照会のための部品だけです。基本システムのEC2は、店の受付の機械なので数えません。</li></ul>
+<h2>店主に引き渡せる条件</h2><ul><li>照会結果を維持</li><li>通常月の計算費50点以下</li><li>繁忙月の比較結果を表示</li></ul><p>試験：既設EC2を含めて月1万回、改修後に月80万回も比較</p>
+<h2>よくある誤りと直し方</h2><h3>旧機を残す</h3><dl><dt>症状</dt><dd>通常102点</dd><dt>確かめ方</dt><dd>固定費</dd><dt>直し方</dt><dd>切替後に停止解約</dd></dl><h3>受付先が旧機</h3><dl><dt>症状</dt><dd>移行後に照会失敗</dd><dt>確かめ方</dt><dd>呼出先</dd><dt>直し方</dt><dd>新処理へ変更</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点</dd><dt>別解</dt><dd>通常月は従量、繁忙月は既設相当の100点の常設枠に切替</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>お客さんの照会が増える繁忙月にも、あなたは工房の店主に同じ構成を勧めますか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex16/"><small>前の解説</small>CognitoとIAMの違い：認証と認可</a><a href="../ex18/"><small>次の解説</small>EC2を止めても請求が続く理由とAWS Budgets</a></nav>
 </main>
 <footer>
 <p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>

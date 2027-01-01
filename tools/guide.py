@@ -18,11 +18,12 @@ TITLE = {
     "M01": "EC2・EBS・VPC・Security Groupの役割", "M02": "Route 53での切り替えとポート番号", "M03": "EBSとS3の違い：写真を保管庫へ移す", "M04": "CloudFrontとACM：写真の配信と証明書",
     "M05": "RDSへの移行：データベースの引っ越しと復元", "M06": "ElastiCache：受付を二台に増やす準備", "M07": "SQSへの移行：キューの引き継ぎ", "M08": "Lambdaとは：並べて動かす小さな処理",
     "M09": "EventBridge SchedulerとLambda：cronからの移行", "M10": "CloudWatchとPrometheusの違い：店の外からの監視", "M11": "ECR・ECS・Fargate・ALBの違いと分担", "M12": "オンプレミスからAWSへの移行の仕上げ",
-    "EX01": "S3とCloudFrontで非公開の写真を配信する", "EX02": "GitHub ActionsでS3のサイトを自動公開する", "EX03": "S3に届いた写真だけをLambdaで縮小する", "EX04": "API Gateway・Lambda・DynamoDBの組み合わせ",
-    "EX05": "SchedulerとLambdaでRDSを毎朝集計する", "EX06": "一斉アクセスをSQSで受け止める", "EX07": "社内の文章を外に出さずにBedrockを使う", "EX08": "BedrockとほかのAI APIを並べて呼ぶ",
-    "EX09": "FargateとECSで夜間だけ処理する", "EX10": "S3の画像が403になる原因：OACとパス", "EX11": "EC2からLambdaへ：使わない月の費用", "EX12": "CloudFrontのログをAthenaで集計する",
-    "EX13": "マルチAZとは：片方のデータセンターが止まっても続ける", "EX14": "Auto Scalingとは：混む時間だけEC2を増やす", "EX15": "パブリックサブネットとプライベートサブネット、NAT Gatewayの役割",
-    "EX16": "IAMの最小権限とは：合鍵でできることを絞る", "EX17": "CognitoとIAMの違い：認証と認可", "EX18": "EC2を止めても請求が続く理由とAWS Budgets",
+    "EX01": "S3とCloudFrontで非公開の写真を配信する", "EX02": "S3の画像が403になる原因：OACとパス", "EX03": "GitHub ActionsでS3のサイトを自動公開する",
+    "EX04": "CloudFrontのログをAthenaで集計する", "EX05": "API Gateway・Lambda・DynamoDBの組み合わせ", "EX06": "S3に届いた写真だけをLambdaで縮小する",
+    "EX07": "一斉アクセスをSQSで受け止める", "EX08": "SchedulerとLambdaでRDSを毎朝集計する", "EX09": "FargateとECSで夜間だけ処理する",
+    "EX10": "社内の文章を外に出さずにBedrockを使う", "EX11": "BedrockとほかのAI APIを並べて呼ぶ", "EX12": "Auto Scalingとは：混む時間だけEC2を増やす",
+    "EX13": "マルチAZとは：片方のデータセンターが止まっても続ける", "EX14": "パブリックサブネットとプライベートサブネット、NAT Gatewayの役割", "EX15": "IAMの最小権限とは：合鍵でできることを絞る",
+    "EX16": "CognitoとIAMの違い：認証と認可", "EX17": "EC2からLambdaへ：使わない月の費用", "EX18": "EC2を止めても請求が続く理由とAWS Budgets",
 }
 CHAPTER = [("基礎編", "ソフトウェアが、どんな仕事に分かれているかをつかみます。店の中の機械で写真を見せるところから、自動更新まで進みます。", r"\d"), ("移行編", "その仕事をだれに任せ、代わりに何を支払うかを考えます。店の機械の役目を、一つずつAWSへ移します。", "M"), ("応用編", "覚えたしくみを、別の依頼主の困りごとに当てはめます。依頼主も机も、一問ごとに変わります。", "E")]
 
@@ -148,7 +149,7 @@ def build(docs, base):
          + shelves, [("解説の一覧", "guide/")])
 
     lists = "".join(f'<h2>{esc(c)}</h2>{p_(d)}<ol class="orders">' + "".join(
-        f'<li><a href="{o["id"].lower()}/">{esc(TITLE[o["id"]])}</a><small>{esc(label(o))}' + (f'　迷いやすいところ：{esc("、".join(x["about"] for x in o["faq"]))}' if o.get("faq") else "") + "</small></li>"
+        f'<li><a href="{o["id"].lower()}/">{esc(TITLE[o["id"]])}</a><small>{esc(label(o))}' + (f'　{esc(o["section"])}' if o.get("section") else "") + (f'　迷いやすいところ：{esc("、".join(x["about"] for x in o["faq"]))}' if o.get("faq") else "") + "</small></li>"
         for o in orders if re.match(r, o["id"])) + "</ol>" for c, d, r in CHAPTER)
     page("guide/", "AWSとサーバーのしくみ入門：絵と注文で学ぶ解説", f"AWSの入門書や実践書を読む前の助走に。サーバーの基礎からEC2・S3・Lambda・ECSまで、{len(orders)}の注文を通して、部品の役目とつながりを絵と短い文で説明する無料の解説です。",
          f'''<p class="lead">AWSの入門書や実践書を読む前の、助走のための解説です。町の写真館から届く注文に応えながら、サーバーとクラウドの部品が受け持つ仕事を、一つずつ見ていきます。</p>

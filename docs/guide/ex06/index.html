@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>一斉アクセスをSQSで受け止める｜Cloud building blocks</title>
-<meta name="description" content="市民マラソンの受付係から届く注文「一斉に届く申込書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、SQS（店の外の受付箱）、Worker（受付票を取って働く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<title>S3に届いた写真だけをLambdaで縮小する｜Cloud building blocks</title>
+<meta name="description" content="町の写真館の店主から届く注文「届いた写真だけ縮小」を題材に、S3（ファイルを丸ごと預ける保管庫）、Lambda（呼ばれたときだけ動く小さな処理）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex06/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Cloud building blocks">
-<meta property="og:title" content="一斉アクセスをSQSで受け止める">
-<meta property="og:description" content="市民マラソンの受付係から届く注文「一斉に届く申込書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、SQS（店の外の受付箱）、Worker（受付票を取って働く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:title" content="S3に届いた写真だけをLambdaで縮小する">
+<meta property="og:description" content="町の写真館の店主から届く注文「届いた写真だけ縮小」を題材に、S3（ファイルを丸ごと預ける保管庫）、Lambda（呼ばれたときだけ動く小さな処理）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex06/">
 <meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -19,34 +19,28 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../guide/guide.css">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "一斉アクセスをSQSで受け止める", "description": "市民マラソンの受付係から届く注文「一斉に届く申込書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、SQS（店の外の受付箱）、Worker（受付票を取って働く係）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex06/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "一斉アクセスをSQSで受け止める", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex06/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "S3に届いた写真だけをLambdaで縮小する", "description": "町の写真館の店主から届く注文「届いた写真だけ縮小」を題材に、S3（ファイルを丸ごと預ける保管庫）、Lambda（呼ばれたときだけ動く小さな処理）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex06/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "S3に届いた写真だけをLambdaで縮小する", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex06/"}]}]</script>
 </head>
 <body>
 <header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
-<h1>一斉アクセスをSQSで受け止める</h1>
-<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX06「一斉に届く申込書」です。</p>
+<h1>S3に届いた写真だけをLambdaで縮小する</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX06「届いた写真だけ縮小」です。</p>
 <p><a class="go" href="../../#EX06">この注文を、机の上で組んで試す</a></p>
-<h2>届いた手紙</h2><blockquote><p>正午に、参加者から申込書が千件届きます。私たちの印刷機は、毎分百枚しか刷れません。参加者には受け取ったことを先に知らせて、印刷は順番に進めてください。</p><footer>市民マラソン　受付係より</footer></blockquote>
-<h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
-<p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
-<section class="part" id="api"><img src="../../assets/faces/api.webp" alt="API Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
-<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p></div></section>
-<section class="part" id="queue"><img src="../../assets/faces/queue.webp" alt="SQSの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>SQS</h3><p class="full" lang="en">Amazon Simple Queue Service</p><p class="gloss">店の外の受付箱</p>
-<p>受付票を、店の外で預かります。店が止まっていても受け取り続けます。</p><p class="sub">Queueは、待ち行列という意味です。</p></div></section>
-<section class="part" id="worker"><img src="../../assets/faces/worker.webp" alt="Workerの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>Worker</h3><p class="gloss">受付票を取って働く係</p>
-<p>受付票を1枚ずつ取り、見本を作ります。終わったら、終わったと伝えます。</p></div></section>
-<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。窓口に届いた申込書を、そのまま印刷所へ流しています。千件が一度に届くと、印刷機が詰まります。</li><li>SQSは、窓口と印刷所の間に置く受付箱です。届く速さと刷る速さの差を、ここで受け止めます。</li></ul>
-<h2>受付係に引き渡せる条件</h2><ul><li>保存後に受付応答</li><li>毎分100枚以下</li><li>10分後に固有1000枚</li></ul><p>試験：一斉1000件と同じ受付IDの再送1件</p>
-<h2>よくある誤りと直し方</h2><h3>保存前に応答</h3><dl><dt>症状</dt><dd>受付済みなのに欠番</dd><dt>確かめ方</dt><dd>応答時刻</dd><dt>直し方</dt><dd>保存後に返す</dd></dl><h3>再送も印刷</h3><dl><dt>症状</dt><dd>1001枚</dd><dt>確かめ方</dt><dd>印刷済みID</dd><dt>直し方</dt><dd>同じIDの再印刷を抑止</dd></dl>
-<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>受付ID付きでSQSに保存後応答。Workerで印刷済みIDを照合し毎分100件に制限</dd><dt>別解</dt><dd>永続DBの受付表と印刷機のID照合を併用</dd></dl></details>
-<h2>この教材から、あなたへの問い</h2><p>参加者が受付の知らせを受け取った時刻と、印刷機がその人の申込書を刷り終えた時刻は、どう違いますか。</p>
-<nav class="near" aria-label="前後の解説"><a href="../ex05/"><small>前の解説</small>SchedulerとLambdaでRDSを毎朝集計する</a><a href="../ex07/"><small>次の解説</small>社内の文章を外に出さずにBedrockを使う</a></nav>
+<h2>届いた手紙</h2><blockquote><p>昨日は、機械が古い写真まで全部縮小し直して、一晩かかりました。私が今日届けた原版だけから、機械が小さな見本を作るようにしてください。機械が見本からまた見本を作るのは困ります。</p><footer>町の写真館　店主より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
+<p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p></div></section>
+<section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
+<p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。作った見本を、原版と同じ保管庫に戻しています。見本が届いた知らせで、また縮小が始まります。</li><li>Lambdaは、受付の仕事には加わりません。保管庫に写真が届いたときだけ、脇で動きます。</li></ul>
+<h2>店主に引き渡せる条件</h2><ul><li>原版2点を保持</li><li>見本は固有2点</li><li>出力からの再起動0回</li></ul><p>試験：原版2点を追加し片方の通知を再送</p>
+<h2>よくある誤りと直し方</h2><h3>出力も起動対象</h3><dl><dt>症状</dt><dd>再帰処理</dd><dt>確かめ方</dt><dd>通知元</dd><dt>直し方</dt><dd>入力だけ対象</dd></dl><h3>新規名で再送</h3><dl><dt>症状</dt><dd>見本3枚</dd><dt>確かめ方</dt><dd>入力ID</dd><dt>直し方</dt><dd>同名で確定</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>S3原版の追加でLambda起動、入力IDで別領域へ見本を保存</dd><dt>別解</dt><dd>キューとWorkerで同じIDを一度だけ確定</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>保管庫は、写真が届いたことを通知で知らせました。その通知に載っていたのは、写真の本体ですか、置き場所ですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex05/"><small>前の解説</small>API Gateway・Lambda・DynamoDBの組み合わせ</a><a href="../ex07/"><small>次の解説</small>一斉アクセスをSQSで受け止める</a></nav>
 </main>
 <footer>
 <p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>

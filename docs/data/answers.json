@@ -591,6 +591,29 @@
   },
   {
    "id": "EX02",
+   "solution": "OACで対象配信元だけに新旧パスの読出しを許可し空キャッシュで確認",
+   "alternative": "新作を既存の許可済み領域に配置し参照先を更新",
+   "failures": [
+    {
+     "type": "C",
+     "wrong": "旧領域だけ許可",
+     "symptom": "新作だけ403",
+     "probe": "対象キー",
+     "fix": "新領域も限定許可",
+     "optional": false
+    },
+    {
+     "type": "C",
+     "wrong": "全配信元を許可",
+     "symptom": "他の配信元も成功",
+     "probe": "別配信元試験",
+     "fix": "許可対象を限定",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX03",
    "solution": "Actionsで本番だけを検証し短期認証でS3へ配備、版付きURLへ更新",
    "alternative": "独立したJenkinsから同じ条件で配備",
    "failures": [
@@ -613,30 +636,30 @@
    ]
   },
   {
-   "id": "EX03",
-   "solution": "S3原版の追加でLambda起動、入力IDで別領域へ見本を保存",
-   "alternative": "キューとWorkerで同じIDを一度だけ確定",
+   "id": "EX04",
+   "solution": "CloudFront閲覧ログを非公開S3に隔離し日次でAthena集計。人相当、Bot候補、不明に分ける",
+   "alternative": "同じ配信ログを定時関数で分類し日別に保存",
    "failures": [
     {
-     "type": "H",
-     "wrong": "出力も起動対象",
-     "symptom": "再帰処理",
-     "probe": "通知元",
-     "fix": "入力だけ対象",
+     "type": "I",
+     "wrong": "原本アクセスだけ集計",
+     "symptom": "2行しかない",
+     "probe": "ヒット数",
+     "fix": "閲覧ログを使う",
      "optional": false
     },
     {
      "type": "H",
-     "wrong": "新規名で再送",
-     "symptom": "見本3枚",
-     "probe": "入力ID",
-     "fix": "同名で確定",
+     "wrong": "不明を人に含める",
+     "symptom": "7対3対0",
+     "probe": "未分類行",
+     "fix": "独立欄を用意",
      "optional": false
     }
    ]
   },
   {
-   "id": "EX04",
+   "id": "EX05",
    "solution": "API GatewayからLambdaで券を検証しDynamoDBをキー検索。計算費2点",
    "alternative": "同じ関数で小規模な非公開の番号別オブジェクトを参照",
    "failures": [
@@ -659,30 +682,30 @@
    ]
   },
   {
-   "id": "EX05",
-   "solution": "SchedulerからLambdaを起動しRDSで店番号結合、前日名でS3保存",
-   "alternative": "独立機のcronからSQLを実行し同じ日別ファイルに置換",
+   "id": "EX06",
+   "solution": "S3原版の追加でLambda起動、入力IDで別領域へ見本を保存",
+   "alternative": "キューとWorkerで同じIDを一度だけ確定",
    "failures": [
     {
-     "type": "G",
-     "wrong": "UTCで抽出",
-     "symptom": "深夜の行がずれる",
-     "probe": "日境界",
-     "fix": "日本時間に統一",
+     "type": "H",
+     "wrong": "出力も起動対象",
+     "symptom": "再帰処理",
+     "probe": "通知元",
+     "fix": "入力だけ対象",
      "optional": false
     },
     {
      "type": "H",
-     "wrong": "実行ごとに追記",
-     "symptom": "二重集計",
-     "probe": "日別行数",
-     "fix": "再計算して置換",
+     "wrong": "新規名で再送",
+     "symptom": "見本3枚",
+     "probe": "入力ID",
+     "fix": "同名で確定",
      "optional": false
     }
    ]
   },
   {
-   "id": "EX06",
+   "id": "EX07",
    "solution": "受付ID付きでSQSに保存後応答。Workerで印刷済みIDを照合し毎分100件に制限",
    "alternative": "永続DBの受付表と印刷機のID照合を併用",
    "failures": [
@@ -705,47 +728,24 @@
    ]
   },
   {
-   "id": "EX07",
-   "solution": "社内で型番を除去し再検査。承認先と契約カードを確認した中継だけを通して要約",
-   "alternative": "社内の辞書置換と別の契約確認済み要約先を使う",
-   "failures": [
-    {
-     "type": "C",
-     "wrong": "原文を先に送信",
-     "symptom": "型番が境界外へ",
-     "probe": "送信直前の試験文",
-     "fix": "社内で除去し再検査",
-     "optional": false
-    },
-    {
-     "type": "C",
-     "wrong": "通信許可だけ確認",
-     "symptom": "契約未確認",
-     "probe": "契約カード",
-     "fix": "未確認時は送信停止",
-     "optional": false
-    }
-   ]
-  },
-  {
    "id": "EX08",
-   "solution": "バックエンドからBedrockと外部APIへ並列照会し個別の期限とエラーを返す",
-   "alternative": "独立した2つのサーバ側処理から結果を別々に表示",
+   "solution": "SchedulerからLambdaを起動しRDSで店番号結合、前日名でS3保存",
+   "alternative": "独立機のcronからSQLを実行し同じ日別ファイルに置換",
    "failures": [
     {
-     "type": "B",
-     "wrong": "片側失敗で一括取消",
-     "symptom": "両方消える",
-     "probe": "個別完了記録",
-     "fix": "成功分を保持",
+     "type": "G",
+     "wrong": "UTCで抽出",
+     "symptom": "深夜の行がずれる",
+     "probe": "日境界",
+     "fix": "日本時間に統一",
      "optional": false
     },
     {
-     "type": "C",
-     "wrong": "画面が鍵を保持",
-     "symptom": "端末に秘密情報",
-     "probe": "模擬鍵の所在",
-     "fix": "サーバ側に限定",
+     "type": "H",
+     "wrong": "実行ごとに追記",
+     "symptom": "二重集計",
+     "probe": "日別行数",
+     "fix": "再計算して置換",
      "optional": false
     }
    ]
@@ -775,69 +775,69 @@
   },
   {
    "id": "EX10",
-   "solution": "OACで対象配信元だけに新旧パスの読出しを許可し空キャッシュで確認",
-   "alternative": "新作を既存の許可済み領域に配置し参照先を更新",
+   "solution": "社内で型番を除去し再検査。承認先と契約カードを確認した中継だけを通して要約",
+   "alternative": "社内の辞書置換と別の契約確認済み要約先を使う",
    "failures": [
     {
      "type": "C",
-     "wrong": "旧領域だけ許可",
-     "symptom": "新作だけ403",
-     "probe": "対象キー",
-     "fix": "新領域も限定許可",
+     "wrong": "原文を先に送信",
+     "symptom": "型番が境界外へ",
+     "probe": "送信直前の試験文",
+     "fix": "社内で除去し再検査",
      "optional": false
     },
     {
      "type": "C",
-     "wrong": "全配信元を許可",
-     "symptom": "他の配信元も成功",
-     "probe": "別配信元試験",
-     "fix": "許可対象を限定",
+     "wrong": "通信許可だけ確認",
+     "symptom": "契約未確認",
+     "probe": "契約カード",
+     "fix": "未確認時は送信停止",
      "optional": false
     }
    ]
   },
   {
    "id": "EX11",
-   "solution": "受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点",
-   "alternative": "通常月は従量、繁忙月は既設相当の100点の常設枠に切替",
+   "solution": "バックエンドからBedrockと外部APIへ並列照会し個別の期限とエラーを返す",
+   "alternative": "独立した2つのサーバ側処理から結果を別々に表示",
    "failures": [
     {
-     "type": "J",
-     "wrong": "旧機を残す",
-     "symptom": "通常102点",
-     "probe": "固定費",
-     "fix": "切替後に停止解約",
+     "type": "B",
+     "wrong": "片側失敗で一括取消",
+     "symptom": "両方消える",
+     "probe": "個別完了記録",
+     "fix": "成功分を保持",
      "optional": false
     },
     {
-     "type": "A",
-     "wrong": "受付先が旧機",
-     "symptom": "移行後に照会失敗",
-     "probe": "呼出先",
-     "fix": "新処理へ変更",
+     "type": "C",
+     "wrong": "画面が鍵を保持",
+     "symptom": "端末に秘密情報",
+     "probe": "模擬鍵の所在",
+     "fix": "サーバ側に限定",
      "optional": false
     }
    ]
   },
   {
    "id": "EX12",
-   "solution": "CloudFront閲覧ログを非公開S3に隔離し日次でAthena集計。人相当、Bot候補、不明に分ける",
-   "alternative": "同じ配信ログを定時関数で分類し日別に保存",
+   "solution": "Auto Scalingで受付の機械を2台から4台の間で増減させ、空いたら減らす。1日52点",
+   "alternative": "ECSとFargateで動かし、受付の数を同じ決まりで増減させる",
    "failures": [
     {
-     "type": "I",
-     "wrong": "原本アクセスだけ集計",
-     "symptom": "2行しかない",
-     "probe": "ヒット数",
-     "fix": "閲覧ログを使う",
+     "type": "J",
+     "wrong": "空いても、増やしたまま",
+     "symptom": "昼のあとも4台が動き、1日64点になる",
+     "probe": "時間帯ごとの台数を見る",
+     "fix": "空いてきたら台数を減らす",
      "optional": false
     },
     {
-     "type": "H",
-     "wrong": "不明を人に含める",
-     "symptom": "7対3対0",
-     "probe": "未分類行",
-     "fix": "独立欄を用意",
+     "type": "E",
+     "wrong": "いちばん少ない台数が1台",
+     "symptom": "深夜に1台壊れると、注文を受けられない",
+     "probe": "空いている時間の台数を見る",
+     "fix": "いちばん少ない台数を2台にする",
      "optional": false
     }
    ]
@@ -867,29 +867,6 @@
   },
   {
    "id": "EX14",
-   "solution": "Auto Scalingで受付の機械を2台から4台の間で増減させ、空いたら減らす。1日52点",
-   "alternative": "ECSとFargateで動かし、受付の数を同じ決まりで増減させる",
-   "failures": [
-    {
-     "type": "J",
-     "wrong": "空いても、増やしたまま",
-     "symptom": "昼のあとも4台が動き、1日64点になる",
-     "probe": "時間帯ごとの台数を見る",
-     "fix": "空いてきたら台数を減らす",
-     "optional": false
-    },
-    {
-     "type": "E",
-     "wrong": "いちばん少ない台数が1台",
-     "symptom": "深夜に1台壊れると、注文を受けられない",
-     "probe": "空いている時間の台数を見る",
-     "fix": "いちばん少ない台数を2台にする",
-     "optional": false
-    }
-   ]
-  },
-  {
-   "id": "EX15",
    "solution": "ALBとNAT Gatewayを外に面した部屋に残し、EC2とRDSを奥の部屋へ移す。台帳の門番は受付だけを通し、更新はNAT Gatewayを通して取りに行く",
    "alternative": "更新を済ませた箱を外で作ってECRに置き、受付の機械は、網の中の専用の口から受け取る",
    "failures": [
@@ -912,7 +889,7 @@
    ]
   },
   {
-   "id": "EX16",
+   "id": "EX15",
    "solution": "IAMの許可を、見本の保管庫に写真を足すことだけに絞る。合鍵はIAMロールで、働く間だけ貸す",
    "alternative": "アルバイトはIAM Identity Centerでログインし、写真を足す役目だけを持つ。原版はS3のバージョニングで、上書きの前の版も残す",
    "failures": [
@@ -935,7 +912,7 @@
    ]
   },
   {
-   "id": "EX17",
+   "id": "EX16",
    "solution": "Cognitoが本人だと確かめて入場券を渡す。受付は、入場券が本物か、その家族の写真かを確かめてから渡す。保管庫は、受付だけに渡す",
    "alternative": "ALBがCognitoに本人確認を頼み、だれが来たかを受付に伝える。その家族の写真かどうかは、同じように受付が確かめる",
    "failures": [
@@ -953,6 +930,29 @@
      "symptom": "受付を通らずに、写真を開ける",
      "probe": "保管庫の住所を直接開く",
      "fix": "受付だけに渡す",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX17",
+   "solution": "受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点",
+   "alternative": "通常月は従量、繁忙月は既設相当の100点の常設枠に切替",
+   "failures": [
+    {
+     "type": "J",
+     "wrong": "旧機を残す",
+     "symptom": "通常102点",
+     "probe": "固定費",
+     "fix": "切替後に停止解約",
+     "optional": false
+    },
+    {
+     "type": "A",
+     "wrong": "受付先が旧機",
+     "symptom": "移行後に照会失敗",
+     "probe": "呼出先",
+     "fix": "新処理へ変更",
      "optional": false
     }
    ]

@@ -28,16 +28,24 @@ def data():
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
     tidy = json.loads((ROOT / "tools" / "seiton.json").read_text("utf8"))   # 欠番だった12番
     extra = json.loads((ROOT / "tools" / "hosoku.json").read_text("utf8"))["orders"]   # 出題者からの補足
+    flow = json.loads((ROOT / "tools" / "junjo.json").read_text("utf8"))   # 応用編の並びと節
+    num, section = flow["renumber"], {i: {"section": s["name"]} for s in flow["sections"] for i in s["orders"]}
+
+    def settled(rows):   # ideaboard の番号を読み替えて、応用編を並べ直す
+        return [{**r, "id": num.get(r["id"], r["id"]), **({"revisit": num.get(r["revisit"], r["revisit"])} if "revisit" in r else {})} for r in rows]
+
+    def lined(rows):
+        return [r for r in rows if r["id"][0] != "E"] + sorted((r for r in rows if r["id"][0] == "E"), key=lambda r: r["id"])
     for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
         if n == "orders":   # 応用編は別の資料にある
-            d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"] + more["orders"]
+            d["orders"] = lined(d["orders"] + settled(json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"]) + more["orders"])
             d["orders"].insert([o["id"] for o in d["orders"]].index("11") + 1, tidy["order"])
             for o in d["orders"]:
-                o.update(extra.get(o["id"], {}))
+                o.update({**section.get(o["id"], {}), **extra.get(o["id"], {})})
         if n == "answers":
             d["answers"].insert([a["id"] for a in d["answers"]].index("11") + 1, tidy["answer"])
-            d["answers"] += more["answers"]
+            d["answers"] = lined(settled(d["answers"]) + more["answers"])
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")
     layout = json.loads((SRC / "layout.json").read_text("utf8"))
     (out / "notice.json").write_text(json.dumps(layout["notice"], ensure_ascii=False, indent=1), "utf8")

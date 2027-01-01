@@ -1,5 +1,5 @@
 {
- "format_version": "1.0",
+ "format_version": "1.1",
  "dataset": "cloud-building-blocks",
  "table": "migration_costs",
  "data_date": "2027-01-01",

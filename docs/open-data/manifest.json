@@ -1,5 +1,5 @@
 {
- "format_version": "1.0",
+ "format_version": "1.1",
  "dataset": "cloud-building-blocks",
  "title": "システム構成の教材データ：回路と故障と試験結果",
  "description": "システム構成を学ぶ教材の課題42件について、構成例・別解・故障を入れた構成など188の回路を、部品と線の組として書き出し、試験の判定と記録を付けたデータです。故障の分類、症状、直し方も含みます。",
@@ -42,8 +42,8 @@
    "media_type": "application/json",
    "encoding": "UTF-8",
    "records": 42,
-   "bytes": 43920,
-   "sha256": "e3f6d947ebd3784c2e4df51fc58ea45626c699302d64a66d656710c5c8339c14",
+   "bytes": 44986,
+   "sha256": "58b00a1b1b91ab9efaae647a5f7402203e4d97138a97309754d9720b1cab34e7",
    "description": "注文"
   },
   {
@@ -53,8 +53,8 @@
    "media_type": "text/csv",
    "encoding": "UTF-8 (BOM)",
    "records": 42,
-   "bytes": 33813,
-   "sha256": "d4bf71b28730e31632e4e1f6cc6c7a6c5893b2e69b4a897a35ee4b359599fa9d",
+   "bytes": 34251,
+   "sha256": "c838aede4e70dce84136f459ea4922c42bc5c4187082329b119c69474a4b68c1",
    "description": "注文"
   },
   {
@@ -65,7 +65,7 @@
    "encoding": "UTF-8",
    "records": 188,
    "bytes": 28682,
-   "sha256": "c68246f89aeaf252cf1977939f91139d03295dd2c60135ec83cacf08a038e6de",
+   "sha256": "9f90f96e0684d7f5cc04ac198e5eb42fa7bf173f7abf509023f61a7a37eefd3d",
    "description": "回路"
   },
   {
@@ -76,7 +76,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 188,
    "bytes": 6901,
-   "sha256": "65e173be7b8501bddc05261e6fba69c8cff0e9c982a8c220b93cee9b47aaeed5",
+   "sha256": "1c592f96a1b813c17f278b745683477806c457a971097f164597329c11ec943e",
    "description": "回路"
   },
   {
@@ -87,7 +87,7 @@
    "encoding": "UTF-8",
    "records": 4112,
    "bytes": 729790,
-   "sha256": "389b2176505b063a435e75c662831beac1c97696c245383b58c2ea13b5c5eef2",
+   "sha256": "7eda54fbe377c1dc7d487cc776edef19341be06b21848e258d6e9cd2f83706a1",
    "description": "回路の部品"
   },
   {
@@ -98,7 +98,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 4112,
    "bytes": 210440,
-   "sha256": "02f8f4a8e1ae63b6debdf1c2d186586aa6a4836ba0672282d3771e520dcc6154",
+   "sha256": "74a20b971b0901976a0533bafd2893712ca750f76f65aebef6a01777c12d52f6",
    "description": "回路の部品"
   },
   {
@@ -109,7 +109,7 @@
    "encoding": "UTF-8",
    "records": 3321,
    "bytes": 714462,
-   "sha256": "d3b52488ffdeea4858914b5c222fcbe8e614d7ada1b35c5fad3b5baae45f226c",
+   "sha256": "556eb8acbcb596b12dd096bbc894dbe4a4cb3770b69bddec4b80e5a17619a3da",
    "description": "回路の線"
   },
   {
@@ -120,7 +120,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 3321,
    "bytes": 225948,
-   "sha256": "31969ebdb443755559529503d87ae89140ded47cff8a176cf3932f608f64364e",
+   "sha256": "e21a520ee303e960c595c6fd91b13a77e7f206c57738b2fc51c6842f7a1c1d0e",
    "description": "回路の線"
   },
   {
@@ -131,7 +131,7 @@
    "encoding": "UTF-8",
    "records": 559,
    "bytes": 149368,
-   "sha256": "a64710d088ef901aa9e04d1b0961d196323052193bf41f8b4fcab1219fbeff8e",
+   "sha256": "5064af7edbd22f5fe4d3eb7ece3467b10b21fb0b7c87c7775453ccff4c8cd4d4",
    "description": "試験の判定"
   },
   {
@@ -142,7 +142,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 559,
    "bytes": 72391,
-   "sha256": "007c0995d5511b88df748bd15604d45b1dd533f98aa2a993172949d3487910e3",
+   "sha256": "b584d77721f21e8186145e19df529fd5ae21ad1191cfb276ab6f1c411c56b4a5",
    "description": "試験の判定"
   },
   {
@@ -153,7 +153,7 @@
    "encoding": "UTF-8",
    "records": 1744,
    "bytes": 326525,
-   "sha256": "b87edd4710b4d72e7327fe146ec0e83f9a7385e64c935ad8f5bc3c6b6cded673",
+   "sha256": "8db2c89b82324047608ba292a8ad37d1a374eb859b968b97a8af9f8652a97cb3",
    "description": "試験の記録"
   },
   {
@@ -164,7 +164,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 1744,
    "bytes": 133494,
-   "sha256": "5989431d41f480e1c8e7647eba8c8b4f6e2f78c4bd7edbb62de807b296057e85",
+   "sha256": "4322982ccd52fdaa1fdc98eb47e2d075fa0598f8e6fd7833a17f8f1b046d562f",
    "description": "試験の記録"
   },
   {
@@ -175,7 +175,7 @@
    "encoding": "UTF-8",
    "records": 84,
    "bytes": 23970,
-   "sha256": "b49d6983adac17e03e87ba73f8f8f72909415bbb7ba9a606dc5591eb7d247114",
+   "sha256": "db8558ede0538130c8d3e03fb9d7ed1a2f8f916ef18c4e6d3d549aa818b31323",
    "description": "故障"
   },
   {
@@ -186,7 +186,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 84,
    "bytes": 13201,
-   "sha256": "a07c8c1580b8a887b2270ba9835d67f5a4c21fa3a593a6d44306995dae0736b7",
+   "sha256": "71fc2c0c396703b4f7d8e6fc7bdf516fddf0b1af2524368b6bbcb472e0028269",
    "description": "故障"
   },
   {
@@ -197,7 +197,7 @@
    "encoding": "UTF-8",
    "records": 82,
    "bytes": 31566,
-   "sha256": "c9549426c975414222b271eda3c764f8a51beaaf7c4ee08794270bcc2b2248ab",
+   "sha256": "91428917a4a9a520afa4be482080407f86366f0140e2cee6e71c7145602a7029",
    "description": "部品"
   },
   {
@@ -219,7 +219,7 @@
    "encoding": "UTF-8",
    "records": 248,
    "bytes": 48135,
-   "sha256": "9252737bf95594d86a339435ba44f74a1b94e2623f09c2f923589e64d14db4e4",
+   "sha256": "99d6c6f4233b470a18f041b266e53f97a72b54b34229d5c29a1236968faf60cb",
    "description": "部品の設定"
   },
   {
@@ -230,7 +230,7 @@
    "encoding": "UTF-8 (BOM)",
    "records": 248,
    "bytes": 18279,
-   "sha256": "27ff9b8e4e865cd1184b6f2ca4b1684931bb434839e1c6ee4e4deaad7be10e3f",
+   "sha256": "fee27c1db7fbc9f2b2cd813245d0541ac91965d18bc25e6abfbb2baa0f8673d2",
    "description": "部品の設定"
   },
   {
@@ -241,7 +241,7 @@
    "encoding": "UTF-8",
    "records": 12,
    "bytes": 2741,
-   "sha256": "5fbb92091f3e0af13befdfa4df461f32bed2ca14b7115bef0b9db79bb10a9a9c",
+   "sha256": "3f5b8256879ab8c4eddf9a65de4cccf2842dae6e24332fe32ae1bb00e8b897a6",
    "description": "移行の費用と性能"
   },
   {

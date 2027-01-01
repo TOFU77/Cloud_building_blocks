@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>EC2からLambdaへ：使わない月の費用｜Cloud building blocks</title>
-<meta name="description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<title>BedrockとほかのAI APIを並べて呼ぶ｜Cloud building blocks</title>
+<meta name="description" content="海外営業部の担当者から届く注文「二つの翻訳窓口」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、Bedrock（文を送ると返事をくれる、外のAI）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex11/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Cloud building blocks">
-<meta property="og:title" content="EC2からLambdaへ：使わない月の費用">
-<meta property="og:description" content="修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:title" content="BedrockとほかのAI APIを並べて呼ぶ">
+<meta property="og:description" content="海外営業部の担当者から届く注文「二つの翻訳窓口」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、Bedrock（文を送ると返事をくれる、外のAI）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex11/">
 <meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -19,16 +19,16 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../guide/guide.css">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "EC2からLambdaへ：使わない月の費用", "description": "修理工房の店主から届く注文「静かな月の請求書」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "EC2からLambdaへ：使わない月の費用", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "BedrockとほかのAI APIを並べて呼ぶ", "description": "海外営業部の担当者から届く注文「二つの翻訳窓口」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、Bedrock（文を送ると返事をくれる、外のAI）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "BedrockとほかのAI APIを並べて呼ぶ", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex11/"}]}]</script>
 </head>
 <body>
 <header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
-<h1>EC2からLambdaへ：使わない月の費用</h1>
-<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX11「静かな月の請求書」です。</p>
+<h1>BedrockとほかのAI APIを並べて呼ぶ</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX11「二つの翻訳窓口」です。</p>
 <p><a class="go" href="../../#EX11">この注文を、机の上で組んで試す</a></p>
-<h2>届いた手紙</h2><blockquote><p>展示会のために私が借りた照会用の機械が、今も昼夜動いています。今月、お客さんからの照会は一万回しかありません。お客さんの使い方は変えずに、私が払う計算費を半分以下にできますか。</p><footer>修理工房　店主より</footer></blockquote>
+<h2>届いた手紙</h2><blockquote><p>私は同じ原稿を二社の翻訳サービスに送って、訳を見比べたいんです。片方の会社が休止中でも、もう片方の訳は読ませてください。二社の接続用の鍵は、私たちのブラウザに置かないでください。</p><footer>海外営業部　担当者より</footer></blockquote>
 <h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
 <p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
@@ -38,15 +38,18 @@
 <section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
 <p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p></div></section>
-<section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
-<p>番号を言うと、その1件をすぐ返す記録棚です。</p></div></section>
-<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。展示会のために借りたEC2が、照会のない夜も動いています。</li><li>計算費に数えるのは、照会のための部品だけです。基本システムのEC2は、店の受付の機械なので数えません。</li></ul>
-<h2>店主に引き渡せる条件</h2><ul><li>照会結果を維持</li><li>通常月の計算費50点以下</li><li>繁忙月の比較結果を表示</li></ul><p>試験：既設EC2を含めて月1万回、改修後に月80万回も比較</p>
-<h2>よくある誤りと直し方</h2><h3>旧機を残す</h3><dl><dt>症状</dt><dd>通常102点</dd><dt>確かめ方</dt><dd>固定費</dd><dt>直し方</dt><dd>切替後に停止解約</dd></dl><h3>受付先が旧機</h3><dl><dt>症状</dt><dd>移行後に照会失敗</dd><dt>確かめ方</dt><dd>呼出先</dd><dt>直し方</dt><dd>新処理へ変更</dd></dl>
-<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>受付を維持して処理をLambdaへ移し旧EC2を解約。月1万回2点、80万回160点</dd><dt>別解</dt><dd>通常月は従量、繁忙月は既設相当の100点の常設枠に切替</dd></dl></details>
-<h2>この教材から、あなたへの問い</h2><p>お客さんの照会が増える繁忙月にも、あなたは工房の店主に同じ構成を勧めますか。</p>
-<nav class="near" aria-label="前後の解説"><a href="../ex10/"><small>前の解説</small>S3の画像が403になる原因：OACとパス</a><a href="../ex12/"><small>次の解説</small>CloudFrontのログをAthenaで集計する</a></nav>
+<section class="part" id="bedrock"><img src="../../assets/faces/bedrock.webp" alt="Bedrockの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Bedrock</h3><p class="full" lang="en">Amazon Bedrock</p><p class="gloss">文を送ると返事をくれる、外のAI</p>
+<p>文を送ると、要約や翻訳を返す外のサービスです。</p><p class="sub">Bedrockは、岩盤という意味です。</p></div></section>
+<section class="part" id="external_api"><img src="../../assets/faces/external_api.webp" alt="外部AI APIの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>外部AI API</h3><p class="full" lang="en">External Application Programming Interface</p><p class="gloss">よその会社の窓口</p>
+<p>よその会社が開いている窓口です。止まることもあります。</p><p class="sub">Application Programming Interfaceを略してAPIと呼びます。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。営業部のブラウザが、二社の鍵を持ち、二社へ直接頼んでいます。</li><li>API GatewayとLambdaは、ブラウザの代わりに鍵を預かって二社に頼む、裏方の道です。</li></ul>
+<h2>担当者に引き渡せる条件</h2><ul><li>通常時に2結果</li><li>停止時に1結果と警告</li><li>端末への秘密鍵配布0件</li></ul><p>試験：通常時と外部API停止時を各1回</p>
+<h2>よくある誤りと直し方</h2><h3>片側失敗で一括取消</h3><dl><dt>症状</dt><dd>両方消える</dd><dt>確かめ方</dt><dd>個別完了記録</dd><dt>直し方</dt><dd>成功分を保持</dd></dl><h3>画面が鍵を保持</h3><dl><dt>症状</dt><dd>端末に秘密情報</dd><dt>確かめ方</dt><dd>模擬鍵の所在</dd><dt>直し方</dt><dd>サーバ側に限定</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>バックエンドからBedrockと外部APIへ並列照会し個別の期限とエラーを返す</dd><dt>別解</dt><dd>独立した2つのサーバ側処理から結果を別々に表示</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>片方の会社の返事が遅れたとき、もう片方の訳まで待たされました。どの部品が、何を待っていたのですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex10/"><small>前の解説</small>社内の文章を外に出さずにBedrockを使う</a><a href="../ex12/"><small>次の解説</small>Auto Scalingとは：混む時間だけEC2を増やす</a></nav>
 </main>
 <footer>
 <p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>

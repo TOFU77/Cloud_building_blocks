@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#03034b">
-<title>API Gateway・Lambda・DynamoDBの組み合わせ｜Cloud building blocks</title>
-<meta name="description" content="修理工房の店主から届く注文「整理番号で呼び出す」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<title>CloudFrontのログをAthenaで集計する｜Cloud building blocks</title>
+<meta name="description" content="郷土史の編集室の編集長から届く注文「七万ページの足跡」を題材に、GitHub（原稿の預かり所）、GitHub Actions（テストと公開を自動で進める係）、S3（ファイルを丸ごと預ける保管庫）、CloudFront（世界各地にある写真の配信拠点）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex04/">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Cloud building blocks">
-<meta property="og:title" content="API Gateway・Lambda・DynamoDBの組み合わせ">
-<meta property="og:description" content="修理工房の店主から届く注文「整理番号で呼び出す」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:title" content="CloudFrontのログをAthenaで集計する">
+<meta property="og:description" content="郷土史の編集室の編集長から届く注文「七万ページの足跡」を題材に、GitHub（原稿の預かり所）、GitHub Actions（テストと公開を自動で進める係）、S3（ファイルを丸ごと預ける保管庫）、CloudFront（世界各地にある写真の配信拠点）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
 <meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex04/">
 <meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
 <meta property="og:locale" content="ja_JP">
@@ -19,34 +19,43 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
 <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
 <link rel="stylesheet" href="../../guide/guide.css">
-<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "API Gateway・Lambda・DynamoDBの組み合わせ", "description": "修理工房の店主から届く注文「整理番号で呼び出す」を題材に、WebUI（お客さんの手元の画面）、API Gateway（要求の受付窓口）、Lambda（呼ばれたときだけ動く小さな処理）、DynamoDB（番号で引く記録棚）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex04/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "API Gateway・Lambda・DynamoDBの組み合わせ", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex04/"}]}]</script>
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "CloudFrontのログをAthenaで集計する", "description": "郷土史の編集室の編集長から届く注文「七万ページの足跡」を題材に、GitHub（原稿の預かり所）、GitHub Actions（テストと公開を自動で進める係）、S3（ファイルを丸ごと預ける保管庫）、CloudFront（世界各地にある写真の配信拠点）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex04/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "CloudFrontのログをAthenaで集計する", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex04/"}]}]</script>
 </head>
 <body>
 <header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
 <main>
 <nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
-<h1>API Gateway・Lambda・DynamoDBの組み合わせ</h1>
-<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX04「整理番号で呼び出す」です。</p>
+<h1>CloudFrontのログをAthenaで集計する</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX04「七万ページの足跡」です。</p>
 <p><a class="go" href="../../#EX04">この注文を、机の上で組んで試す</a></p>
-<h2>届いた手紙</h2><blockquote><p>お客さんが受付番号を入れたら、その品が修理中か、引渡しできるかだけを返してください。お客さんに、ほかの人の分まで一覧で取られたくありません。工房を閉めている間、私が払う待機費も抑えたいです。</p><footer>修理工房　店主より</footer></blockquote>
-<h2>この注文で覚える部品</h2><section class="part" id="webui"><img src="../../assets/faces/webui.webp" alt="WebUIの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">お客さんの手元の画面</p>
-<p>お客さんの手元の端末で動く画面です。店の機械の中では動きません。住所か名前を頼りに、写真や感想を取りに行きます。</p></div></section>
-<section class="part" id="api"><img src="../../assets/faces/api.webp" alt="API Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">要求の受付窓口</p>
-<p>お客さんの要求を受ける窓口です。中の仕事は、別の部品に渡します。</p><p class="sub">APIはApplication Programming Interface（プログラムどうしの窓口）の略です。</p></div></section>
+<h2>届いた手紙</h2><blockquote><p>私たちは、七万ページの記事をサイトに公開しています。どの記事を巡回ロボットらしきものが読んでいるのか、毎朝私に知らせてください。配信拠点が直接返した分も数えて、人かロボットか判別できないものは別の欄にしてほしいです。</p><footer>郷土史の編集室　編集長より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="github"><img src="../../assets/faces/github.webp" alt="GitHubの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>GitHub</h3><p class="gloss">原稿の預かり所</p>
+<p>記録した原稿を、店の外からも見られる場所で預かり、届いたことを知らせます。</p></div></section>
+<section class="part" id="actions"><img src="../../assets/faces/actions.webp" alt="GitHub Actionsの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>GitHub Actions</h3><p class="gloss">テストと公開を自動で進める係</p>
+<p>原稿が届いたらテストし、合格した物を公開します。</p></div></section>
+<section class="part" id="s3"><img src="../../assets/faces/s3.webp" alt="S3の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">ファイルを丸ごと預ける保管庫</p>
+<p>写真やファイルを預かる、外の保管庫です。だれに読ませるかを決められます。</p><p class="sub">Sが三つ続くので、S3と呼びます。</p></div></section>
+<section class="part" id="cloudfront"><img src="../../assets/faces/cloudfront.webp" alt="CloudFrontの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>CloudFront</h3><p class="full" lang="en">Amazon CloudFront</p><p class="gloss">世界各地にある写真の配信拠点</p>
+<p>お客さんの近くに写真の写しを置き、続けて見られたら、そこから返します。</p><p class="sub">標準のポート番号は、80（HTTP）、443（HTTPS）です。</p></div></section>
+<section class="part" id="athena"><img src="../../assets/faces/athena.webp" alt="Athenaの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>Athena</h3><p class="full" lang="en">Amazon Athena</p><p class="gloss">保管庫の記録を調べる係</p>
+<p>保管庫に置いた記録を、必要なときだけ調べて数えます。</p><p class="sub">アテナと読みます。</p></div></section>
+<section class="part" id="schedule"><img src="../../assets/faces/schedule.webp" alt="EventBridge Schedulerの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>EventBridge Scheduler</h3><p class="full" lang="en">Amazon EventBridge Scheduler</p><p class="gloss">店の外の目覚まし時計</p>
+<p>決まった時刻に、外の仕事を始めさせます。店の時計は要りません。</p></div></section>
 <section class="part" id="lambda"><img src="../../assets/faces/lambda.webp" alt="Lambdaの役目を表す絵" width="128" height="128" loading="lazy"><div>
 <h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">呼ばれたときだけ動く小さな処理</p>
 <p>仕事が来たときだけ動きます。仕事がなければ、待っている費用はかかりません。</p><p class="sub">プログラミングで小さな関数を指す「ラムダ」にちなむ名前です。</p></div></section>
-<section class="part" id="dynamodb"><img src="../../assets/faces/dynamodb.webp" alt="DynamoDBの役目を表す絵" width="128" height="128" loading="lazy"><div>
-<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">番号で引く記録棚</p>
-<p>番号を言うと、その1件をすぐ返す記録棚です。</p></div></section>
-<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。窓口のAPI Gatewayが、DynamoDBに直接頼んでいます。券を確かめる部品が、間にありません。</li><li>この照会の道は、基本システムの受付と並ぶ、もう一つの入口です。受付の台帳とは別の記録棚を使います。</li></ul>
-<h2>店主に引き渡せる条件</h2><ul><li>正しい状態を1件返す</li><li>無効券への情報開示0件</li><li>計算費5点以内</li></ul><p>試験：有効な照会券1枚と無効な券1枚、月1万回相当</p>
-<h2>よくある誤りと直し方</h2><h3>券を検証しない</h3><dl><dt>症状</dt><dd>無効券で表示</dd><dt>確かめ方</dt><dd>拒否試験</dd><dt>直し方</dt><dd>照会前に検証</dd></dl><h3>常設機を追加</h3><dl><dt>症状</dt><dd>102点</dd><dt>確かめ方</dt><dd>稼働明細</dd><dt>直し方</dt><dd>不要な常設機を外す</dd></dl>
-<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>API GatewayからLambdaで券を検証しDynamoDBをキー検索。計算費2点</dd><dt>別解</dt><dd>同じ関数で小規模な非公開の番号別オブジェクトを参照</dd></dl></details>
-<h2>この教材から、あなたへの問い</h2><p>お客さんの問い合わせを受け付けた部品、番号を調べた部品、記録を持っていた部品は、それぞれどれですか。</p>
-<nav class="near" aria-label="前後の解説"><a href="../ex03/"><small>前の解説</small>S3に届いた写真だけをLambdaで縮小する</a><a href="../ex05/"><small>次の解説</small>SchedulerとLambdaでRDSを毎朝集計する</a></nav>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。Athenaが、記事の保管庫まで届いた分だけを数えています。配信拠点が控えから返した分は、そこに残りません。</li><li>数える仕事は、読者の通り道の外で、毎朝一度だけ動きます。</li></ul>
+<h2>編集長に引き渡せる条件</h2><ul><li>全10行を対象</li><li>分類6・3・1</li><li>ログの匿名閲覧不可</li><li>月間150点以内</li></ul><p>試験：月100万閲覧、転送200GB。試験ログは人相当6、既知Bot候補3、不明1、うちヒット8</p>
+<h2>よくある誤りと直し方</h2><h3>原本アクセスだけ集計</h3><dl><dt>症状</dt><dd>2行しかない</dd><dt>確かめ方</dt><dd>ヒット数</dd><dt>直し方</dt><dd>閲覧ログを使う</dd></dl><h3>不明を人に含める</h3><dl><dt>症状</dt><dd>7対3対0</dd><dt>確かめ方</dt><dd>未分類行</dd><dt>直し方</dt><dd>独立欄を用意</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>CloudFront閲覧ログを非公開S3に隔離し日次でAthena集計。人相当、Bot候補、不明に分ける</dd><dt>別解</dt><dd>同じ配信ログを定時関数で分類し日別に保存</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>保管庫の記録だけを数えていたら、あなたは何件の閲覧を見落としましたか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex03/"><small>前の解説</small>GitHub ActionsでS3のサイトを自動公開する</a><a href="../ex05/"><small>次の解説</small>API Gateway・Lambda・DynamoDBの組み合わせ</a></nav>
 </main>
 <footer>
 <p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
