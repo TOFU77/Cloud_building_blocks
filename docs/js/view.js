@@ -195,6 +195,7 @@ export class BoardView {
   marks() {
     const g = this.layers.mark;
     this.clear(g);
+    if (this.state.zones && !this.ui.fold) for (const z of this.state.zones.areas) { this.rect(g, z.x, z.y, z.w, z.h, 0x3a1f5c, 0.001, 0.7); this.frame(g, z.x, z.y, z.w, z.h, COLOR.yellow, 0.003, 0.04, 0.3); }   // 建物や部屋
     const b0 = this.ui.fold ? null : baseBox(this.state, this.L);   // 応用編の基本システム
     if (b0) { this.rect(g, b0.x, b0.y, b0.w, b0.h, 0x151060, 0.002, 0.85); this.frame(g, b0.x, b0.y, b0.w, b0.h, COLOR.mint, 0.003, 0.04, 0.3); }
     for (const b of this.L.blocks) {

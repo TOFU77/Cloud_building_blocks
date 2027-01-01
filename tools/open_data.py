@@ -33,7 +33,7 @@ def tables(X):
     nodes = lambda c: {n["id"]: n for n in c["nodes"]}
     return [
         {"name": "orders", "title": "注文", "about": "一件が一つの課題。教材の利用者は、依頼の手紙を読み、部品と線で仕組みを組んで試験に合格させる。",
-         "fields": [("order_id", "注文番号。01〜12は基礎編、M01〜M12は移行編、EX01〜EX12は応用編"), ("chapter", "章"), ("title", "題名"), ("client", "依頼主"), ("sender", "手紙の差出人"),
+         "fields": [("order_id", "注文番号。01〜12は基礎編、M01〜M12は移行編、EX01〜EX15は応用編"), ("chapter", "章"), ("title", "題名"), ("client", "依頼主"), ("sender", "手紙の差出人"),
                     ("message", "依頼の手紙"), ("previous_order_id", "机を引き継ぐ前の注文。独立した注文は値なし"), ("introduced_part_ids", "この注文で初めて扱う部品。応用編は値なし"),
                     ("trial", "行う試験の要約"), ("criteria", "合格条件"), ("reflection", "合格のあとに投げかける問い"), ("reference_text", "構成例の説明"), ("alternative_text", "別解の説明。試験できる別解があるとは限らない")],
          "rows": [{"order_id": o["id"], "chapter": CHAPTER.get(o["chapter"], o["chapter"]), "title": o["title"], "client": o["client"], "sender": o["sender"], "message": o["message"],

@@ -4,7 +4,8 @@ import { SPEC, levelOf, sizeOf } from './parts.js';
 import { arrange } from '../layout.js';
 import { empty, add, link, list, remove, place } from './board.js';
 import { check, why } from './check.js';
-import { lay, tie, hasBase, routine } from './base.js';
+import { lay, second, tie, hasBase, routine } from './base.js';
+import { send, settle } from './zones.js';
 
 const all = (s, ...parts) => list(s).filter((i) => !i.base && parts.includes(i.part));   // 基本システムの部品は数えない
 const one = (s, ...parts) => all(s, ...parts)[0];
@@ -618,6 +619,139 @@ export const EXTRA = {
       set('x12odd', 'human', 'lambda'),
     ],
   },
+
+  EX13: {
+    // 枠は、下の start と同じ左上詰めの座標
+    zones: { key: 'x13az', parts: ['ec2', 'rds'], areas: [{ v: 'a', name: '建物A', x: 2.6, y: -0.6, w: 6.4, h: 8.2 }, { v: 'b', name: '建物B', x: 10.6, y: -0.6, w: 6.4, h: 8.2 }] },
+    cfg: {
+      ec2: [{ key: 'x13az', label: '置く建物', options: [['a', '建物A'], ['b', '建物B']] }],
+      rds: [{ key: 'x13az', label: '置く建物', options: [['a', '建物A'], ['b', '建物B']] },
+        { key: 'x13copy', label: '台帳の控え', options: [['none', '置かない'], ['same', '同じ建物に置く'], ['other', '別の建物に置き、同時に書く']] }],
+    },
+    shelf: ['ec2', 'linux', 'container'],
+    start(s) {
+      const b = lay(s, '患者さん', { ec2: { pos: [3, 0], tag: '受付1' }, rds: { pos: [8, 4], tag: '予約の台帳', locked: true } });
+      second(s, b, { pos: [3, 4], tag: '受付2' });
+    },
+    solve(s) { send(s, tagged(s, '受付2'), 'b'); one(s, 'rds').cfg.x13copy = 'other'; },
+    run(m) {
+      const db = m.part('rds')[0], web = m.s.links.filter((l) => m.s.inst[l.from]?.part === 'alb').map((l) => ({ l, i: m.s.inst[l.to] })).filter((x) => x.i.part === 'container' && m.running(x.i));
+      const desks = web.map(({ l, i }) => ({ l, i, az: m.root(i).cfg.x13az, db: to(m, i, 'rds') })).filter((d) => d.db), copy = db.cfg.x13copy, name = { a: '建物A', b: '建物B' };
+      m.clock = '08:59';
+      if (desks[0]) m.say('予約を1件受け付ける', { via: via(desks[0].db), kind: 'request' });
+      if (copy !== 'none') m.say(copy === 'other' ? '別の建物の控えにも、同時に書く' : '同じ建物の控えにも、同時に書く', { at: db.id });
+      const got = {};
+      for (const z of ['a', 'b']) {
+        m.clock = z === 'a' ? '月曜' : '火曜';
+        const live = desks.find((d) => d.az !== z), dbOk = db.cfg.x13az !== z || copy === 'other';
+        m.bad(`${name[z]}が停電した`, { at: desks.find((d) => d.az === z)?.i.id || db.id, soft: true });
+        if (!live) m.bad('返事をする受付が、一つも残っていない', { at: desks[0]?.i.id || db.id });
+        else if (!dbOk) m.bad('受付は動いているのに、予約の台帳が止まっている', { at: db.id });
+        else {
+          if (db.cfg.x13az === z) m.say('別の建物の控えが、台帳を引き継ぐ。1、2分待つと、画面が元に戻る', { at: db.id });
+          m.say('残った受付が、予約を3回とも返す', { via: [live.l.id], rev: true, kind: 'response' });
+        }
+        got[z] = { ok: live && dbOk, live, dbOk };
+      }
+      const kept = copy === 'other';
+      const no = (z) => (!got[z].live ? why(`${name[z]}が停電すると、予約の画面が開かない`, '受付の機械が置いてある建物', desks.length > 1 ? 'Amazon EC2 の「置く建物」' : 'ALB から、別の建物の EC2 に載せた Docker へ、通信の線。Docker から Amazon RDS へ、通信の線', desks[0]?.i.id || db.id)
+        : why(`${name[z]}が停電すると、受付は動いているのに予約を読めない`, '予約の台帳と、その控えがある建物', 'Amazon RDS の「台帳の控え」', db.id));
+      return [
+        check('建物Aが停電しても、予約を見られる', got.a.ok, got.a.ok ? '3回' : '0回', no('a')),
+        check('建物Bが停電しても、予約を見られる', got.b.ok, got.b.ok ? '3回' : '0回', no('b')),
+        check('停電の直前に入れた予約が残る', kept, kept ? '残る' : '台帳ごと止まる', why('直前の予約が、止まった台帳の中にしかない', '予約を、同時に書いておく場所', 'Amazon RDS の「台帳の控え」', db.id)),
+      ];
+    },
+    breaks: [(s) => send(s, tagged(s, '受付2'), 'a'), set('x13copy', 'none', 'rds')],
+  },
+
+  EX14: {
+    cfg: { scaling: [
+      { key: 'x14min', label: 'いちばん少ない台数', options: [['1', '1台'], ['2', '2台']] },
+      { key: 'x14max', label: 'いちばん多い台数', options: [['2', '2台'], ['4', '4台']] },
+      { key: 'x14after', label: '空いてきたら', options: [['keep', '増やしたままにする'], ['less', '台数を減らす']] }] },
+    shelf: ['scaling', 'ec2', 'linux', 'container'],
+    start(s) {
+      const b = lay(s, 'お客さん', { alb: { pos: [3, 4], locked: true }, ec2: { pos: [8, 0], tag: '受付1' } });
+      second(s, b, { pos: [8, 4], tag: '受付2' });
+      add(s, 'scaling', { pos: [14, 3] });
+    },
+    solve(s) {
+      const a = one(s, 'scaling');
+      Object.assign(a.cfg, { x14min: '2', x14max: '4', x14after: 'less' });
+      wire(s, ...all(s, 'ec2').map((e) => [a, e]));
+    },
+    run(m) {
+      const alb = m.part('alb')[0], a = m.part('scaling').find((i) => to(m, i, 'ec2')), ruled = new Set(a ? m.outs(a.id, 'request').map((o) => o.to.id) : []);
+      const desks = m.outs(alb.id, 'request').filter((o) => o.to.part === 'container' && m.running(o.to) && to(m, o.to, 'rds')), roots = [...new Set(desks.map((o) => m.root(o.to).id))];
+      const fixedN = roots.filter((r) => !ruled.has(r)).length, auto = a && roots.some((r) => ruled.has(r)), idle = m.part('ec2').filter((e) => !roots.includes(e.id) && !ruled.has(e.id)).length;
+      const lo = Number(a?.cfg.x14min), hi = Number(a?.cfg.x14max);
+      let now = 0, cost = 0, wait = 0, night = 0;
+      for (const [clock, hours, load] of [['深夜', 8, 20], ['朝', 8, 100], ['昼', 2, 400], ['夜', 6, 100]]) {
+        m.clock = clock;
+        if (auto) { const need = Math.min(hi, Math.max(lo, Math.ceil(load / 100) - fixedN)), last = now; now = a.cfg.x14after === 'less' ? need : Math.max(now, need);
+          if (last && now !== last) m.say(now > last ? `混んできたので、受付を${now}台に増やす` : `空いてきたので、受付を${now}台に減らす`, { via: m.outs(a.id, 'request').map((o) => o.link.id), kind: 'request' }); }
+        const n = now + fixedN, over = Math.max(0, load - n * 100);
+        cost += (n + idle) * hours;
+        if (clock === '深夜') { night = n; m.say(`1台が壊れる。${n > 1 ? '残りの受付が注文を受ける' : '注文を受ける機械がない'}`, { at: roots[0] || alb.id, ok: n > 1 }); }
+        if (clock === '昼') wait = over;
+        m.say(`毎秒${load}件を、${n}台で受ける${over ? `。${over}件が待たされる` : ''}`, { via: desks.slice(0, 2).map((o) => o.link.id), at: alb.id, kind: 'request', ok: !over });
+      }
+      m.clock = '24:00'; m.say(`1日の費用は${cost}点`, { at: a?.id || roots[0] || alb.id, ok: cost <= 60 });
+      const none = why('混む時間も空く時間も、台数が変わらない', '受付の台数を変える部品', 'Auto Scaling から、受付の Amazon EC2 へ、通信の線', a?.id || m.part('scaling')[0]?.id || roots[0] || alb.id);
+      const gone = roots.length ? null : why('注文を受ける機械がない', '振り分けた先の受付', 'ALB から Docker へ、Docker から Amazon RDS へ、通信の線', alb.id);
+      return [
+        check('昼も、待たされるお客さんがいない', !gone && !wait, gone ? '受付がない' : wait ? `毎秒${wait}件` : '0件', gone || (auto ? why('昼の2時間だけ、受付が足りない', '増やしてよい台数', 'Auto Scaling の「いちばん多い台数」', a.id) : none)),
+        check('1日の費用が60点以内', !gone && cost <= 60, gone ? '受付がない' : `${cost}点`, gone || (!auto ? none : fixedN + idle ? why('空いた時間も、台数の変わらない機械が動いている', 'Auto Scaling が受け持っていない機械', 'Auto Scaling から、もう一台の Amazon EC2 へ、通信の線', m.part('ec2').find((e) => !ruled.has(e.id))?.id) : why('昼が終わっても、増やした機械が動き続けている', '空いてきたときの決まり', 'Auto Scaling の「空いてきたら」', a.id))),
+        check('深夜に1台壊れても、注文を受ける', night > 1, gone ? '受付がない' : night > 1 ? '受ける' : '受けられない', gone || (auto ? why('1台しかない時間に壊れると、次の機械が動くまで受付がない', '空いている時間の台数', 'Auto Scaling の「いちばん少ない台数」', a.id) : why('受付が1台しかない', 'ALB が振り分ける先', 'ALB から、もう一台の Docker へ、通信の線', alb.id))),
+      ];
+    },
+    breaks: [set('x14after', 'keep', 'scaling'), set('x14min', '1', 'scaling')],
+  },
+
+  EX15: {
+    zones: { key: 'x15room', parts: ['alb', 'ec2', 'rds', 'nat'], areas: [{ v: 'open', name: '外に面した部屋', x: 2.6, y: 0.4, w: 6.8, h: 7.2 }, { v: 'deep', name: '奥の部屋', x: 10.6, y: 0.4, w: 6.8, h: 7.2 }] },
+    cfg: {
+      ...Object.fromEntries(['alb', 'ec2', 'rds', 'nat'].map((p) => [p, [{ key: 'x15room', label: '置く部屋', options: [['open', '外に面した部屋'], ['deep', '奥の部屋']] }]])),
+      rds: [{ key: 'x15room', label: '置く部屋', options: [['open', '外に面した部屋'], ['deep', '奥の部屋']] }, { key: 'x15gate', label: '門番（Security Group）が通す相手', grant: true, options: [['any', 'だれでも'], ['app', '受付の機械だけ']] }],
+    },
+    shelf: ['nat'],
+    start(s) {
+      const b = lay(s, '利用者', { alb: { pos: [3, 2], tag: '入口', locked: true }, ec2: { pos: [5, 2], tag: '受付の機械', locked: true }, rds: { pos: [8, 1], tag: '貸出の台帳', locked: true } });
+      add(s, 'nat', { pos: [3, 6] });
+    },
+    solve(s) {
+      const db = one(s, 'rds');
+      send(s, one(s, 'ec2'), 'deep'); send(s, db, 'deep'); db.cfg.x15gate = 'app';
+      wire(s, [one(s, 'container'), one(s, 'nat')]);
+    },
+    run(m) {
+      const alb = m.part('alb')[0], pc = m.part('ec2')[0], db = m.part('rds')[0], go = to(m, alb, 'container'), box = m.part('container').find((i) => m.running(i) && m.root(i).id === pc.id), read = to(m, go?.to, 'rds');
+      const inside = (i) => i.cfg.x15room === 'deep', gate = db.cfg.x15gate === 'app', door = !inside(alb), seek = door && go && read;
+      m.clock = '開館中';
+      if (!door) m.bad('入口が奥の部屋にあり、利用者が入れない', { at: alb.id });
+      else if (seek) { m.say('利用者が、蔵書を探す', { via: [...via(go), ...via(read)], kind: 'request' }); m.say('蔵書の一覧を返す', { via: via(go), rev: true, kind: 'response' }); }
+      else m.bad('入口から台帳までの線が、途中で切れている', { at: alb.id });
+      m.clock = '深夜';
+      m.say('知らない人が、台帳の5432番をたたく', { at: db.id });
+      m.say(inside(db) ? '外から奥の部屋へ続く道がない。届かない' : gate ? '門番が断る' : '門番が通してしまう。合言葉を何度でも試せる', { at: db.id, ok: inside(db) || gate });
+      m.clock = '点検の日';
+      m.say('点検の人が、門番の決まりを間違えて、だれでも通すようにした', { at: pc.id });
+      const bare = [db, pc].filter((i) => !inside(i));
+      m.say(bare.length ? `${bare.map((i) => i.tag).join('と')}に、外から届いてしまう` : '奥の部屋なので、それでも外からは届かない', { at: (bare[0] || db).id, ok: !bare.length });
+      m.clock = '更新の日';
+      const nat = to(m, box, 'nat'), out = box && (!inside(pc) || (nat && !inside(nat.to)));
+      m.say(out ? (inside(pc) ? '受付が、NAT Gatewayを通って更新を取りに行く' : '受付が、外から直接更新を受け取る') : nat ? '出口そのものが奥の部屋にあり、外へ出られない' : '奥の部屋から外へ出る道がなく、更新が止まる', { via: inside(pc) ? via(nat) : [], at: nat ? undefined : pc.id, kind: 'request', ok: !!out });
+      if (out && inside(pc)) m.say('知らない人がNAT Gatewayから入ろうとする。断る', { at: nat.to.id });
+      return [
+        check('利用者が、蔵書を探せる', seek, seek ? '探せる' : '探せない', door ? why('利用者の頼みごとが、台帳まで届かない', '入口から台帳までの線', 'ALB から Docker へ、Docker から Amazon RDS へ、通信の線', alb.id) : why('利用者まで、外から入れなくなった', '利用者を迎える入口の部屋', 'ALB の「置く部屋」', alb.id)),
+        check('台帳の門番は、受付だけを通す', gate, gate ? '受付だけ' : 'だれでも', why('台帳の窓口を、だれでもたたける', '台帳の門番が通す相手', 'Amazon RDS の「門番が通す相手」', db.id)),
+        check('門番の決まりを間違えた日も、外から届かない', !bare.length, bare.length ? '届く' : '届かない', why('門番が間違えると、外の人がそのまま届いてしまう', `${bare.map((i) => i.tag).join('と')}を置いた部屋`, `${bare[0]?.part === 'rds' ? 'Amazon RDS' : 'Amazon EC2'} の「置く部屋」`, bare[0]?.id)),
+        check('受付の機械が、外から更新を受け取れる', out, out ? '受け取れる' : '止まる', nat ? why('出口までは行けるのに、その先へ出られない', '出口を置いた部屋', 'NAT Gateway の「置く部屋」', nat.to.id) : why('奥の部屋の機械が、更新を取りに行けない', '奥の部屋から外へ出る道', 'Docker から NAT Gateway へ、通信の線', box?.id || pc.id)),
+      ];
+    },
+    breaks: [(s) => cut(s, one(s, 'container'), one(s, 'nat')), (s) => send(s, one(s, 'alb'), 'deep')],
+  },
 };
 
 // 応用編だけの設定を、部品の定義に足す。その注文でだけ見える
@@ -629,7 +763,8 @@ for (const [o, x] of Object.entries(EXTRA)) {
     const top = list(s).filter((i) => i.pos && !i.base);
     for (const i of list(s)) if (i.pos && !i.tray && list(s).some((c) => c.host === i.id)) i.tray = [0, 1];
     const ids = new Set(top.map((i) => i.id)), low = Math.max(...top.map((i) => i.pos[1] + sizeOf(i.part)), ...arrange(s).trays.filter((t) => ids.has(t.root)).map((t) => Math.ceil(t.y + t.h)));
-    for (const i of list(s)) if (i.pos) i.pos = [i.pos[0] + 4, i.pos[1] + 2 + (i.base ? 0 : 7 - low)];
+    for (const i of list(s)) if (i.pos) i.pos = [i.pos[0] + 4, i.pos[1] + 2 + (i.base || x.zones ? 0 : 7 - low)];
+    if (x.zones) { s.zones = { ...x.zones, areas: x.zones.areas.map((z) => ({ ...z, x: z.x + 4, y: z.y + 2 })) }; settle(s); }
   };
   x.run = (m) => {
     const gap = hasBase(m.s) && routine(m);

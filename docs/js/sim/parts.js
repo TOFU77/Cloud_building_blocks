@@ -69,6 +69,8 @@ export const SPEC = {
     { key: 'swap', label: '入れ替え方', since: 22, options: [['stop', '先に今の版を止める'], ['healthy', '新しい版が元気だと分かってから']] }] },
   fargate: { in: ['request'], accepts: ['container'], machine: true },
   alb: { in: ['request'], out: ['request'] },
+  scaling: { out: ['request'] },
+  nat: { in: ['request'] },
   codebuild: { in: ['request'], out: ['request'] },
   api: { in: ['request'], out: ['request'] },
   dynamodb: { in: ['request'] },

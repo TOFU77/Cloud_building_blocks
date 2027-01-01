@@ -3,6 +3,10 @@ webui,dns,名前の控え,fresh,空（新しい端末）,true,false
 webui,dns,名前の控え,stale,旧い回答（残り240秒）,false,false
 webui,x8key,二社の鍵,web,ブラウザに置く,true,true
 webui,x8key,二社の鍵,back,ブラウザに置かない,false,true
+ec2,x13az,置く建物,a,建物A,true,false
+ec2,x13az,置く建物,b,建物B,false,false
+ec2,x15room,置く部屋,open,外に面した部屋,true,false
+ec2,x15room,置く部屋,deep,奥の部屋,false,false
 sg,open,通す相手,none,だれも通さない,true,true
 sg,open,通す相手,check,検査用の端末だけ,false,true
 sg,open,通す相手,all,お客さん全員,false,true
@@ -29,6 +33,15 @@ rds,sync,台帳を写すとき,stop,書込みを止め、最後の1件まで写�
 rds,sync,台帳を写すとき,follow,増えた分を写し続け、最後に短く止める,false,false
 rds,backup,自動の控え,off,取らない,true,false
 rds,backup,自動の控え,on,取る,false,false
+rds,x13az,置く建物,a,建物A,true,false
+rds,x13az,置く建物,b,建物B,false,false
+rds,x13copy,台帳の控え,none,置かない,true,false
+rds,x13copy,台帳の控え,same,同じ建物に置く,false,false
+rds,x13copy,台帳の控え,other,別の建物に置き、同時に書く,false,false
+rds,x15room,置く部屋,open,外に面した部屋,true,false
+rds,x15room,置く部屋,deep,奥の部屋,false,false
+rds,x15gate,門番（Security Group）が通す相手,any,だれでも,true,true
+rds,x15gate,門番（Security Group）が通す相手,app,受付の機械だけ,false,true
 lambda,slots,同時に動く数,1,1つ,true,false
 lambda,slots,同時に動く数,5,5つ,false,false
 lambda,name,見本に付ける名前,new,作るたびに新しい名前,true,false
@@ -67,6 +80,16 @@ ecs,x9kind,動かし方,keep,終わっても、また起動し直す,true,false
 ecs,x9kind,動かし方,once,一回だけ動かして終わる,false,false
 fargate,x9time,借りる時間の上限,15,15分,true,false
 fargate,x9time,借りる時間の上限,60,60分,false,false
+alb,x15room,置く部屋,open,外に面した部屋,true,false
+alb,x15room,置く部屋,deep,奥の部屋,false,false
+scaling,x14min,いちばん少ない台数,1,1台,true,false
+scaling,x14min,いちばん少ない台数,2,2台,false,false
+scaling,x14max,いちばん多い台数,2,2台,true,false
+scaling,x14max,いちばん多い台数,4,4台,false,false
+scaling,x14after,空いてきたら,keep,増やしたままにする,true,false
+scaling,x14after,空いてきたら,less,台数を減らす,false,false
+nat,x15room,置く部屋,open,外に面した部屋,true,false
+nat,x15room,置く部屋,deep,奥の部屋,false,false
 api,x6ack,参加者に「受け取りました」と言うのは,before,届いたらすぐ,true,false
 api,x6ack,参加者に「受け取りました」と言うのは,after,受付票を残してから,false,false
 proxy,x7to,送ってよい宛先,any,どこでも,true,true

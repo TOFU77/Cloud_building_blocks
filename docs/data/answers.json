@@ -841,6 +841,75 @@
      "optional": false
     }
    ]
+  },
+  {
+   "id": "EX13",
+   "solution": "EC2を建物AとBに1台ずつ置き、ALBから両方へ振り分ける。RDSの控えは別の建物に置き、同時に書く",
+   "alternative": "受付を、建物を二つ指定したFargateで動かす。RDSの控えは同じように別の建物へ置く",
+   "failures": [
+    {
+     "type": "A",
+     "wrong": "2台とも建物Aに置く",
+     "symptom": "建物Aが停電すると、2台とも止まる",
+     "probe": "受付の機械が置いてある建物を数える",
+     "fix": "1台を建物Bへ移す",
+     "optional": false
+    },
+    {
+     "type": "D",
+     "wrong": "台帳の控えを置かない",
+     "symptom": "受付は動いているのに、予約が出ない",
+     "probe": "台帳と控えの場所を見る",
+     "fix": "別の建物に控えを置き、同時に書く",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX14",
+   "solution": "Auto Scalingで受付の機械を2台から4台の間で増減させ、空いたら減らす。1日52点",
+   "alternative": "ECSとFargateで動かし、受付の数を同じ決まりで増減させる",
+   "failures": [
+    {
+     "type": "J",
+     "wrong": "空いても、増やしたまま",
+     "symptom": "昼のあとも4台が動き、1日64点になる",
+     "probe": "時間帯ごとの台数を見る",
+     "fix": "空いてきたら台数を減らす",
+     "optional": false
+    },
+    {
+     "type": "E",
+     "wrong": "いちばん少ない台数が1台",
+     "symptom": "深夜に1台壊れると、注文を受けられない",
+     "probe": "空いている時間の台数を見る",
+     "fix": "いちばん少ない台数を2台にする",
+     "optional": false
+    }
+   ]
+  },
+  {
+   "id": "EX15",
+   "solution": "ALBとNAT Gatewayを外に面した部屋に残し、EC2とRDSを奥の部屋へ移す。台帳の門番は受付だけを通し、更新はNAT Gatewayを通して取りに行く",
+   "alternative": "更新を済ませた箱を外で作ってECRに置き、受付の機械は、網の中の専用の口から受け取る",
+   "failures": [
+    {
+     "type": "A",
+     "wrong": "NAT Gatewayへの線を外す",
+     "symptom": "蔵書は探せるのに、更新だけが止まる",
+     "probe": "奥の部屋から外へ出る道をたどる",
+     "fix": "DockerからNAT Gatewayへ線を引く",
+     "optional": false
+    },
+    {
+     "type": "C",
+     "wrong": "ALBも奥の部屋へ移す",
+     "symptom": "利用者も入れなくなる",
+     "probe": "利用者から入口までの道をたどる",
+     "fix": "ALBを外に面した部屋に戻す",
+     "optional": false
+    }
+   ]
   }
  ],
  "title": "Cloud building blocks"

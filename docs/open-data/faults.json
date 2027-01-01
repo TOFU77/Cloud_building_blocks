@@ -79,5 +79,11 @@
 {"fault_id": "EX11-F1", "order_id": "EX11", "circuit_id": "EX11-fault1", "type": "J", "type_name": "費用・工数の超過", "wrong": "旧機を残す", "symptom": "通常102点", "probe": "固定費", "fix": "切替後に停止解約"},
 {"fault_id": "EX11-F2", "order_id": "EX11", "circuit_id": "EX11-fault2", "type": "A", "type_name": "経路・宛先の誤り", "wrong": "受付先が旧機", "symptom": "移行後に照会失敗", "probe": "呼出先", "fix": "新処理へ変更"},
 {"fault_id": "EX12-F1", "order_id": "EX12", "circuit_id": "EX12-fault1", "type": "I", "type_name": "観測・通知の欠落", "wrong": "原本アクセスだけ集計", "symptom": "2行しかない", "probe": "ヒット数", "fix": "閲覧ログを使う"},
-{"fault_id": "EX12-F2", "order_id": "EX12", "circuit_id": "EX12-fault2", "type": "H", "type_name": "重複・取りこぼし", "wrong": "不明を人に含める", "symptom": "7対3対0", "probe": "未分類行", "fix": "独立欄を用意"}
+{"fault_id": "EX12-F2", "order_id": "EX12", "circuit_id": "EX12-fault2", "type": "H", "type_name": "重複・取りこぼし", "wrong": "不明を人に含める", "symptom": "7対3対0", "probe": "未分類行", "fix": "独立欄を用意"},
+{"fault_id": "EX13-F1", "order_id": "EX13", "circuit_id": "EX13-fault1", "type": "A", "type_name": "経路・宛先の誤り", "wrong": "2台とも建物Aに置く", "symptom": "建物Aが停電すると、2台とも止まる", "probe": "受付の機械が置いてある建物を数える", "fix": "1台を建物Bへ移す"},
+{"fault_id": "EX13-F2", "order_id": "EX13", "circuit_id": "EX13-fault2", "type": "D", "type_name": "保存先・永続性の誤り", "wrong": "台帳の控えを置かない", "symptom": "受付は動いているのに、予約が出ない", "probe": "台帳と控えの場所を見る", "fix": "別の建物に控えを置き、同時に書く"},
+{"fault_id": "EX14-F1", "order_id": "EX14", "circuit_id": "EX14-fault1", "type": "J", "type_name": "費用・工数の超過", "wrong": "空いても、増やしたまま", "symptom": "昼のあとも4台が動き、1日64点になる", "probe": "時間帯ごとの台数を見る", "fix": "空いてきたら台数を減らす"},
+{"fault_id": "EX14-F2", "order_id": "EX14", "circuit_id": "EX14-fault2", "type": "E", "type_name": "処理能力不足・待ち行列の滞留", "wrong": "いちばん少ない台数が1台", "symptom": "深夜に1台壊れると、注文を受けられない", "probe": "空いている時間の台数を見る", "fix": "いちばん少ない台数を2台にする"},
+{"fault_id": "EX15-F1", "order_id": "EX15", "circuit_id": "EX15-fault1", "type": "A", "type_name": "経路・宛先の誤り", "wrong": "NAT Gatewayへの線を外す", "symptom": "蔵書は探せるのに、更新だけが止まる", "probe": "奥の部屋から外へ出る道をたどる", "fix": "DockerからNAT Gatewayへ線を引く"},
+{"fault_id": "EX15-F2", "order_id": "EX15", "circuit_id": "EX15-fault2", "type": "C", "type_name": "本人確認・権限・公開範囲の誤り", "wrong": "ALBも奥の部屋へ移す", "symptom": "利用者も入れなくなる", "probe": "利用者から入口までの道をたどる", "fix": "ALBを外に面した部屋に戻す"}
 ]}

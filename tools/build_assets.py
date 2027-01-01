@@ -23,18 +23,21 @@ def data():
         "texture": "assets/faces/ca.webp",
         "lesson": "申請した名前を確かめて証明書を出す役。この教材だけで通用する架空の認証局。",
     })
+    more = json.loads((ROOT / "tools" / "tsuika.json").read_text("utf8"))   # あとから足した部品と注文。絵は tools/faces
+    parts += [{**p, "texture": f"assets/faces/{p['id']}.webp"} for p in more["parts"]]
     (out / "parts.json").write_text(json.dumps(parts, ensure_ascii=False, indent=1), "utf8")
     tidy = json.loads((ROOT / "tools" / "seiton.json").read_text("utf8"))   # 欠番だった12番
     extra = json.loads((ROOT / "tools" / "hosoku.json").read_text("utf8"))["orders"]   # 出題者からの補足
     for n in ("orders", "answers", "benchmarks"):
         d = json.loads((SRC / f"{n}.json").read_text("utf8"))
         if n == "orders":   # 応用編は別の資料にある
-            d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"]
+            d["orders"] += json.loads((SRC / "追加注文.json").read_text("utf8"))["orders"] + more["orders"]
             d["orders"].insert([o["id"] for o in d["orders"]].index("11") + 1, tidy["order"])
             for o in d["orders"]:
                 o.update(extra.get(o["id"], {}))
         if n == "answers":
             d["answers"].insert([a["id"] for a in d["answers"]].index("11") + 1, tidy["answer"])
+            d["answers"] += more["answers"]
         (out / f"{n}.json").write_text(json.dumps(d, ensure_ascii=False, indent=1), "utf8")
     layout = json.loads((SRC / "layout.json").read_text("utf8"))
     (out / "notice.json").write_text(json.dumps(layout["notice"], ensure_ascii=False, indent=1), "utf8")
@@ -45,7 +48,8 @@ def faces(parts):
     out = DOCS / "assets" / "faces"
     out.mkdir(parents=True, exist_ok=True)
     for p in parts:
-        im = Image.open(SRC / "clement" / f"face-{p['id']}.png").convert("RGB")
+        own = ROOT / "tools" / "faces" / f"face-{p['id']}.png"
+        im = Image.open(own if own.exists() else SRC / "clement" / f"face-{p['id']}.png").convert("RGB")
         im.save(out / f"{p['id']}.webp", quality=88, method=6)
 
 

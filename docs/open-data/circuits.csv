@@ -163,3 +163,15 @@ EX12-start,EX12,start,false,,17,13
 EX12-reference,EX12,reference,true,,17,14
 EX12-fault1,EX12,fault1,false,,17,14
 EX12-fault2,EX12,fault2,false,,17,14
+EX13-start,EX13,start,false,,12,8
+EX13-reference,EX13,reference,true,,12,8
+EX13-fault1,EX13,fault1,false,,12,8
+EX13-fault2,EX13,fault2,false,,12,8
+EX14-start,EX14,start,false,,13,8
+EX14-reference,EX14,reference,true,,13,10
+EX14-fault1,EX14,fault1,false,,13,10
+EX14-fault2,EX14,fault2,false,,13,10
+EX15-start,EX15,start,false,,10,6
+EX15-reference,EX15,reference,true,,10,7
+EX15-fault1,EX15,fault1,false,,10,6
+EX15-fault2,EX15,fault2,false,,10,7

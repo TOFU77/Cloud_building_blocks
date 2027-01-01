@@ -12,14 +12,23 @@ const LINES = [['webui', 'dns'], ['webui', 'alb'], ['alb', 'container'], ['conta
 export function lay(s, who, up = {}) {
   const id = {}, own = (part, opt) => { id[part] = add(s, part, opt); if (!up[part]) s.inst[id[part]].base = true; return id[part]; };
   for (const [part, pos] of Object.entries(SEAT)) own(part, { pos, ...(part === 'webui' && { tag: who }), ...up[part] });
-  own('linux', { host: id.ec2 }); own('sg', { host: id.ec2 }); own('container', { host: id.linux });
-  for (const [part, at] of Object.entries(INSIDE)) s.inst[id[part]].tray = at;
+  // 機械を上へ出すときは、中身も一緒に出す。場所を取るので、門番は省く
+  const kin = (part, host) => { own(part, { host }); if (up.ec2) delete s.inst[id[part]].base; s.inst[id[part]].tray = INSIDE[part]; };
+  kin('linux', id.ec2); kin('container', id.linux);
+  if (!up.ec2) kin('sg', id.ec2);
   for (const [a, b] of LINES) tie(s, id[a], id[b]);
   s.base = true;
   return id;
 }
 // 基本システムの線
 export function tie(s, a, b) { if (link(s, 'request', a, b).ok) s.links.at(-1).base = true; }
+// もう一台の受付。同じ中身を載せ、ALB からの線と台帳への線を引く
+export function second(s, id, opt) {
+  const ec2 = add(s, 'ec2', opt), linux = add(s, 'linux', { host: ec2 }), box = add(s, 'container', { host: linux });
+  s.inst[linux].tray = INSIDE.linux; s.inst[box].tray = INSIDE.container;
+  link(s, 'request', id.alb, box); link(s, 'request', box, id.rds);
+  return ec2;
+}
 export const hasBase = (s) => !!s.base;
 
 // 枠で囲む範囲。L は layout.js の arrange の結果
@@ -37,7 +46,8 @@ export function routine(m) {
   const label = (i, part) => `${i ? m.label(i) : NAME.webui} から ${NAME[part]} へ、通信の線`;
   let lack = null;
   const ask = (i, part) => { const o = go(i, part); if (!o) lack ||= { at: i?.id, part: label(i, part) }; return o; };
-  const a = ask(web, 'alb'), c = a && ask(a.to, 'container');
+  const a = ask(web, 'alb'), most = (o) => ['rds', 'elasticache', 's3'].filter((p) => go(o.to, p)).length,
+    desks = a ? m.outs(a.to.id, 'request').filter((o) => o.to.part === 'container' && m.running(o.to)) : [], c = desks.sort((x, y) => most(y) - most(x))[0] || (a && ask(a.to, 'container'));   // 受付が何台あっても、いちばんつながっている一台を見る
   ask(web, 'dns');
   const ends = c ? ['rds', 'elasticache', 's3'].map((p) => ask(c.to, p)) : [];
   m.clock = 'ふだん';

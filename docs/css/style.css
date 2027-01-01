@@ -236,6 +236,7 @@ a.line { text-decoration: none; display: inline-block; line-height: 28px; }
 #result:not([hidden]) ~ #model { display: none; } /* 結果の札にも納品のボタンがある */
 
 /* 応用編の基本システムの名札 */
+.baseName.zone { color: var(--yellow); border-color: var(--yellow); }
 .baseName { translate: 0 -100%; padding: 1px 8px 2px; background: var(--deep); color: var(--mint); font-size: 12px; line-height: 1.4; white-space: nowrap; border: 1px solid var(--mint); border-radius: 3px; pointer-events: none; }
 
 /* 正式名称と役目 */

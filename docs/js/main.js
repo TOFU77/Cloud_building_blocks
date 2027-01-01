@@ -13,6 +13,7 @@ import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
 import { lost, putBack } from './sim/restore.js';
 import { baseBox, hasBase } from './sim/base.js';
+import { settle } from './sim/zones.js';
 import { presetsFor, placePreset } from './sim/presets.js';
 import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } from './sim/scenes.js';
 
@@ -90,6 +91,7 @@ function keep() {
 function change(fn) {
   const before = B.clone(S), r = fn(S);
   if (r === false || r?.ok === false) { S = before; return r; }
+  if (!settle(S, before)) { S = before; render(); say('移す先に、空きがありません', true); setTimeout(hush, 1800); return { ok: false, why: '移す先に、空きがありません' }; }
   undo.push(before);
   if (undo.length > 60) undo.shift();
   stopPlay(); closeResult(); stale = true;
@@ -104,7 +106,7 @@ function goBack() {
   keep(); render(); drawHistory();
 }
 // 机の部品がすべて入る所から始める。応用編は下まで使うので、下の帯の分をあける
-const seeAll = () => view.reveal([...view.L.pos.keys()], S.base ? { l: 0, r: 0, t: 14, b: 48 } : undefined);
+const seeAll = () => view.reveal([...view.L.pos.keys()], S.base ? { l: 0, r: 0, t: S.zones ? 64 : 14, b: 48 } : undefined);
 function enter() {
   stopPlay(); cancelModes(); closeResult();
   exp = null; undo = []; logAt = -1; result = null;
@@ -234,6 +236,7 @@ function decorate(L) {
     put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
   };
   const b0 = ui.fold ? null : baseBox(S, L);
+  if (S.zones && !ui.fold) for (const z of S.zones.areas) out.push({ at: [z.x, z.y], dx: 0, dy: 0, y: 0, el: el('span', { className: 'baseName zone', textContent: z.name }) });
   if (b0) out.push({ at: [b0.x, b0.y], dx: 0, dy: 0, y: 0, el: el('span', { className: 'baseName', textContent: '基本システム（配線済み）' }) });
   for (const b of L.blocks) out.push({ at: [b.x, b.y, b.n], dx: 0, dy: 0, trim: 0, el: el('div', { className: `block${route && !b.ids.some((x) => route.parts.has(x)) ? ' dim' : ''}`, title: '長押しで中身の一覧' }, el('b', { textContent: blockName(b) }), el('p', { textContent: b.ids.map((x) => nameOf(S.inst[x])).join('・') })) });
   if (ui.lens === 'request') for (const w of L.bundles || []) out.push({ at: w.at, dx: 0, dy: 0, el: el('button', { type: 'button', className: 'chip mid bundle', textContent: `${w.ids.length}本`, title: '束ねた線の行き先を見る', onclick: () => bundleDialog(w.ids) }) });

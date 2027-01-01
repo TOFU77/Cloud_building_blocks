@@ -630,5 +630,21 @@
   "group": "名前と証明書",
   "texture": "assets/faces/ca.webp",
   "lesson": "申請した名前を確かめて証明書を出す役。この教材だけで通用する架空の認証局。"
+ },
+ {
+  "id": "scaling",
+  "name": "Auto Scaling",
+  "label": "Auto Scaling",
+  "group": "計算機",
+  "lesson": "台数の下限と上限、増やすきっかけと減らすきっかけを区別。",
+  "texture": "assets/faces/scaling.webp"
+ },
+ {
+  "id": "nat",
+  "name": "NAT Gateway",
+  "label": "NAT Gateway",
+  "group": "境界",
+  "lesson": "内から外へ出る道と、外から内へ入る道を区別。",
+  "texture": "assets/faces/nat.webp"
  }
 ]

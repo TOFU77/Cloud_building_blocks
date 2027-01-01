@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>パブリックサブネットとプライベートサブネット、NAT Gatewayの役割｜Cloud building blocks</title>
+<meta name="description" content="町の図書館の司書から届く注文「台帳は奥の部屋へ」を題材に、ALB（お客さんを受付に振り分ける係）、EC2（店の外に借りる機械）、RDS（台帳の預かり所）、NAT Gateway（奥の部屋から外へ出るだけの、一方通行の出口）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex15/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="パブリックサブネットとプライベートサブネット、NAT Gatewayの役割">
+<meta property="og:description" content="町の図書館の司書から届く注文「台帳は奥の部屋へ」を題材に、ALB（お客さんを受付に振り分ける係）、EC2（店の外に借りる機械）、RDS（台帳の預かり所）、NAT Gateway（奥の部屋から外へ出るだけの、一方通行の出口）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/guide/ex15/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "パブリックサブネットとプライベートサブネット、NAT Gatewayの役割", "description": "町の図書館の司書から届く注文「台帳は奥の部屋へ」を題材に、ALB（お客さんを受付に振り分ける係）、EC2（店の外に借りる機械）、RDS（台帳の預かり所）、NAT Gateway（奥の部屋から外へ出るだけの、一方通行の出口）の役目を、絵と短い文で説明します。ブラウザで組んで試せる無料の教材付き。", "url": "https://tofu77.github.io/Cloud_building_blocks/guide/ex15/", "inLanguage": "ja", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/"}, {"@type": "ListItem", "position": 2, "name": "解説の一覧", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/"}, {"@type": "ListItem", "position": 3, "name": "パブリックサブネットとプライベートサブネット、NAT Gatewayの役割", "item": "https://tofu77.github.io/Cloud_building_blocks/guide/ex15/"}]}]</script>
+</head>
+<body>
+<header><a href="../../">Cloud building blocks</a><span>個人制作の非公式教材</span></header>
+<main>
+<nav aria-label="現在地"><a href="../../">Cloud building blocks</a> ／ <a href="../../guide/">解説の一覧</a></nav>
+<h1>パブリックサブネットとプライベートサブネット、NAT Gatewayの役割</h1>
+<p class="lead">町から届く注文を手がかりに学ぶ解説です。題材は、注文EX15「台帳は奥の部屋へ」です。</p>
+<p><a class="go" href="../../#EX15">この注文を、机の上で組んで試す</a></p>
+<h2>届いた手紙</h2><blockquote><p>知らない人が、貸出の台帳に何度も合言葉を試していると、点検の人に言われました。利用者さんには、これまでどおり蔵書を探してもらいたいです。台帳と受付の機械には、外の人が直接触れないようにしてください。受付の機械の更新も、止めないでください。</p><footer>町の図書館　司書より</footer></blockquote>
+<h2>この注文で覚える部品</h2><section class="part" id="alb"><img src="../../assets/faces/alb.webp" alt="ALBの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>ALB</h3><p class="full" lang="en">Application Load Balancer</p><p class="gloss">お客さんを受付に振り分ける係</p>
+<p>お客さんの要求を、元気な受付だけに回します。</p><p class="sub">Load Balancerは、負荷をならす物という意味です。標準のポート番号は、80（HTTP）、443（HTTPS）です。</p></div></section>
+<section class="part" id="ec2"><img src="../../assets/faces/ec2.webp" alt="EC2の役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>EC2</h3><p class="full" lang="en">Amazon Elastic Compute Cloud</p><p class="gloss">店の外に借りる機械</p>
+<p>店の外にある機械を、時間で借りたものです。中のLinuxやソフトの世話は、借りた人がします。</p><p class="sub">Cが二つ続くので、EC2と呼びます。Elasticは、必要に応じて増減できるという意味です。</p></div></section>
+<section class="part" id="rds"><img src="../../assets/faces/rds.webp" alt="RDSの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>RDS</h3><p class="full" lang="en">Amazon Relational Database Service</p><p class="gloss">台帳の預かり所</p>
+<p>感想の台帳を、機械の世話ごと預かります。控えも自動で取ります。</p><p class="sub">標準のポート番号は、5432（PostgreSQLの場合）です。</p></div></section>
+<section class="part" id="nat"><img src="../../assets/faces/nat.webp" alt="NAT Gatewayの役目を表す絵" width="128" height="128" loading="lazy"><div>
+<h3>NAT Gateway</h3><p class="full" lang="en">Network Address Translation Gateway</p><p class="gloss">奥の部屋から外へ出るだけの、一方通行の出口</p>
+<p>奥の部屋の機械が、外へ頼みごとをするときだけ使う出口です。外の人は、ここから入れません。</p><p class="sub">Network Address Translation（住所の付け替え）を略して、NATと呼びます。ナットと読みます。</p></div></section>
+<h2>出題者からの補足</h2><ul><li>いまの机は、ひとまず動く素の組み方です。入口も受付の機械も台帳も、外に面した部屋にあります。台帳の門番は、だれでも通しています。</li><li>部屋は、AWSではサブネットと呼びます。インターネットへ直接つながる道がある部屋と、ない部屋があります。部品を枠の中へ動かすか、「置く部屋」を選ぶと、あなたは置く部屋を変えられます。</li><li>NAT Gatewayは、外へ続く道が要るので、外に面した部屋に置きます。奥の部屋の機械は、ここを通って外へ出ます。</li></ul>
+<h2>司書に引き渡せる条件</h2><ul><li>蔵書の検索成功</li><li>台帳の門番は受付だけを許可</li><li>門番の誤設定中も外から到達0件</li><li>受付の機械の更新成功</li></ul><p>試験：利用者が蔵書を探す。知らない人が台帳の5432番をたたく。門番の決まりを間違えた日にも、もう一度たたく。最後に、受付の機械が外へ更新を取りに行く</p>
+<h2>よくある誤りと直し方</h2><h3>NAT Gatewayへの線を外す</h3><dl><dt>症状</dt><dd>蔵書は探せるのに、更新だけが止まる</dd><dt>確かめ方</dt><dd>奥の部屋から外へ出る道をたどる</dd><dt>直し方</dt><dd>DockerからNAT Gatewayへ線を引く</dd></dl><h3>ALBも奥の部屋へ移す</h3><dl><dt>症状</dt><dd>利用者も入れなくなる</dd><dt>確かめ方</dt><dd>利用者から入口までの道をたどる</dd><dt>直し方</dt><dd>ALBを外に面した部屋に戻す</dd></dl>
+<details><summary>構成例と別解を見る</summary><dl><dt>構成例</dt><dd>ALBとNAT Gatewayを外に面した部屋に残し、EC2とRDSを奥の部屋へ移す。台帳の門番は受付だけを通し、更新はNAT Gatewayを通して取りに行く</dd><dt>別解</dt><dd>更新を済ませた箱を外で作ってECRに置き、受付の機械は、網の中の専用の口から受け取る</dd></dl></details>
+<h2>この教材から、あなたへの問い</h2><p>受付の機械は、NAT Gatewayを通って外へ出られます。外の人が、そこから入って来られないのはなぜですか。</p>
+<nav class="near" aria-label="前後の解説"><a href="../ex14/"><small>前の解説</small>Auto Scalingとは：混む時間だけEC2を増やす</a></nav>
+</main>
+<footer>
+<p><a href="../../">教材を開く</a>　<a href="../../guide/">解説の一覧</a>　<a href="../../guide/parts/">部品の用語集</a>　<a href="../../open-data/">研究・分析用データ</a></p>
+<p>クラウドとソフトウェアの構成を学ぶために個人が制作した非公式のシミュレーターです。各製品・サービスの提供元による監修、承認、協賛や提携はありません。料金・性能は学習用の仮想値です。店や住所は架空です。実際の設計や見積もりには、各サービスの公式資料をご確認ください。</p>
+<p>Amazon Web Services、AWS および関連する商標は Amazon.com, Inc. またはその関連会社に帰属します。Docker® は Docker, Inc. の商標または登録商標です。Linux® は Linus Torvalds の登録商標です。その他の製品名・サービス名および商標は各権利者に帰属します。</p>
+<p>© 2026 福田徹　文章・図版・データは <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>（第三者の権利とプログラムを除く）。範囲は<a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a>に記しています。部品のアイコン画像は、ChatGPTで生成したものです。</p>
+</footer>
+</body>
+</html>
