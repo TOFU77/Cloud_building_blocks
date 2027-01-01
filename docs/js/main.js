@@ -107,10 +107,29 @@ function goBack() {
 }
 // 机の部品がすべて入る所から始める。応用編は下まで使うので、下の帯の分をあける
 const seeAll = () => view.reveal([...view.L.pos.keys()], S.base ? { l: 0, r: 0, t: S.zones ? 64 : 14, b: 48 } : undefined);
+// 机のURL。#EX13 のようにお題の番号を、比較の机なら #lab-A を付ける。番号を付けて開けば、その机に着く
+const deskName = () => (D.lab.on ? `lab-${D.lab.variant}` : D.order);
+function askedDesk() {
+  let h = '';
+  try { h = decodeURIComponent(location.hash.slice(1)).toUpperCase(); } catch { /* 読めない識別子は、無いものとして扱う */ }
+  const v = h.startsWith('LAB-') && VARIANTS.find((x) => h === `LAB-${x}`);
+  return v ? { lab: v } : PLAYABLE.includes(h) ? { order: h } : null;
+}
+function toDesk({ lab, order: o }) {
+  D.lab.on = !!lab;
+  if (lab) D.lab.variant = lab; else { D.order = o; ready(o); }
+}
+let signed = false;
+function signUrl() {
+  const url = `#${deskName()}`;
+  if (location.hash !== url) history[signed ? 'pushState' : 'replaceState'](null, '', url);   // 開いた直後は、履歴を増やさない
+  signed = true;
+}
 function enter() {
   stopPlay(); cancelModes(); closeResult();
   exp = null; undo = []; logAt = -1; result = null;
   S = openBoard();
+  signUrl();
   ui.selected = null;
   view.forget(); ui.spots = null;
   ui.open.clear(); ui.pick = null; before = null;
@@ -1220,9 +1239,10 @@ async function boot() {
   if (!PLAYABLE.includes(D.order)) D.order = '01';
   // 基本システムが付く前の応用編の机は、新しい始まりに替える。納品の記録は残す
   for (const o of PLAYABLE) if (o[0] === 'E' && (D.starts[o] || D.boards[o]) && !hasBase(D.starts[o] || D.boards[o])) { delete D.starts[o]; delete D.boards[o]; delete D.models[o]; delete D.places[o]; }
-  // 解説ページの「机の上で組んで試す」から来たとき
-  const asked = decodeURIComponent(location.hash.slice(1)), came = PLAYABLE.includes(asked);
-  if (came) { D.lab.on = false; D.order = asked; ready(asked); history.replaceState(null, '', location.pathname + location.search); }
+  // 番号の付いたURLや、解説ページの「机の上で組んで試す」から来たとき
+  const was = deskName(), asked = askedDesk();
+  if (asked) toDesk(asked);
+  const came = !D.lab.on && was !== deskName();   // 読み込み直しただけなら、手紙は開き直さない
   const dock = () => showHistory(FRAME.matches && !D.historyClosed);
   dock();
   FRAME.addEventListener('change', dock);
@@ -1280,6 +1300,16 @@ async function boot() {
       } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dropCarry(t); }
     }
   }, true);
+  // 戻る・進むと、URLの番号の書き替え
+  addEventListener('popstate', () => {
+    const to = askedDesk();
+    if (!to) { signed = false; signUrl(); return; }
+    const old = deskName();
+    toDesk(to);
+    if (old === deskName()) { signed = false; signUrl(); return; }   // 小文字で書かれた番号などを、正しい形に直す
+    shut(); signed = false; enter();
+    if (!D.lab.on && !D.tried[D.order]) orderDialog();
+  });
   S = openBoard();
   enter();
   if (came || (!D.lab.on && !D.tried[D.order])) orderDialog();
