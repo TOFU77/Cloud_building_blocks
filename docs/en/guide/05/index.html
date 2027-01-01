@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Saving and Backing Up a Database: PostgreSQL | Cloud building blocks</title>
+<meta name="description" content="The order &quot;Comments That Survive Closing Time&quot; from Town Photo Studio explains the jobs of PostgreSQL (the comment ledger) and Backup (makes the backups) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/05/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/05/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/05/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Saving and Backing Up a Database: PostgreSQL">
+<meta property="og:description" content="The order &quot;Comments That Survive Closing Time&quot; from Town Photo Studio explains the jobs of PostgreSQL (the comment ledger) and Backup (makes the backups) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/05/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Saving and Backing Up a Database: PostgreSQL", "description": "The order \"Comments That Survive Closing Time\" from Town Photo Studio explains the jobs of PostgreSQL (the comment ledger) and Backup (makes the backups) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/05/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "Saving and Backing Up a Database: PostgreSQL", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/05/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/05/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>Saving and Backing Up a Database: PostgreSQL</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order 05, &quot;Comments That Survive Closing Time&quot;.</p>
+<p><a class="go" href="../../../?lang=en#05">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>When I switched the shop&#x27;s power off last night, yesterday&#x27;s comments disappeared. Please keep them readable the next morning. I&#x27;d also like a backup that can be restored on another machine if this one breaks.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="postgres"><img src="../../../assets/faces/postgres.webp" alt="Picture showing the job of PostgreSQL" width="128" height="128" loading="lazy"><div>
+<h3>PostgreSQL</h3><p class="gloss">The comment ledger</p>
+<p>The comment ledger. It handles additions and searches in order and commits them to the disk.</p><p class="sub">Pronounced &quot;post-gres-Q-L&quot;. Standard port: 5432.</p></div></section>
+<section class="part" id="backup"><img src="../../../assets/faces/backup.webp" alt="Picture showing the job of Backup" width="128" height="128" loading="lazy"><div>
+<h3>Backup</h3><p class="gloss">Makes the backups</p>
+<p>Starts by itself at a set time every night. It asks the ledger for its contents and stores them on separate media.</p></div></section>
+<h2>Notes about this order</h2><ul><li>In this simulator, Backup uses Linux&#x27;s scheduler and starts by itself at 22:00 every night. It needs no wire to set it off.</li></ul>
+<h2>Where people get stuck</h2><h3>Who starts the backup</h3><p>NGINX and App Logic look after customers. You need a backup even on a day when nobody visits, so the backup job is kept apart from customer service and starts by the clock.</p><h3>Where the backup is copied from</h3><p>While PostgreSQL is running, it keeps rewriting its files on the Disk. If Backup copies those files directly, half-written data gets mixed in and you may not be able to restore it.</p><p>Backup asks PostgreSQL for a complete, consistent copy. You draw one wire from Backup to the ledger, and one to the Disk where the backup is kept.</p>
+<h2>Conditions for handing over to the Owner</h2><ul><li>2 comments after restart</li><li>Contents match after the restore</li></ul><p>Test: Save 2 comments, restart, then restore an empty DB from the backup on separate media</p>
+<h2>Common mistakes and how to fix them</h2><h3>Save only in memory</h3><dl><dt>What you see</dt><dd>0 in the morning</dd><dt>How to check</dt><dd>Compare before and after the restart</dd><dt>How to fix it</dt><dd>Commit to a lasting DB</dd></dl><h3>Save the backup only on the same disk that may fail</h3><dl><dt>What you see</dt><dd>Can&#x27;t be restored when the original media is lost</dd><dt>How to check</dt><dd>Check which machine the media belongs to</dd><dt>How to fix it</dt><dd>Test a restore from separate media</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Keep PostgreSQL on lasting storage and reply after committing. Make a backup on separate media and check it can be restored</dd><dt>Alternative</dt><dd>MySQL with matching save code also works</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>The database saving a comment and you being able to restore it from a backup: how are these two different?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../04/"><small>Previous</small>How a Web Server and an API Share the Work: NGINX, Uvicorn and FastAPI</a><a href="../06/"><small>Next</small>How Caching Works: When to Throw Away a Copy in Redis</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

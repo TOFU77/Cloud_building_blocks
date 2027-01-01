@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>How CI/CD Works: Automatic Publishing with Git and GitHub Actions | Cloud building blocks</title>
+<meta name="description" content="The order &quot;Publish Automatically After Final Approval&quot; from Town Photo Studio explains the jobs of Git (records changes to the text) and GitHub (keeps the text) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/11/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/11/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/11/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="How CI/CD Works: Automatic Publishing with Git and GitHub Actions">
+<meta property="og:description" content="The order &quot;Publish Automatically After Final Approval&quot; from Town Photo Studio explains the jobs of Git (records changes to the text) and GitHub (keeps the text) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/11/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "How CI/CD Works: Automatic Publishing with Git and GitHub Actions", "description": "The order \"Publish Automatically After Final Approval\" from Town Photo Studio explains the jobs of Git (records changes to the text) and GitHub (keeps the text) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/11/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "How CI/CD Works: Automatic Publishing with Git and GitHub Actions", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/11/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/11/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>How CI/CD Works: Automatic Publishing with Git and GitHub Actions</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order 11, &quot;Publish Automatically After Final Approval&quot;.</p>
+<p><a class="go" href="../../../?lang=en#11">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>I edit the exhibition text after closing time. Please have the machine automatically publish only the version I&#x27;ve approved. Don&#x27;t show customers my drafts, or versions that failed the machine&#x27;s tests.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="git"><img src="../../../assets/faces/git.webp" alt="Picture showing the job of Git" width="128" height="128" loading="lazy"><div>
+<h3>Git</h3><p class="gloss">Records changes to the text</p>
+<p>Records each change to the text, and keeps drafts and approved text on separate branches.</p><p class="sub">Pronounced with a hard G, as in &quot;get&quot;.</p></div></section>
+<section class="part" id="github"><img src="../../../assets/faces/github.webp" alt="Picture showing the job of GitHub" width="128" height="128" loading="lazy"><div>
+<h3>GitHub</h3><p class="gloss">Keeps the text</p>
+<p>Keeps the recorded text somewhere it can be seen from outside the shop, and tells others when text arrives.</p></div></section>
+<section class="part" id="actions"><img src="../../../assets/faces/actions.webp" alt="Picture showing the job of GitHub Actions" width="128" height="128" loading="lazy"><div>
+<h3>GitHub Actions</h3><p class="gloss">Runs tests and publishing automatically</p>
+<p>Tests the text when it arrives and publishes what passed.</p></div></section>
+<h2>Notes about this order</h2><ul><li>The &quot;text&quot; in this order means both the exhibition text and the program that displays it. Each time you publish, both are packed into one OCI Image and replaced together.</li><li>The display machine (the first one) keeps answering customers with its software installed piece by piece. The spare machine (the second one) is the one you prepared in order 10 to run OCI Images.</li><li>In this order, a version counts as published once it reaches the Docker on the spare machine. Switching the customers&#x27; entrance to another machine comes later, in Migration.</li></ul>
+<h2>Where people get stuck</h2><h3>Who the publishing job hands the result to</h3><p>NGINX hands out files that are on a Disk. If you give NGINX only the files, the program that displays them stays on the old version.</p><p>Docker replaces the whole OCI Image. If the box that passed the tests and the box you published have the same fingerprint, you know they are the same thing.</p>
+<h2>Conditions for handing over to the Owner</h2><ul><li>Deployed only once, the last time</li><li>Succeeds even after the PC is switched off</li></ul><p>Test: Submit a draft, a production version that fails, then a production version that passes</p>
+<h2>Common mistakes and how to fix them</h2><h3>Deploy from every branch</h3><dl><dt>What you see</dt><dd>Drafts are published</dd><dt>How to check</dt><dd>Check the trigger</dd><dt>How to fix it</dt><dd>Add a production-only condition</dd></dl><h3>Fetch another latest version after the build</h3><dl><dt>What you see</dt><dd>The version that passed and the published one differ</dd><dt>How to check</dt><dd>Compare the artifact IDs</dd><dt>How to fix it</dt><dd>Deploy the version that passed as it is</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>GitHub Actions checks production changes and deploys only the artifact that passed. The runner is on another machine that can reach the display machine</dd><dt>Alternative</dt><dd>An independent Jenkins runner also works</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Are the artifact the machine tested and the artifact that reached the display machine the same thing? How do you check?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../10/"><small>Previous</small>How Docker Works: Dockerfile, OCI Image and Compose</a><a href="../12/"><small>Next</small>Laying Out a System Diagram: A Desk That Reads from Left to Right</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

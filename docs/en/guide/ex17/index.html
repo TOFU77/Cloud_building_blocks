@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>From EC2 to Lambda: The Cost of a Month with No Visitors | Cloud building blocks</title>
+<meta name="description" content="The order &quot;The Bill for a Quiet Month&quot; from Repair Workshop explains the jobs of WebUI (the screen in the customer&#x27;s hands) and API Gateway (the counter where requests arrive) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex17/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex17/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex17/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="From EC2 to Lambda: The Cost of a Month with No Visitors">
+<meta property="og:description" content="The order &quot;The Bill for a Quiet Month&quot; from Repair Workshop explains the jobs of WebUI (the screen in the customer&#x27;s hands) and API Gateway (the counter where requests arrive) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex17/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "From EC2 to Lambda: The Cost of a Month with No Visitors", "description": "The order \"The Bill for a Quiet Month\" from Repair Workshop explains the jobs of WebUI (the screen in the customer's hands) and API Gateway (the counter where requests arrive) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex17/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "From EC2 to Lambda: The Cost of a Month with No Visitors", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex17/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/ex17/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>From EC2 to Lambda: The Cost of a Month with No Visitors</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order EX17, &quot;The Bill for a Quiet Month&quot;.</p>
+<p><a class="go" href="../../../?lang=en#EX17">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>The inquiry machine I rented for an exhibition is still running day and night. This month customers made only ten thousand inquiries. Could you cut my computing cost to half or less without changing how customers use it?</p><footer>Owner, Repair Workshop</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="webui"><img src="../../../assets/faces/webui.webp" alt="Picture showing the job of WebUI" width="128" height="128" loading="lazy"><div>
+<h3>WebUI</h3><p class="full" lang="en">Web User Interface</p><p class="gloss">The screen in the customer&#x27;s hands</p>
+<p>A screen that runs on the customer&#x27;s own device. It doesn&#x27;t run inside the shop&#x27;s machine. It goes to get photos and comments by address or by name.</p></div></section>
+<section class="part" id="api"><img src="../../../assets/faces/api.webp" alt="Picture showing the job of API Gateway" width="128" height="128" loading="lazy"><div>
+<h3>API Gateway</h3><p class="full" lang="en">Amazon API Gateway</p><p class="gloss">The counter where requests arrive</p>
+<p>A counter that receives customers&#x27; requests. The work inside is passed to other parts.</p><p class="sub">API is short for Application Programming Interface, a counter between programs.</p></div></section>
+<section class="part" id="lambda"><img src="../../../assets/faces/lambda.webp" alt="Picture showing the job of Lambda" width="128" height="128" loading="lazy"><div>
+<h3>Lambda</h3><p class="full" lang="en">AWS Lambda</p><p class="gloss">A small job that runs only when called</p>
+<p>Runs only when work arrives. With no work, waiting costs nothing.</p><p class="sub">Named after the &quot;lambda&quot;, a small function in programming.</p></div></section>
+<section class="part" id="dynamodb"><img src="../../../assets/faces/dynamodb.webp" alt="Picture showing the job of DynamoDB" width="128" height="128" loading="lazy"><div>
+<h3>DynamoDB</h3><p class="full" lang="en">Amazon DynamoDB</p><p class="gloss">A record shelf you look up by number</p>
+<p>A record shelf that returns one record at once when you give its number.</p></div></section>
+<h2>Notes about this order</h2><ul><li>The desk now holds a plain first build that more or less works. The EC2 rented for the exhibition keeps running on nights with no inquiries.</li><li>Only the parts for inquiries count towards the compute cost. The base system&#x27;s EC2 is the shop&#x27;s front desk machine, so it isn&#x27;t counted.</li></ul>
+<h2>Conditions for handing over to the Owner</h2><ul><li>Inquiry results unchanged</li><li>Compute cost of 50 points or less in a normal month</li><li>Busy-month comparison shown</li></ul><p>Test: 10,000 a month including the existing EC2; after the change, also compare 800,000 a month</p>
+<h2>Common mistakes and how to fix them</h2><h3>Keep the old machine</h3><dl><dt>What you see</dt><dd>102 points normally</dd><dt>How to check</dt><dd>Fixed cost</dd><dt>How to fix it</dt><dd>Stop and cancel it after switching</dd></dl><h3>The front desk still points to the old machine</h3><dl><dt>What you see</dt><dd>Inquiries fail after the move</dd><dt>How to check</dt><dd>What is being called</dd><dt>How to fix it</dt><dd>Change it to the new processing</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Keep the front desk, move the processing to Lambda and cancel the old EC2. 2 points for 10,000 a month, 160 for 800,000</dd><dt>Alternative</dt><dd>Pay per use in normal months, and switch to a fixed 100-point slot like the existing one in busy months</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Would you recommend the same design to the workshop owner for a busy month with more inquiries?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../ex16/"><small>Previous</small>Cognito vs IAM: Authentication and Authorization</a><a href="../ex18/"><small>Next</small>Why the Bill Continues After You Stop EC2, and AWS Budgets</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

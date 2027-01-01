@@ -988,7 +988,7 @@ async function afterDelivery() {
       : btn('写真配信を比べる', () => { shut(); goLab('A'); }, 'go'),
     next && D.byModel[o.id] && btn('次も模範解答で見る', () => { shut(); goOrder(next, true); }, 'line'),
     btn('この机で続ける', shut, 'line')),
-    el('p', { className: 'sub' }, a('この注文の解説をページで読む', `guide/${o.id.toLowerCase()}/`, 'noopener')),
+    el('p', { className: 'sub' }, a('この注文の解説をページで読む', `${lang === 'en' ? 'en/' : ''}guide/${o.id.toLowerCase()}/`, 'noopener')),
     next === 'EX01' && el('p', { className: 'sub', textContent: '応用編は、注文ごとに別の机です。どれからでも始められます。' }),
     next === 'M01' && el('p', { className: 'sub', textContent: '移行編は、ここまでの仕事を受け持つ部品だけに絞り、左から右へ並べた机から始まります。' }),
   );
@@ -1087,7 +1087,7 @@ function copyright(notice = true) {
   return el('div', { className: 'copy' }, credit(),
     ...(notice ? noticeBody() : []),
     el('p', {}, '性能や費用の数値、店や住所は教材のための架空のものです。実際の設計や見積もりには、各サービスの公式資料をご確認ください。内容の正確性や継続的な提供は保証していません。'),
-    el('p', {}, '読んで学べる', a('注文ごとの解説', 'guide/', 'noopener'), 'と、略語を正式名称から引ける', a('部品の用語集', 'guide/parts/', 'noopener'), 'もあります。'),
+    el('p', {}, '読んで学べる', a('注文ごとの解説', `${lang === 'en' ? 'en/' : ''}guide/`, 'noopener'), 'と、略語を正式名称から引ける', a('部品の用語集', `${lang === 'en' ? 'en/' : ''}guide/parts/`, 'noopener'), 'もあります。'),
     el('p', {}, '研究・分析用に、回路と故障と試験結果の', a('データ（JSON・CSV）', 'open-data/', 'noopener'), 'を配布しています。'),
     el('p', {}, '使用しているもの：', a('three.js', 'vendor/LICENSE-three.txt'), '（MIT）。進みぐあいは、この端末のブラウザだけに保存します。'),
     el('p', {}, btn('進みぐあいをすべて消す', (e) => {

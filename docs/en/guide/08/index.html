@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Counting Access Logs: cron and Japan Time | Cloud building blocks</title>
+<meta name="description" content="The order &quot;The Six O&#x27;Clock Report&quot; from Town Photo Studio explains the jobs of cron (a clock that starts work at set times) and Log store (a counter and store for records) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/08/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/08/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/08/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Counting Access Logs: cron and Japan Time">
+<meta property="og:description" content="The order &quot;The Six O&#x27;Clock Report&quot; from Town Photo Studio explains the jobs of cron (a clock that starts work at set times) and Log store (a counter and store for records) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/08/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Counting Access Logs: cron and Japan Time", "description": "The order \"The Six O'Clock Report\" from Town Photo Studio explains the jobs of cron (a clock that starts work at set times) and Log store (a counter and store for records) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/08/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "Counting Access Logs: cron and Japan Time", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/08/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/08/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>Counting Access Logs: cron and Japan Time</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order 08, &quot;The Six O&#x27;Clock Report&quot;.</p>
+<p><a class="go" href="../../../?lang=en#08">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>Every morning at six, Japan time, please report which photos customers looked at yesterday. Even if the machine counts again, don&#x27;t count the same view twice.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="cron"><img src="../../../assets/faces/cron.webp" alt="Picture showing the job of cron" width="128" height="128" loading="lazy"><div>
+<h3>cron</h3><p class="gloss">A clock that starts work at set times</p>
+<p>Starts work when the set time comes. It doesn&#x27;t do the work itself.</p><p class="sub">The name comes from &quot;chronos&quot;, Greek for time.</p></div></section>
+<section class="part" id="logs"><img src="../../../assets/faces/logs.webp" alt="Picture showing the job of Log store" width="128" height="128" loading="lazy"><div>
+<h3>Log store</h3><p class="full" lang="en">Log Store</p><p class="gloss">A counter and store for records</p>
+<p>Receives records of when, who and what was viewed, and sorts them so they&#x27;re easy to find. It can receive from other machines too.</p></div></section>
+<section class="part" id="report"><img src="../../../assets/faces/report.webp" alt="Picture showing the job of Counting script" width="128" height="128" loading="lazy"><div>
+<h3>Counting script</h3><p class="full" lang="en">Report</p><p class="gloss">Counts the records and writes the report</p>
+<p>Counts the stored records and writes one report for the day.</p></div></section>
+<h2>Where people get stuck</h2><h3>Who records the views</h3><p>When a customer only looks at a photo, the web server at the entrance (NGINX or Apache) answers by itself. The request never reaches App Logic.</p><p>The usual rule is to record at the part that every request you want to count must pass through. Which part is that in this shop? Draw a wire from it to the Log Store.</p>
+<h2>Conditions for handing over to the Owner</h2><ul><li>6:00 a.m.</li><li>2 views for the previous day</li><li>1 report per day</li></ul><p>Test: 2 views at 23:59 the day before (Japan time) and 1 at 00:00 today. Run the same count again</p>
+<h2>Common mistakes and how to fix them</h2><h3>Started at 6:00 UTC</h3><dl><dt>What you see</dt><dd>Arrives at 3 p.m. in Japan</dd><dt>How to check</dt><dd>Look at the clock setting</dd><dt>How to fix it</dt><dd>Specify it in Japan time</dd></dl><h3>Added up again on a re-run</h3><dl><dt>What you see</dt><dd>4 in total</dd><dt>How to check</dt><dd>Compare the daily outputs</dd><dt>How to fix it</dt><dd>Replace by target day</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Keep access logs and start the counting script with cron. Overwrite by the previous day&#x27;s date</dd><dt>Alternative</dt><dd>An OS timer at the same time also works</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Which part decides when the counting starts? Which part decides where &quot;yesterday&quot; begins and ends?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../07/"><small>Previous</small>How Message Queues Work: RabbitMQ and Workers</a><a href="../09/"><small>Next</small>Server Monitoring and Log Forwarding: Prometheus, Alertmanager and Fluent Bit</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

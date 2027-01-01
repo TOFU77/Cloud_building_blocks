@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>How Docker Works: Dockerfile, OCI Image and Compose | Cloud building blocks</title>
+<meta name="description" content="The order &quot;Running It on Another Machine&quot; from Town Photo Studio explains the jobs of Docker (takes boxes out and runs them) and Dockerfile (the written recipe for a box) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/10/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/10/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/10/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="How Docker Works: Dockerfile, OCI Image and Compose">
+<meta property="og:description" content="The order &quot;Running It on Another Machine&quot; from Town Photo Studio explains the jobs of Docker (takes boxes out and runs them) and Dockerfile (the written recipe for a box) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/10/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "How Docker Works: Dockerfile, OCI Image and Compose", "description": "The order \"Running It on Another Machine\" from Town Photo Studio explains the jobs of Docker (takes boxes out and runs them) and Dockerfile (the written recipe for a box) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/10/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "How Docker Works: Dockerfile, OCI Image and Compose", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/10/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/10/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>How Docker Works: Dockerfile, OCI Image and Compose</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order 10, &quot;Running It on Another Machine&quot;.</p>
+<p><a class="go" href="../../../?lang=en#10">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>The new comment section didn&#x27;t work on the spare machine I prepared. Please make the same version run there, and make sure customers&#x27; comments and my photos don&#x27;t disappear however many times it is restarted.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="container"><img src="../../../assets/faces/container.webp" alt="Picture showing the job of Docker" width="128" height="128" loading="lazy"><div>
+<h3>Docker</h3><p class="gloss">Takes boxes out and runs them</p>
+<p>Takes out an image and runs it the same way on any machine.</p><p class="sub">Pronounced &quot;DOCK-er&quot;.</p></div></section>
+<section class="part" id="dockerfile"><img src="../../../assets/faces/dockerfile.webp" alt="Picture showing the job of Dockerfile" width="128" height="128" loading="lazy"><div>
+<h3>Dockerfile</h3><p class="gloss">The written recipe for a box</p>
+<p>The recipe for an image. It also says which version of which component to use.</p></div></section>
+<section class="part" id="image"><img src="../../../assets/faces/image.webp" alt="Picture showing the job of OCI image" width="128" height="128" loading="lazy"><div>
+<h3>OCI image</h3><p class="full" lang="en">Open Container Initiative Image</p><p class="gloss">A box with everything packed inside</p>
+<p>An artifact with the program and everything it needs packed together. It carries a fingerprint of its contents.</p><p class="sub">OCI is the short name of the group that defines the shape of the box.</p></div></section>
+<section class="part" id="compose"><img src="../../../assets/faces/compose.webp" alt="Picture showing the job of Docker Compose" width="128" height="128" loading="lazy"><div>
+<h3>Docker Compose</h3><p class="gloss">Notes on how to start things</p>
+<p>Writes down what to start with which settings, and starts it the same way every time. It doesn&#x27;t copy settings from another machine.</p></div></section>
+<h2>Notes about this order</h2><ul><li>The spare machine has only Linux on it. The display machine&#x27;s software and settings are not copied to it automatically.</li></ul>
+<h2>Where people get stuck</h2><h3>The direction from recipe, to box, to the part that runs it</h3><p>From the recipe written in the Dockerfile comes an OCI Image: a box with a fingerprint. Docker takes the box out and runs it. It only flows this one way.</p><p>If you fix the thing that is running, the Dockerfile does not change. If you copied a recipe from the running thing, you would inherit broken bits and changes nobody remembers. When you want to fix something, you rewrite the Dockerfile and make a new box.</p><h3>What Compose takes care of</h3><p>Compose writes down which box to start, and with which settings. It makes the spare machine&#x27;s Docker start the same way every time. It does not copy the display machine&#x27;s settings to the spare machine.</p><h3>Where the comments and photos are kept</h3><p>When Docker recreates a box, anything written inside it is gone. Comments and photos you can&#x27;t afford to lose go on a Disk outside the box.</p>
+<h2>Conditions for handing over to the Owner</h2><ul><li>Starts from the same artifact</li><li>The 2 existing comments are kept</li></ul><p>Test: Deploy to an empty spare machine, delete the container, then recreate it from the same version</p>
+<h2>Common mistakes and how to fix them</h2><h3>Specify only a movable tag</h3><dl><dt>What you see</dt><dd>Behaves differently on the spare machine</dd><dt>How to check</dt><dd>Compare the digests</dd><dt>How to fix it</dt><dd>Specify the same artifact</dd></dl><h3>Save comments in the writable layer</h3><dl><dt>What you see</dt><dd>Lost when recreated</dd><dt>How to check</dt><dd>Trace where they are saved</dd><dt>How to fix it</dt><dd>Connect lasting storage</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Make an image from a Dockerfile with fixed dependencies and start it with Compose. Keep the DB and photos on outside lasting storage</dd><dt>Alternative</dt><dd>A fixed image with explicit start settings also works</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Which parts may you delete and rebuild? Which ones would upset the owner or the customers if they were deleted?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../09/"><small>Previous</small>Server Monitoring and Log Forwarding: Prometheus, Alertmanager and Fluent Bit</a><a href="../11/"><small>Next</small>How CI/CD Works: Automatic Publishing with Git and GitHub Actions</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

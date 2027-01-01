@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>ECR, ECS, Fargate and ALB: What Each One Does | Cloud building blocks</title>
+<meta name="description" content="The order &quot;Open While Updating&quot; from Town Photo Studio explains the jobs of ECR (a warehouse for boxes) and ECS (the control tower for boxes) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/m11/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/m11/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/m11/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="ECR, ECS, Fargate and ALB: What Each One Does">
+<meta property="og:description" content="The order &quot;Open While Updating&quot; from Town Photo Studio explains the jobs of ECR (a warehouse for boxes) and ECS (the control tower for boxes) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/m11/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "ECR, ECS, Fargate and ALB: What Each One Does", "description": "The order \"Open While Updating\" from Town Photo Studio explains the jobs of ECR (a warehouse for boxes) and ECS (the control tower for boxes) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/m11/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "ECR, ECS, Fargate and ALB: What Each One Does", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/m11/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/m11/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>ECR, ECS, Fargate and ALB: What Each One Does</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order M11, &quot;Open While Updating&quot;.</p>
+<p><a class="go" href="../../../?lang=en#M11">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>Please switch the comment section to the new version while customers are viewing the exhibition. If the new version isn&#x27;t well, customers should keep using the current one.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="ecr"><img src="../../../assets/faces/ecr.webp" alt="Picture showing the job of ECR" width="128" height="128" loading="lazy"><div>
+<h3>ECR</h3><p class="full" lang="en">Amazon Elastic Container Registry</p><p class="gloss">A warehouse for boxes</p>
+<p>Keeps finished images with their fingerprints.</p><p class="sub">Registry means a place where things are registered.</p></div></section>
+<section class="part" id="ecs"><img src="../../../assets/faces/ecs.webp" alt="Picture showing the job of ECS" width="128" height="128" loading="lazy"><div>
+<h3>ECS</h3><p class="full" lang="en">Amazon Elastic Container Service</p><p class="gloss">The control tower for boxes</p>
+<p>Decides what to run and how many, and switches only after the new version is known to be healthy.</p></div></section>
+<section class="part" id="fargate"><img src="../../../assets/faces/fargate.webp" alt="Picture showing the job of Fargate" width="128" height="128" loading="lazy"><div>
+<h3>Fargate</h3><p class="full" lang="en">AWS Fargate</p><p class="gloss">A workshop for boxes, with no machines to look after</p>
+<p>Rents a place to run containers without having to choose a machine.</p><p class="sub">Pronounced &quot;FAR-gate&quot;.</p></div></section>
+<section class="part" id="alb"><img src="../../../assets/faces/alb.webp" alt="Picture showing the job of ALB" width="128" height="128" loading="lazy"><div>
+<h3>ALB</h3><p class="full" lang="en">Application Load Balancer</p><p class="gloss">Directs customers to the front desks</p>
+<p>Sends customers&#x27; requests only to front desks that are healthy.</p><p class="sub">A load balancer evens out the load. Standard port: 80 (HTTP), 443 (HTTPS).</p></div></section>
+<h2>Where people get stuck</h2><h3>What ECR, ECS and Fargate each do</h3><p>ECR is the warehouse that stores boxes (OCI Images). ECS is the control tower that decides which boxes to run and how many. Fargate is the workshop where boxes run.</p><p>Because the three are separate, you can replace them one at a time. Boxes in the warehouse can be used in other workshops, and the workshop can be changed from Fargate to EC2. Permissions and prices are set separately too. They&#x27;re offered in small pieces and used together as a set.</p><p>Kubernetes is a control tower like ECS. It isn&#x27;t used in any order here.</p><h3>What Fargate is for</h3><p>Fargate isn&#x27;t a place for trying things out. It runs the real front desk that answers customers. You&#x27;re spared preparing and maintaining machines.</p><h3>The old version after the switch</h3><p>Once the new version is known to be healthy, the old version is taken off the customers&#x27; front desk and stopped.</p><p>It&#x27;s common to keep the old version&#x27;s box in ECR. If a problem is found in the new version, you can go back to the previous one right away.</p><h3>AWS&#x27;s share, your share (Fargate)</h3><p>When you move the front desk to Fargate, looking after the machine that runs the boxes, and its Linux, becomes AWS&#x27;s job.</p><p>The program in the box, and updating the components packed into it, are your job. Deciding who may do what, and how customers&#x27; data is handled, stay with you whichever service you choose.</p>
+<h2>Conditions for handing over to the Owner</h2><ul><li>0 customers sent to the bad version</li><li>The good version is kept</li><li>0 failed requests</li></ul><p>Test: Deploy a good version, then one that goes wrong after starting, with 1 request every second</p>
+<h2>Common mistakes and how to fix them</h2><h3>Stop the old version first</h3><dl><dt>What you see</dt><dd>No connection while starting</dd><dt>How to check</dt><dd>Time of the stop</dd><dt>How to fix it</dt><dd>Stop it after the health check</dd></dl><h3>Fetched again by a movable tag</h3><dl><dt>What you see</dt><dd>Differs from the tested version</dd><dt>How to check</dt><dd>Digest</dd><dt>How to fix it</dt><dd>Fix it to the version that passed</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Actions registers to ECR. ECS and Fargate run old and new side by side, and ALB switches after a health check. Cancel the EC2 that no longer has a job</dd><dt>Alternative</dt><dd>Keep two sets with ECS on EC2 and switch after a health check</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Which part keeps the artifact of the new version? Which part is running it?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../m10/"><small>Previous</small>CloudWatch vs Prometheus: Watching from Outside the Shop</a><a href="../m12/"><small>Next</small>Finishing a Move from On-Premises to AWS</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

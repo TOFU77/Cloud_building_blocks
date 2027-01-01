@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>Publishing an S3 Site Automatically with GitHub Actions | Cloud building blocks</title>
+<meta name="description" content="The order &quot;Hand In the Text, Close the Shop&quot; from Local History Editorial Office explains the jobs of GitHub (keeps the text) and GitHub Actions (runs tests and publishing automatically) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex03/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex03/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex03/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="Publishing an S3 Site Automatically with GitHub Actions">
+<meta property="og:description" content="The order &quot;Hand In the Text, Close the Shop&quot; from Local History Editorial Office explains the jobs of GitHub (keeps the text) and GitHub Actions (runs tests and publishing automatically) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex03/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "Publishing an S3 Site Automatically with GitHub Actions", "description": "The order \"Hand In the Text, Close the Shop\" from Local History Editorial Office explains the jobs of GitHub (keeps the text) and GitHub Actions (runs tests and publishing automatically) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex03/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "Publishing an S3 Site Automatically with GitHub Actions", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex03/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/ex03/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>Publishing an S3 Site Automatically with GitHub Actions</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order EX03, &quot;Hand In the Text, Close the Shop&quot;.</p>
+<p><a class="go" href="../../../?lang=en#EX03">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>Once I put the approved text in the production branch, I close my computer and go home. Please have only what I&#x27;ve approved on the site by the next morning. Don&#x27;t show readers my drafts.</p><footer>Editor-in-Chief, Local History Editorial Office</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="github"><img src="../../../assets/faces/github.webp" alt="Picture showing the job of GitHub" width="128" height="128" loading="lazy"><div>
+<h3>GitHub</h3><p class="gloss">Keeps the text</p>
+<p>Keeps the recorded text somewhere it can be seen from outside the shop, and tells others when text arrives.</p></div></section>
+<section class="part" id="actions"><img src="../../../assets/faces/actions.webp" alt="Picture showing the job of GitHub Actions" width="128" height="128" loading="lazy"><div>
+<h3>GitHub Actions</h3><p class="gloss">Runs tests and publishing automatically</p>
+<p>Tests the text when it arrives and publishes what passed.</p></div></section>
+<section class="part" id="s3"><img src="../../../assets/faces/s3.webp" alt="Picture showing the job of S3" width="128" height="128" loading="lazy"><div>
+<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">A storehouse for whole files</p>
+<p>An outside storehouse for photos and files. You can decide who may read them.</p><p class="sub">Called S3 because there are three S&#x27;s in a row.</p></div></section>
+<section class="part" id="cloudfront"><img src="../../../assets/faces/cloudfront.webp" alt="Picture showing the job of CloudFront" width="128" height="128" loading="lazy"><div>
+<h3>CloudFront</h3><p class="full" lang="en">Amazon CloudFront</p><p class="gloss">Photo delivery points around the world</p>
+<p>Keeps copies of photos near customers and returns them from there when they&#x27;re viewed again.</p><p class="sub">Standard port: 80 (HTTP), 443 (HTTPS).</p></div></section>
+<h2>Notes about this order</h2><ul><li>The desk now holds a plain first build that more or less works. Text arriving on any branch is sent to the storehouse, and the edge location returns yesterday&#x27;s articles left at the front desk.</li><li>GitHub and Actions are outside the readers&#x27; path. They form a back road that replaces what&#x27;s in the storehouse.</li></ul>
+<h2>Conditions for handing over to the Editor-in-Chief</h2><ul><li>0 drafts published</li><li>The new production version is available the next morning</li><li>No long-lived keys embedded</li></ul><p>Test: Make 1 change to a draft and 1 to production, then stop the device</p>
+<h2>Common mistakes and how to fix them</h2><h3>Deploy every branch</h3><dl><dt>What you see</dt><dd>Drafts published</dd><dt>How to check</dt><dd>What triggered it</dd><dt>How to fix it</dt><dd>Allow only production</dd></dl><h3>Keep the old key for a long time</h3><dl><dt>What you see</dt><dd>Still the old screen the next morning</dd><dt>How to check</dt><dd>Version in the response</dd><dt>How to fix it</dt><dd>Update to a versioned URL</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Actions checks only production, deploys to S3 with short-lived credentials, and updates to versioned URLs</dd><dt>Alternative</dt><dd>Deploy from an independent Jenkins under the same conditions</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>After the editor&#x27;s computer was closed, which computer carried on publishing?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../ex02/"><small>Previous</small>Why an S3 Image Returns 403: OAC and Paths</a><a href="../ex04/"><small>Next</small>Counting CloudFront Logs with Athena</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

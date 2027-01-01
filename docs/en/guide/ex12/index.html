@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>What Is Auto Scaling? More EC2 Only at Busy Times | Cloud building blocks</title>
+<meta name="description" content="The order &quot;The Diner That&#x27;s Only Busy at Noon&quot; from Station Diner explains the jobs of Auto Scaling (changes the number of front desks with the crowd) and EC2 (a machine rented outside the shop) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex12/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex12/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex12/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="What Is Auto Scaling? More EC2 Only at Busy Times">
+<meta property="og:description" content="The order &quot;The Diner That&#x27;s Only Busy at Noon&quot; from Station Diner explains the jobs of Auto Scaling (changes the number of front desks with the crowd) and EC2 (a machine rented outside the shop) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex12/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "What Is Auto Scaling? More EC2 Only at Busy Times", "description": "The order \"The Diner That's Only Busy at Noon\" from Station Diner explains the jobs of Auto Scaling (changes the number of front desks with the crowd) and EC2 (a machine rented outside the shop) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex12/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "What Is Auto Scaling? More EC2 Only at Busy Times", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex12/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/ex12/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>What Is Auto Scaling? More EC2 Only at Busy Times</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order EX12, &quot;The Diner That&#x27;s Only Busy at Noon&quot;.</p>
+<p><a class="go" href="../../../?lang=en#EX12">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>Our order screen gets very busy for just two hours at lunch. I don&#x27;t want to keep customers waiting. But I can&#x27;t keep paying for the same number of machines all through the night. And please keep taking orders even if one machine breaks.</p><footer>Manager, Station Diner</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="scaling"><img src="../../../assets/faces/scaling.webp" alt="Picture showing the job of Auto Scaling" width="128" height="128" loading="lazy"><div>
+<h3>Auto Scaling</h3><p class="full" lang="en">Amazon EC2 Auto Scaling</p><p class="gloss">Changes the number of front desks with the crowd</p>
+<p>Watches how busy it is and adds or removes front desk machines within the range you set. A broken machine is replaced with a new one.</p><p class="sub">Auto Scaling means changing size automatically.</p></div></section>
+<section class="part" id="ec2"><img src="../../../assets/faces/ec2.webp" alt="Picture showing the job of EC2" width="128" height="128" loading="lazy"><div>
+<h3>EC2</h3><p class="full" lang="en">Amazon Elastic Compute Cloud</p><p class="gloss">A machine rented outside the shop</p>
+<p>A machine outside the shop, rented by the hour. Whoever rents it looks after the Linux and software inside.</p><p class="sub">Called EC2 because there are two C&#x27;s in a row. Elastic means it can grow or shrink as needed.</p></div></section>
+<section class="part" id="alb"><img src="../../../assets/faces/alb.webp" alt="Picture showing the job of ALB" width="128" height="128" loading="lazy"><div>
+<h3>ALB</h3><p class="full" lang="en">Application Load Balancer</p><p class="gloss">Directs customers to the front desks</p>
+<p>Sends customers&#x27; requests only to front desks that are healthy.</p><p class="sub">A load balancer evens out the load. Standard port: 80 (HTTP), 443 (HTTPS).</p></div></section>
+<h2>Notes about this order</h2><ul><li>The desk now holds a plain first build that more or less works. Two front desk machines run day and night. They fall short only at noon, and Auto Scaling isn&#x27;t connected to anything yet.</li><li>You can reduce the number of machines because they don&#x27;t hold the order records. Those are in the base system&#x27;s RDS and ElastiCache.</li><li>In reality, it takes a few minutes for a new machine to start working. In this order, assume they&#x27;re all ready by the start of lunch.</li><li>The wires from Front desk 2 to ElastiCache and S3 are left out to keep the desk readable. Front desk 2 would really connect to the same parts as Front desk 1.</li></ul>
+<h2>Conditions for handing over to the Manager</h2><ul><li>0 waiting at noon</li><li>Within 60 points a day</li><li>Orders accepted even if 1 machine breaks late at night</li></ul><p>Test: Fast-forward a day: 20 requests a second late at night, 100 in the morning, 400 at noon, 100 in the evening. Break 1 machine late at night. Each machine handles 100 a second and costs 1 point an hour</p>
+<h2>Common mistakes and how to fix them</h2><h3>Machines are kept even when it&#x27;s quiet</h3><dl><dt>What you see</dt><dd>4 machines keep running after noon, for 64 points a day</dd><dt>How to check</dt><dd>Look at the number of machines in each period</dd><dt>How to fix it</dt><dd>Remove machines when it gets quiet</dd></dl><h3>The minimum is 1 machine</h3><dl><dt>What you see</dt><dd>If 1 machine breaks late at night, orders can&#x27;t be taken</dd><dt>How to check</dt><dd>Look at the number of machines in quiet hours</dd><dt>How to fix it</dt><dd>Set the minimum to 2 machines</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Auto Scaling keeps the front desk between 2 and 4 machines and removes them when it&#x27;s quiet. 52 points a day</dd><dt>Alternative</dt><dd>Run on ECS and Fargate and adjust the number of front desks by the same rule</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Customers wouldn&#x27;t wait with a fixed four machines either. So during which hours would the manager still be unhappy?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../ex11/"><small>Previous</small>Calling Bedrock and Another AI API Side by Side</a><a href="../ex13/"><small>Next</small>What Is Multi-AZ? Staying Open When One Data Center Goes Down</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

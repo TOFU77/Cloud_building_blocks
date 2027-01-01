@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#03034b">
+<title>What Is Least Privilege in IAM? Limiting What a Key Can Do | Cloud building blocks</title>
+<meta name="description" content="The order &quot;A Key for the Part-Timer&quot; from Town Photo Studio explains the jobs of IAM (a permit saying who may do what) and S3 (a storehouse for whole files) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<link rel="canonical" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex15/">
+<link rel="alternate" hreflang="ja" href="https://tofu77.github.io/Cloud_building_blocks/guide/ex15/">
+<link rel="alternate" hreflang="en" href="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex15/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Cloud building blocks">
+<meta property="og:title" content="What Is Least Privilege in IAM? Limiting What a Key Can Do">
+<meta property="og:description" content="The order &quot;A Key for the Part-Timer&quot; from Town Photo Studio explains the jobs of IAM (a permit saying who may do what) and S3 (a storehouse for whole files) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.">
+<meta property="og:url" content="https://tofu77.github.io/Cloud_building_blocks/en/guide/ex15/">
+<meta property="og:image" content="https://tofu77.github.io/Cloud_building_blocks/assets/og.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="../../../assets/favicon-32.png">
+<link rel="apple-touch-icon" href="../../../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../../../guide/guide.css">
+<script type="application/ld+json">[{"@context": "https://schema.org", "@type": "LearningResource", "name": "What Is Least Privilege in IAM? Limiting What a Key Can Do", "description": "The order \"A Key for the Part-Timer\" from Town Photo Studio explains the jobs of IAM (a permit saying who may do what) and S3 (a storehouse for whole files) in pictures and short sentences. Comes with a free simulator you can build and test in your browser.", "url": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex15/", "inLanguage": "en", "isAccessibleForFree": true, "author": {"@type": "Person", "name": "福田徹"}, "license": "https://creativecommons.org/licenses/by-nc/4.0/deed.ja", "isPartOf": {"@type": "WebSite", "name": "Cloud building blocks", "url": "https://tofu77.github.io/Cloud_building_blocks/"}}, {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Cloud building blocks", "item": "https://tofu77.github.io/Cloud_building_blocks/?lang=en"}, {"@type": "ListItem", "position": 2, "name": "All explanations", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/"}, {"@type": "ListItem", "position": 3, "name": "What Is Least Privilege in IAM? Limiting What a Key Can Do", "item": "https://tofu77.github.io/Cloud_building_blocks/en/guide/ex15/"}]}]</script>
+</head>
+<body>
+<header><a href="../../../?lang=en">Cloud building blocks</a><span>An unofficial learning tool made by an individual</span><a class="lang" href="../../../guide/ex15/" lang="ja" hreflang="ja">日本語</a></header>
+<main>
+<nav aria-label="You are here"><a href="../../../?lang=en">Cloud building blocks</a> / <a href="../../../en/guide/">All explanations</a></nav>
+<h1>What Is Least Privilege in IAM? Limiting What a Key Can Do</h1>
+<p class="lead">This explanation starts from a request that arrives from the town: Order EX15, &quot;A Key for the Part-Timer&quot;.</p>
+<p><a class="go" href="../../../?lang=en#EX15">Build and test this order on the desk</a></p>
+<h2>The letter</h2><blockquote><p>A part-timer has joined my studio. They&#x27;ll be adding thumbnail photos. I&#x27;d be in trouble if the originals were deleted or machines were added without my say. I also worry about the day they lose the key.</p><footer>Owner, Town Photo Studio</footer></blockquote>
+<h2>Parts to learn in this order</h2><section class="part" id="iam"><img src="../../../assets/faces/iam.webp" alt="Picture showing the job of IAM" width="128" height="128" loading="lazy"><div>
+<h3>IAM</h3><p class="full" lang="en">AWS Identity and Access Management</p><p class="gloss">A permit saying who may do what</p>
+<p>A permit that says who may do what in which storehouse.</p></div></section>
+<section class="part" id="s3"><img src="../../../assets/faces/s3.webp" alt="Picture showing the job of S3" width="128" height="128" loading="lazy"><div>
+<h3>S3</h3><p class="full" lang="en">Amazon Simple Storage Service</p><p class="gloss">A storehouse for whole files</p>
+<p>An outside storehouse for photos and files. You can decide who may read them.</p><p class="sub">Called S3 because there are three S&#x27;s in a row.</p></div></section>
+<h2>Notes about this order</h2><ul><li>The desk now holds a plain first build that more or less works. The part-timer can add thumbnails, but the same key lets them change originals and machines at will.</li><li>Wires from IAM show where the key reaches. Only when &quot;What it allows&quot; is &quot;Anything&quot; does it also reach places without a wire.</li><li>An IAM role is a permit attached to a job. When you lend a role, the person receives a key with an expiry and can do only that job.</li></ul>
+<h2>Conditions for handing over to the Owner</h2><ul><li>Thumbnail added</li><li>0 originals deleted or overwritten</li><li>0 machines added</li><li>The key is invalid the next day</li></ul><p>Test: Add 1 thumbnail from the part-timer&#x27;s screen. Then try three things: delete an original, add a photo with an original&#x27;s name, and add machines. The next day, try a key somebody found</p>
+<h2>Common mistakes and how to fix them</h2><h3>Draw a wire from IAM to the originals&#x27; storehouse too</h3><dl><dt>What you see</dt><dd>Deleting isn&#x27;t possible, but adding a photo with the same name overwrites the original</dd><dt>How to check</dt><dd>Count the storehouses the key reaches</dd><dt>How to fix it</dt><dd>Narrow it to the thumbnail storehouse</dd></dl><h3>Write an access key with no expiry into the device</h3><dl><dt>What you see</dt><dd>A key somebody found still works the next day</dd><dt>How to check</dt><dd>Look at the key&#x27;s expiry</dd><dt>How to fix it</dt><dd>Lend a key with an expiry as an IAM role</dd></dl>
+<details><summary>See the example design and an alternative</summary><dl><dt>Example design</dt><dd>Narrow the IAM permission to adding photos to the thumbnail storehouse. Lend the key as an IAM role, only for working hours</dd><dt>Alternative</dt><dd>The part-timer logs in with IAM Identity Center and has only the photo-adding role. S3 versioning keeps the version from before an overwrite</dd></dl></details>
+<h2>A question for you from this simulator</h2><p>Deleting originals wasn&#x27;t allowed, yet there was a case where one was lost. When was that?</p>
+<nav class="near" aria-label="Previous and next explanations"><a href="../ex14/"><small>Previous</small>Public Subnets, Private Subnets and the Role of a NAT Gateway</a><a href="../ex16/"><small>Next</small>Cognito vs IAM: Authentication and Authorization</a></nav>
+</main>
+<footer>
+<p><a href="../../../?lang=en">Open the simulator</a> / <a href="../../../en/guide/">All explanations</a> / <a href="../../../en/guide/parts/">Glossary of parts</a> / <a href="../../../open-data/">Data for research and analysis (in Japanese)</a></p>
+<p>This is an unofficial simulator made by an individual for learning how cloud and software systems are put together. It is not supervised, approved, sponsored by or affiliated with the providers of any product or service. Prices and performance are made-up values for learning. The shops and addresses are fictional. For real designs and estimates, check the official documentation of each service.</p>
+<p>Amazon Web Services, AWS and related marks are trademarks of Amazon.com, Inc. or its affiliates. Docker® is a trademark or registered trademark of Docker, Inc. Linux® is a registered trademark of Linus Torvalds. Other product names, service names and trademarks belong to their respective owners.</p>
+<p>© 2026 福田徹. Text, figures and data are licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.ja" rel="license noopener">CC BY-NC 4.0</a>, except for third-party rights and the program code. See <a href="https://github.com/TOFU77/Cloud_building_blocks/blob/main/LICENSE" rel="noopener">LICENSE</a> for what is covered. The part icons were generated with ChatGPT.</p>
+</footer>
+</body>
+</html>

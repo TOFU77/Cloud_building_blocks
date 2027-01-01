@@ -5,7 +5,7 @@
 AWSの入門書や実践書を読む前の、助走のための無償の教材です。町の写真館から届く注文に応えながら、サーバーやクラウドの部品が受け持つ仕事を、積み木のように組んで覚えます。
 
 - 公開ページ：https://tofu77.github.io/Cloud_building_blocks/ （GitHub Pages、`main` の `docs/`）
-- 読む解説：https://tofu77.github.io/Cloud_building_blocks/guide/ （注文ごとの解説42本と、部品の用語集。`tools/guide.py` が教材のデータから作る。`tools/open_data.py` を流すと一緒に作り直す）
+- 読む解説：https://tofu77.github.io/Cloud_building_blocks/guide/ （注文ごとの解説42本と、部品の用語集。`tools/guide.py` が教材のデータから作る。`tools/open_data.py` を流すと一緒に作り直す。英語版は /en/guide/ で、見出しや題名の訳は `tools/guide_en.json`）
 - 研究・分析用データ：https://tofu77.github.io/Cloud_building_blocks/open-data/ （構成例と故障入りの回路、試験の判定と記録。JSON・CSV、CC BY-NC 4.0）
 - 設計資料：[ideaboard/README.md](ideaboard/README.md)
 

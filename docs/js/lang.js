@@ -64,7 +64,10 @@ export const toggle = () => { store.set(lang === 'en' ? 'ja' : 'en'); location.r
 
 // 画面を組み立てる前に呼ぶ
 export async function start() {
-  lang = pick(store.get(), navigator.languages?.length ? navigator.languages : [navigator.language].filter(Boolean));
+  // 英語の解説ページから来た人（?lang=en）には、その言葉で開く。住所の欄からは消しておく
+  const ask = new URLSearchParams(location.search).get('lang');
+  if (ask === 'en' || ask === 'ja') { store.set(ask); history.replaceState(null, '', location.pathname + location.hash); }
+  lang = pick(ask ?? store.get(), navigator.languages?.length ? navigator.languages : [navigator.language].filter(Boolean));
   if (lang !== 'en') return;
   try {
     const r = await fetch('data/en.json', { cache: 'no-cache' });
@@ -73,6 +76,7 @@ export async function start() {
   } catch (e) { console.error(e); lang = 'ja'; return; }   // 訳を読めなければ、日本語で始める
   document.documentElement.lang = 'en';
   document.body.classList.add('en');
+  for (const a of document.querySelectorAll('a[href^="guide/"]')) a.setAttribute('href', `en/${a.getAttribute('href')}`);   // 解説は、英語のページへつなぐ
   document.title = 'Cloud building blocks | Build and learn how AWS and servers work (unofficial)';
   // 作ったあとから足される文字も、描かれる前に置き換える
   const NAMES = ['title', 'aria-label', 'alt'];
