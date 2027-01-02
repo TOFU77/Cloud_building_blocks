@@ -5,6 +5,8 @@ import { sizeOf } from './parts.js';
 import { LATER as BASIC } from './later.js';
 import { MOVE, desk } from './move.js';
 import { EXTRA } from './extra.js';
+import { layShop } from './base.js';
+import { setStore } from './store.js';
 import { flow } from './flow.js';
 
 const LATER = { ...BASIC, ...MOVE, ...EXTRA };
@@ -158,18 +160,25 @@ export const BREAK = {
 
 for (const [o, x] of Object.entries(LATER)) BREAK[o] = x.breaks;
 
+// 写真配信の比較。店のサーバと、その中の基本システムは3案とも同じ。アクセスが集中する写真の配り方だけを、上で替える
 export function labScene(v) {
-  if (v !== 'C') {
-    const s = example('01');
-    if (v === 'B') one(s, 'server').part = 'ec2';
-    return s;
+  const s = empty(), { webui, nginx, app } = layShop(s), photos = { tag: '写真入り', locked: true };
+  // app から出る線は、店に入った新しい写真を、写真の置き場へ送る道
+  if (v === 'A') { const disk = add(s, 'disk', { pos: [19, 10], ...photos }); link(s, 'data', nginx, disk); link(s, 'data', app, disk); }
+  if (v === 'B') {
+    const ec2 = add(s, 'ec2', { pos: [7, 1], locked: true }), linux = add(s, 'linux', { host: ec2 }), web = add(s, 'nginx', { host: linux, tag: '写真用', cfg: { root: 'public' } });
+    Object.assign(s.inst[ec2], { tray: [0, 1] }); Object.assign(s.inst[linux], { tray: [0, 0] }); Object.assign(s.inst[web], { tray: [2, 0] });
+    link(s, 'request', webui, web);
+    add(s, 'disk', { pos: [22, 7], ...photos });
+    add(s, 'ebs', { pos: [15, 2], ...photos });   // 同じ写真を写してあるクラウド側のドライブ。線をつなぎ替えて比べる
+    setStore(s, 'disk');
   }
-  const s = empty();
-  const w = add(s, 'webui', { pos: [1, 2], locked: true });
-  const c = add(s, 'cloudfront', { pos: [4, 2], locked: true });
-  const b = add(s, 's3', { pos: [7, 2], locked: true });
-  link(s, 'request', w, c);
-  link(s, 'request', c, b);
+  if (v === 'C') {
+    const edge = add(s, 'cloudfront', { pos: [8, 2], locked: true }), store = add(s, 's3', { pos: [15, 2], ...photos });
+    link(s, 'request', webui, edge);
+    link(s, 'request', edge, store);
+    link(s, 'request', app, store);
+  }
   return s;
 }
 export function labSolved() {

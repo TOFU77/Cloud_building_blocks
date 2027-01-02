@@ -77,7 +77,7 @@ test('写真配信 C は署名と許可の両方で合格し、公開すると�
   assert.ok(runLab('B', labScene('B')).pass);
 });
 
-test('費用と滞留がREADMEの表と一致し、保守単価0でも計算できる', () => {
+test('比較の費用と滞留が決めた点数になり、保守単価0でも計算できる', () => {
   const t = costs(lab).map((r) => [r.normal.points, r.busy.points, r.busy.backlog]);
   assert.deepEqual(t, [[18.1, 28, 1300], [29.2, 49, 700], [24, 222, 0]]);
   assert.deepEqual(costs(lab, 0).map((r) => r.normal.points), [8.1, 24.2, 22]);

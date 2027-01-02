@@ -6,6 +6,8 @@ import { LATER } from './later.js';
 import { MOVE } from './move.js';
 import { EXTRA } from './extra.js';
 import { levelOf } from './parts.js';
+import { hasBase, shopRoutine } from './base.js';
+import { feed, storeOf } from './store.js';
 
 const RUN = {
   '01'(m) {
@@ -120,8 +122,17 @@ export function runOrder(order, state) {
 
 // ---- 写真配信の比較 ----
 export const VARIANTS = ['A', 'B', 'C'];
-export function costs(lab, unit = 5) {
-  return lab.profiles.map((p) => {
+// 比較表の行。B案だけは、写真の置き場所を店のDiskとクラウドのEBSとで替えて、二行で比べる
+export const LAB_ROWS = [{ key: 'A', v: 'A' }, { key: 'B', v: 'B', store: 'disk' }, { key: 'B+ebs', v: 'B', store: 'ebs' }, { key: 'C', v: 'C' }];
+// EBSの行の点数。ドライブの分だけ固定費が増え、店のDiskの手入れがなくなり、店の回線を通らない分だけ多くさばける。教材用の仮の値
+const EBS = { parts: ['ec2', 'nginx', 'ebs'], fixed: 27, maintenanceHours: 0.8, perThousand: 0.02, capacityRps: 120 };
+export const labProfiles = (lab) => LAB_ROWS.map((r) => (r.store === 'ebs' ? EBS : lab.profiles[VARIANTS.indexOf(r.v)]));
+export const labKey = (variant, s) => (variant === 'B' && storeOf(s) === 'ebs' ? 'B+ebs' : variant);
+// 店のサーバとDiskが壊れた日にも、写真が見え続ける行
+export const survives = (key) => key === 'B+ebs' || key === 'C';
+
+export function costs(lab, unit = 5, profiles = lab.profiles) {
+  return profiles.map((p) => {
     const row = lab.loads.map((l) => ({
       points: Math.round((p.fixed + p.maintenanceHours * unit + l.thousandRequests * p.perThousand) * 10) / 10,
       backlog: Math.max(0, l.peakRps - p.capacityRps) * 10,
@@ -130,24 +141,34 @@ export function costs(lab, unit = 5) {
   });
 }
 export function runLab(variant, state) {
-  if (variant !== 'C') return { ...run('01', state), past: [] };
-  const m = new Sim(state), got = [];
+  const m = new Sim(state), gap = hasBase(state) && shopRoutine(m), got = [], s3 = m.part('s3')[0], sent = feed(m, variant === 'B' ? storeOf(state) : variant === 'C' ? 's3' : 'disk');
+  const outs = m.outs.bind(m), first = (o) => !o.to.base;
+  m.outs = (id, kind) => outs(id, kind).sort((a, b) => first(b) - first(a));   // 写真は、店の外に頼む相手があれば、そちらへ頼む
+  // 店の機械が壊れたら、写真はどうなるか。合格の条件には入れず、比べる材料として履歴に残す
+  const done = (order, checks) => {
+    if (checks[0].ok) {
+      m.clock = '故障の日';
+      const key = labKey(variant, state), at = { A: 'disk', B: 'disk', 'B+ebs': 'ebs', C: 'cloudfront' }[key];
+      m.say({ A: '店の機械がDiskごと壊れた。写真は見えず、写真そのものも失う', B: '店の機械がDiskごと壊れた。EC2は動いているが、読む写真を失う', 'B+ebs': '店の機械が壊れた。写真はEBSにあるので、EC2から届き続ける', C: '店の機械が壊れた。写真は、配信拠点から届き続ける' }[key],
+        { at: m.part(at).find((i) => !i.base)?.id, ok: survives(key), soft: !survives(key) });
+    }
+    const all = [...checks, sent, gap].filter(Boolean);
+    return { order, pass: all.every((c) => c.ok), checks: all, log: m.log, past: [] };
+  };
+  if (variant !== 'C') return done('01', RUN['01'](m));
   for (const t of [0, 5, 61]) {
     m.seconds = t; m.clock = `${t}秒`;
     got.push(m.fetch('/fuji.jpg'));
   }
-  const seq = got.map((r) => r.cache || show(r)).join('、');
-  const s3 = m.part('s3')[0];
+  const seq = got.map((r) => r.cache || show(r)).join('、'), bad = got.find((r) => r.status !== 200);
   m.say('匿名で保管庫を直接のぞく', { at: s3?.id });
   const direct = s3 ? m.bucket(s3, { path: '/fuji.jpg' }, null) : { status: 0 };
   if (direct.status === 200) m.bad('200　だれでも直接読めてしまう', { at: s3.id });
-  const bad = got.find((r) => r.status !== 200);
-  const checks = [
+  return done('lab', [
     check('写真が3回とも届く', !bad, got.map(show).join('、'), bad?.fail),
     check('0・5・61秒で MISS、HIT、MISS', !bad && seq === 'MISS、HIT、MISS', bad ? '写真が先' : seq, bad?.fail
-      || { symptom: '毎回遠くの保管庫まで取りに行っている', where: '端末がつながっている相手', part: 'CloudFront', id: list(state).find((i) => i.part === 'webui')?.id }),
+      || { symptom: '毎回遠くの保管庫まで取りに行っている', where: '端末がつながっている相手', part: 'CloudFront', id: m.part('webui')[0]?.id }),
     check('保管庫への匿名の直接取得は拒否', s3 && direct.status === 403, show(direct),
       { symptom: '保管庫がだれでも読める', where: '保管庫の公開範囲', part: 'Amazon S3 の「公開」と「読出しの許可」', id: s3?.id }),
-  ];
-  return { order: 'lab', pass: checks.every((c) => c.ok), checks, log: m.log, past: [] };
+  ]);
 }

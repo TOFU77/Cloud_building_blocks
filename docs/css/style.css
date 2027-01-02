@@ -319,6 +319,7 @@ summary { cursor: pointer; margin: 14px 0 8px; }
 .cost th { font-weight: 700; color: var(--lav); font-size: 13px; }
 .cost th, .cost td { padding: 5px 4px; text-align: right; border-bottom: 1px dashed var(--violet); }
 .cost th:first-child, .cost td:first-child { text-align: left; }
+.cost td small { display: block; color: var(--lav); font-size: 12px; }
 .cost .cur td { background: #2b1b96; }
 .over { color: var(--orange); } .fine { color: var(--mint); }
 input[type=range] { width: 100%; accent-color: var(--yellow); }

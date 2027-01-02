@@ -140,7 +140,7 @@ export class Sim {
 
   files(soft, { path, method }) {
     if (method !== 'GET') return this.fail(405, '投稿が断られる', '投稿の転送先', `${label(soft)} の「/api の行き先」`, soft.id);
-    const d = this.outs(soft.id, 'data').find((o) => o.to.part === 'disk' && o.to.tag === '写真入り');
+    const d = this.outs(soft.id, 'data').find((o) => ['disk', 'ebs'].includes(o.to.part) && o.to.tag === '写真入り');
     if (!d) {
       this.bad('公開する写真がどこにあるか決まっていない', { at: soft.id });
       return this.fail(404, '返事は来るが写真がない', '配信ソフトが読む先', `${label(soft)} から写真入りの Disk へ、物の線`, soft.id);

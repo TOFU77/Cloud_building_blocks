@@ -43,6 +43,8 @@ def data():
             d["orders"].insert([o["id"] for o in d["orders"]].index("11") + 1, tidy["order"])
             for o in d["orders"]:
                 o.update({**section.get(o["id"], {}), **extra.get(o["id"], {})})
+            lab = json.loads((ROOT / "tools" / "hikaku.json").read_text("utf8"))   # 写真配信の比較
+            d["lab"]["message"] = lab["message"]
         if n == "answers":
             d["answers"].insert([a["id"] for a in d["answers"]].index("11") + 1, tidy["answer"])
             d["answers"] = lined(settled(d["answers"]) + more["answers"])

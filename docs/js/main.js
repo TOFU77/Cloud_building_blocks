@@ -7,13 +7,14 @@ import { spec, cfgAt, KINDS, mountHint, levelOf, sizeOf } from './sim/parts.js';
 import * as B from './sim/board.js';
 import { ROLE } from './roles.js';
 import { NAMES, SHELVES } from './names.js';
-import { runOrder, runLab, costs, PLAYABLE, VARIANTS } from './sim/trials.js';
+import { runOrder, runLab, costs, PLAYABLE, VARIANTS, LAB_ROWS, labKey, labProfiles, survives } from './sim/trials.js';
+import { storeOf, setStore } from './sim/store.js';
 import { bill } from './sim/move.js';
 import { LOOKS, lineOf, wireOf } from './sim/wires.js';
 import { pathOf } from './sim/path.js';
 import { rivals, plan, swap } from './sim/swap.js';
 import { lost, putBack } from './sim/restore.js';
-import { baseBox, hasBase } from './sim/base.js';
+import { baseBoxes, hasBase } from './sim/base.js';
 import { settle } from './sim/zones.js';
 import { presetsFor, placePreset } from './sim/presets.js';
 import { SHELF, chapter, shelfFor, startOf, example, model, BREAK, labScene } from './sim/scenes.js';
@@ -54,6 +55,7 @@ const METRIC = {
   M09: ['朝の報告の遅れ', '分'], M10: ['知らせが届くまで', '秒'], M11: ['更新中に止まる時間', '秒'], M12: ['停電時の更新待ち', '分'],
 };
 const LAB_NAME = { A: '店内の機械', B: '機械を借りる（EC2）', C: '配信を任せる' };
+const STORE_NAME = { disk: '店のDisk（ローカル）', ebs: 'EBS（クラウド）' };
 
 let PARTS, ORDERS, LAB, ANSWERS, NOTICE, BENCH;
 const D = load();
@@ -181,18 +183,18 @@ const PORT_AT = { request: [0.55, 0], data: [0.2, 0.6] };
 // 1マスの部品の縁に合わせた位置を、大きな部品の縁へずらす
 const atEdge = (part, at) => at.map((v) => v + (Math.sign(v) * (sizeOf(part) - 1)) / 2);
 function portsOf(i) {
-  if (i.part === 's3' && (D.order !== 'EX06' || D.lab.on)) return [];   // 保管庫が自分から知らせるのは、この注文だけ
-  if (D.order[0] === 'E' && !D.lab.on) return (spec(i.part).out || []).filter((k) => k === 'request');
+  if (D.lab.on) return ['s3', 'ec2'].includes(i.part) ? [] : spec(i.part).out || [];
+  if (i.part === 's3' && D.order !== 'EX06') return [];   // 保管庫が自分から知らせるのは、この注文だけ
+  if (D.order[0] === 'E') return (spec(i.part).out || []).filter((k) => k === 'request');
   // 配信ソフトが別のソフトへ転送するのは、注文04から
-  if (['nginx', 'apache'].includes(i.part) && (D.lab.on || D.order < '04')) return ['data'];
+  if (['nginx', 'apache'].includes(i.part) && D.order < '04') return ['data'];
   // 受付ロジックが外へ線を出すのは、データベースを使うときだけ
-  if (i.part === 'app') return D.order < '05' || D.lab.on || i.cfg.store !== 'db' ? [] : D.order < '07' ? ['request'] : spec('app').out;
+  if (i.part === 'app') return D.order < '05' || i.cfg.store !== 'db' ? [] : D.order < '07' ? ['request'] : spec('app').out;
   if (i.part === 'cron' && D.order < '08') return [];
   // 移行編で初めて使う向きの端子
   if (i.part === 'container' && D.order < 'M' || i.part === 'report' && D.order < 'M09') return ['data'];
   // 店の写真ディスクは、M04で外れている
   if (['worker', ...DBS].includes(i.part) && D.order >= 'M04') return spec(i.part).out.filter((k) => k !== 'data');
-  if (i.part === 'ec2' && D.lab.on) return [];
   return spec(i.part).out || [];
 }
 const ARROW = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -256,9 +258,8 @@ function decorate(L) {
     });
     put(near, b.x - p[0], b.y - p[1], g, { y: 0 });
   };
-  const b0 = ui.fold ? null : baseBox(S, L);
   if (S.zones && !ui.fold) for (const z of S.zones.areas) out.push({ at: [z.x, z.y], dx: 0, dy: 0, y: 0, el: el('span', { className: 'baseName zone', textContent: z.name }) });
-  if (b0) out.push({ at: [b0.x, b0.y], dx: 0, dy: 0, y: 0, el: el('span', { className: 'baseName', textContent: '基本システム（配線済み）' }) });
+  if (!ui.fold) for (const b of baseBoxes(S, L)) out.push({ at: [b.x, b.y], dx: 0, dy: 0, y: 0, el: el('span', { className: `baseName${b.color === 'mint' ? '' : ' zone'}`, textContent: b.name }) });
   for (const b of L.blocks) out.push({ at: [b.x, b.y, b.n], dx: 0, dy: 0, trim: 0, el: el('div', { className: `block${route && !b.ids.some((x) => route.parts.has(x)) ? ' dim' : ''}`, title: '長押しで中身の一覧' }, el('b', { textContent: blockName(b) }), el('p', { textContent: b.ids.map((x) => nameOf(S.inst[x])).join('・') })) });
   if (ui.lens === 'request') for (const w of L.bundles || []) out.push({ at: w.at, dx: 0, dy: 0, el: el('button', { type: 'button', className: 'chip mid bundle', textContent: `${w.ids.length}本`, title: '束ねた線の行き先を見る', onclick: () => bundleDialog(w.ids) }) });
   if (ui.fold) for (const t of L.trays) {
@@ -618,7 +619,10 @@ function drawInspector() {
     m && el('p', { className: host ? 'sub' : 'ng-text', textContent: host ? `実行場所：${nameOf(host)}` : `まだ動いていません。${mountHint(i.part)}` }),
     kids.length ? el('p', { className: 'sub', textContent: `載っているもの：${kids.map(nameOf).join('、')}` }) : null,
   ];
-  if (i.base) body.push(el('p', { className: 'sub', textContent: '基本システムの部品です。配線は済んでいるので、変えなくても解けます。' }));
+  if (i.base) body.push(el('p', { className: 'sub', textContent: D.lab.on ? '基本システムの部品です。3案とも同じなので、触らなくても比べられます。' : '基本システムの部品です。配線は済んでいるので、変えなくても解けます。' }));
+  // 比較のB案では、写真の置き場所を一手で替えられる
+  if (D.lab.on && D.lab.variant === 'B' && !i.base && ['nginx', 'disk', 'ebs'].includes(i.part)) body.push(el('div', { className: 'panel' }, el('div', { className: 'radios', role: 'radiogroup', 'aria-label': '写真の置き場所' }, el('span', { className: 'name', textContent: '写真の置き場所' }),
+    Object.entries(STORE_NAME).map(([v, t]) => act2(el('button', { type: 'button', role: 'radio', 'aria-checked': storeOf(S) === v, onclick: () => storeOf(S) !== v && change((s) => setStore(s, v)) }, el('span', { className: 'bullet' }), t), `store:${v}`)))));
   const cfg = cfgAt(i.part, order);
   const set = (k, v) => { if (i.cfg[k] !== v) change((s) => { s.inst[i.id].cfg[k] = v; }); };
   if (cfg.length) body.push(el('h3', { textContent: '設定' }), el('div', { className: 'panel' }, cfg.map((c) => {
@@ -861,7 +865,7 @@ async function run() {
   cancelModes(); closeResult(); deselect();
   result = D.lab.on ? runLab(D.lab.variant, S) : runOrder(D.order, S);
   hint = 0; logAt = -1; stale = false; ui.pick = null;
-  if (D.lab.on) D.lab.tested[D.lab.variant] = true; else D.tried[D.order] = true;
+  if (D.lab.on) { const k = labKey(D.lab.variant, S); D.lab.tested[k] = result.pass ? 'pass' : D.lab.tested[k] || true; } else D.tried[D.order] = true;
   save(D);
   await play(result.log);
   if (!result) return;
@@ -923,12 +927,12 @@ function drawResult() {
   ];
   if (r.past?.length) body.push(el('p', { className: badPast.length ? 'ng-text' : 'sub', textContent: badPast.length ? `前の注文で動いていたもの（${badPast.map((p) => p.order).join('、')}）が止まっています。` : `注文${r.past.map((p) => p.order).join('・')}の仕事も続いています。` }));
   if (fail && !r.pass) {
-    const gone = hint && !D.lab.on && !exp && !S.model ? missing() : null;
+    const gone = hint && !exp && !S.model ? missing() : null;
     const steps = [['起きていること', fail.symptom], ['調べる場所', fail.where], ['関係する部品', fail.part]];
     steps.slice(0, hint).forEach(([t, v]) => body.push(el('div', { className: 'hint' }, el('small', { textContent: t }), v)));
     if (hint && gone) body.push(el('div', { className: 'hint' }, el('small', { textContent: 'はじめの机との違い' }), gone.text));
     body.push(el('div', { className: 'row' },
-      hint > 0 && gone && push(gone.label, 'undo', () => { change((s) => putBack(s, D.starts[D.order], gone.what)); event(`${gone.name}を元に戻した`); }),
+      hint > 0 && gone && push(gone.label, 'undo', () => { change((s) => putBack(s, firstBoard(), gone.what)); event(`${gone.name}を元に戻した`); }),
       hint < 3 ? push(hint ? '次の手がかり' : '手がかりを見る', 'bulb', () => { hint++; drawResult(); }) : fail.id && S.inst[fail.id] && push(`${nameOf(S.inst[fail.id])}を開く`, 'play', () => select(fail.id, true, true)),
       !D.lab.on && SHELF[D.order].length > 0 && $('shelf').hidden && push('部品棚を開く', 'shelf', () => toggleShelf(true)),
       late() && !ui.path && push('経路を見る', 'eye', () => { closeResult(); togglePath(true); showPath(); }),
@@ -943,8 +947,9 @@ function drawResult() {
 }
 
 // 注文の始まりにあった物を片づけたり、線を移したりしたのが不合格の原因なら、それを名指しする
+const firstBoard = () => (D.lab.on ? labScene(D.lab.variant) : D.starts[D.order]);
 function missing() {
-  const base = D.starts[D.order], what = lost(D.order, S, base);
+  const base = firstBoard(), what = D.lab.on ? lost('lab', S, base, (s) => runLab(D.lab.variant, s)) : lost(D.order, S, base);
   if (!what) return null;
   const id = what.part, name = what.link ? `${fullName(S.inst[what.link.from])} から ${fullName(S.inst[what.link.to])} への線` : nameOf(base.inst[id]);
   return { what, name, label: what.link ? '元の線を戻す' : `${name}を戻す`,
@@ -1102,19 +1107,23 @@ function labIntro() {
     el('h2', { textContent: LAB.title }),
     letter(LAB.message, '町の写真館', '店主'),
     el('p', { textContent: '3案をそれぞれRUNで試すと、比較表が埋まります。C案は設定が足りず、そのままでは写真が届きません。' }),
+    el('p', { textContent: '比べるのは、アクセスが集中する写真の配り方です。A案は店のサーバのNGINXが配り、B案はNGINXをEC2へ移し、C案はCloudFrontとS3に任せます。B案では、写真の置き場所を、店のDisk（ローカル）とEBS（クラウド）とで替えて比べられます。' }),
+    el('p', { textContent: '店に入った新しい写真は、店のサーバのApp Logicが、それぞれの置き場へ送ります。EBSはEC2に付いたドライブなので、EC2を通して書き込みます。' }),
+    el('p', { textContent: 'ふだんの受付は、3案とも店のサーバの中で動きます。この基本システムは配線が済んでいるので、触らなくても比べられます。費用の点数にも数えません。' }),
     el('div', { className: 'row' }, VARIANTS.map((v) => btn(`${v}　${LAB_NAME[v]}`, () => { shut(); D.lab.variant = v; D.lab.on = true; enter(); }, v === D.lab.variant ? 'go' : 'line'))),
     el('h3', { textContent: '注文の一覧' }), orderList());
 }
 function labTable() {
-  const rows = costs(LAB, D.lab.unit);
+  const rows = costs(LAB, D.lab.unit, labProfiles(LAB)), here = labKey(D.lab.variant, S);
   const t = el('table', { className: 'cost' },
-    el('thead', {}, el('tr', {}, ['案', '通常の月', '集中の月', '10秒の滞留'].map((h) => el('th', { textContent: h, scope: 'col' })))),
-    el('tbody', {}, VARIANTS.map((v, i) => {
-      const r = rows[i], seen = D.lab.tested[v];
-      return el('tr', { className: v === D.lab.variant ? 'cur' : '' }, el('td', { textContent: `${v} ${LAB_NAME[v].replace(/（.*/, '')}` }),
+    el('thead', {}, el('tr', {}, ['案', '通常の月', '集中の月', '10秒の滞留', '機械の故障'].map((h) => el('th', { textContent: h, scope: 'col' })))),
+    el('tbody', {}, LAB_ROWS.map(({ key, v, store }, i) => {
+      const r = rows[i], seen = D.lab.tested[key];
+      return el('tr', { className: key === here ? 'cur' : '' }, el('td', {}, `${v} ${LAB_NAME[v].replace(/（.*/, '')}`, store && el('small', { textContent: STORE_NAME[store] })),
         el('td', { className: seen ? (r.normal.points <= 25 ? 'fine' : 'over') : '', textContent: seen ? `${r.normal.points}点` : '未試験' }),
         el('td', { textContent: seen ? `${r.busy.points}点` : '' }),
-        el('td', { className: seen && r.busy.backlog ? 'over' : '', textContent: seen ? `${r.busy.backlog.toLocaleString()}件` : '' }));
+        el('td', { className: seen && r.busy.backlog ? 'over' : '', textContent: seen ? `${r.busy.backlog.toLocaleString()}件` : '' }),
+        el('td', { className: seen !== 'pass' ? '' : survives(key) ? 'fine' : 'over', textContent: seen !== 'pass' ? '' : survives(key) ? '見え続ける' : '写真を失う' }));
     })));
   const out = el('span', { textContent: `保守1時間あたり ${D.lab.unit}点` });
   const range = el('input', { type: 'range', min: 0, max: 10, step: 1, value: D.lab.unit, 'aria-label': '保守1時間あたりの点', oninput: (e) => {
@@ -1124,7 +1133,8 @@ function labTable() {
   } });
   const wrap = el('div', {}, el('h3', { textContent: '写真配信だけの月の費用と、混雑した10秒' }), t, el('label', {}, out, range),
     el('p', { className: 'sub', textContent: '通常の月を25点以内に収めるのは任意の目標です。超えても、動くかどうかとは別に扱います。数値は架空です。' }),
-    el('div', { className: 'row' }, VARIANTS.filter((v) => v !== D.lab.variant).map((v) => btn(`${v}案へ`, () => { D.lab.variant = v; enter(); }))));
+    el('p', { className: 'sub', textContent: '「機械の故障」は、店のサーバとDiskが壊れた日の写真のようすです。ふだんの受付は店のサーバで動くので、どの案でも一緒に止まります。' }),
+    el('div', { className: 'row' }, D.lab.variant === 'B' && btn(here === 'B' ? '写真をEBSに置いて試す' : '写真を店のDiskに置いて試す', () => { change((s) => setStore(s, here === 'B' ? 'ebs' : 'disk')); }, 'go'), VARIANTS.filter((v) => v !== D.lab.variant).map((v) => btn(`${v}案へ`, () => { D.lab.variant = v; enter(); }))));
   return [wrap];
 }
 
@@ -1246,6 +1256,7 @@ async function boot() {
   if (!PLAYABLE.includes(D.order)) D.order = '01';
   // 基本システムが付く前の応用編の机は、新しい始まりに替える。納品の記録は残す
   for (const o of PLAYABLE) if (o[0] === 'E' && (D.starts[o] || D.boards[o]) && !hasBase(D.starts[o] || D.boards[o])) { delete D.starts[o]; delete D.boards[o]; delete D.models[o]; delete D.places[o]; }
+  for (const v of VARIANTS) if (D.lab.boards[v] && !hasBase(D.lab.boards[v])) { delete D.lab.boards[v]; delete D.lab.tested[v]; }   // 比較の机も同じ。比べ方が変わったので、試した印も消す
   // 番号の付いたURLや、解説ページの「机の上で組んで試す」から来たとき
   const was = deskName(), asked = askedDesk();
   if (asked) toDesk(asked);

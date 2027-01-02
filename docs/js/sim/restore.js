@@ -17,17 +17,17 @@ export function putBack(s, base, what) {
   return s;
 }
 const same = (s, base, id) => s.inst[id]?.part === base.inst[id].part;
-export function lost(order, s, base) {
+export function lost(order, s, base, run = (x) => runOrder(order, x)) {
   if (!base) return null;
   const fails = (r) => [r, ...r.past].flatMap((x) => x.checks.filter((c) => !c.ok).map((c) => `${x.order}|${c.label}`));
-  const now = fails(runOrder(order, clone(s)));
+  const now = fails(run(clone(s)));
   if (!now.length) return null;
-  // 応用編の始まりは、わざと条件を満たさない組み方。戻すよう勧めるのは、基本システムの分だけ
+  // 応用編と比較の始まりは、わざと条件を満たさない組み方。戻すよう勧めるのは、基本システムの分だけ
   const ours = (x) => !base.base || x.base;
   const links = base.links.filter((l) => ours(l) && same(s, base, l.from) && same(s, base, l.to) && !s.links.some((k) => k.kind === l.kind && k.from === l.from && k.to === l.to));
   const parts = Object.values(base.inst).filter((i) => ours(i) && !s.inst[i.id] && (!i.host || same(s, base, i.host)));
   for (const what of [...links.map((link) => ({ link })), ...parts.map((i) => ({ part: i.id }))]) {
-    const then = fails(runOrder(order, putBack(clone(s), base, what)));
+    const then = fails(run(putBack(clone(s), base, what)));
     if (then.length < now.length && then.every((f) => now.includes(f))) return what;
   }
   return null;

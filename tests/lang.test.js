@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { translator, pick } from '../docs/js/lang.js';
+import { setStore } from '../docs/js/sim/store.js';
 import { PLAYABLE, VARIANTS, runOrder, runLab } from '../docs/js/sim/trials.js';
-import { startOf, example, BREAK, labScene } from '../docs/js/sim/scenes.js';
+import { startOf, example, BREAK, labScene, labSolved } from '../docs/js/sim/scenes.js';
 import { clone, complete, list } from '../docs/js/sim/board.js';
 
 const dict = JSON.parse(readFileSync(new URL('../docs/data/en.json', import.meta.url), 'utf8')), tr = translator(dict);
@@ -35,6 +36,8 @@ test('英語：どの注文の試験でも、記録と判定に日本語が残�
     prev = e;
   }
   for (const v of VARIANTS) read(runLab(v, complete(labScene(v))));
+  read(runLab('C', labSolved()));
+  { const s = labScene('B'); setStore(s, 'ebs'); read(runLab('B', s)); }
   assert.deepEqual([...left], []);
 });
 

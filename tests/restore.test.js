@@ -5,8 +5,9 @@ import { readFileSync } from 'node:fs';
 import { list, clone, link, add, remove } from '../docs/js/sim/board.js';
 import { plan, swap } from '../docs/js/sim/swap.js';
 import { lost, putBack } from '../docs/js/sim/restore.js';
-import { runOrder, PLAYABLE } from '../docs/js/sim/trials.js';
-import { startOf } from '../docs/js/sim/scenes.js';
+import { storeOf, setStore } from '../docs/js/sim/store.js';
+import { runOrder, runLab, PLAYABLE, labKey } from '../docs/js/sim/trials.js';
+import { startOf, labScene, labSolved } from '../docs/js/sim/scenes.js';
 import { SPEC, levelOf } from '../docs/js/sim/parts.js';
 import { NAMES, SHELVES } from '../docs/js/names.js';
 import { ruled, send, settle } from '../docs/js/sim/zones.js';
@@ -90,4 +91,36 @@ test('建物と部屋：設定を変えると部品が枠へ移り、部品を�
       assert.equal(u.inst[id].cfg[key], v);
     }
   }
+});
+
+test('写真配信の比較：店のサーバと中の基本システムは3案とも同じで、替わるのは写真の配り方だけ。B案はDiskでもEBSでも届く', () => {
+  const shape = (s) => list(s).filter((i) => i.base).map((i) => [i.part, String(i.pos), String(i.tray), JSON.stringify(i.cfg)]);
+  const rest = { A: 'webui,disk', B: 'webui,ec2,linux,nginx,disk,ebs', C: 'webui,cloudfront,s3' }, day = { A: false, B: false, C: true };
+  for (const v of ['A', 'B', 'C']) {
+    const base = labScene(v), good = v === 'C' ? labSolved() : labScene(v), run = (s) => runLab(v, s);
+    assert.deepEqual(shape(base), shape(labScene('A')), v);
+    assert.equal(list(base).filter((i) => !i.base).map((i) => i.part).join(), rest[v]);
+    const r = run(good);
+    assert.ok(r.pass, v);
+    assert.equal(r.log.find((e) => e.clock === '故障の日').ok, day[v], v);
+    for (const l of base.links.filter((x) => x.base)) {
+      const s = clone(good); s.links = s.links.filter((x) => x.id !== l.id);
+      assert.equal(run(s).pass, false, `${v} ${l.from} ${l.to}`);
+      assert.equal(lost('lab', s, base, run)?.link.id, l.id, v);
+      assert.ok(run(putBack(s, base, lost('lab', s, base, run))).pass, v);
+    }
+    const s = clone(good); s.links = s.links.filter((l) => l.base);   // 写真の線だけを外すと、写真だけが届かない
+    assert.equal(run(s).checks[0].ok, false, v);
+    assert.ok(!run(s).checks.some((c) => /ふだんの仕事/.test(c.label)), v);
+  }
+  for (const [v, part] of [['A', 'disk'], ['B', 'disk'], ['B', 'ebs'], ['C', 's3']]) {   // 店から写真を送る線を切ると、写真は見えても、新しい写真が届かない
+    const s = v === 'C' ? labSolved() : labScene(v); if (v === 'B') setStore(s, part);
+    const app = list(s).find((i) => i.part === 'app'); assert.ok(runLab(v, s).pass, v + part);
+    s.links = s.links.filter((l) => l.base || l.from !== app.id);
+    assert.deepEqual(runLab(v, s).checks.filter((c) => !c.ok).map((c) => c.label), ['新しい写真が、配る側の置き場に届く'], v + part);
+  }
+  const b = labScene('B');
+  assert.equal(labKey('B', b), 'B'); setStore(b, 'ebs'); assert.equal(labKey('B', b), 'B+ebs');
+  const r = runLab('B', b); assert.ok(r.pass); assert.ok(r.log.find((e) => e.clock === '故障の日').ok);
+  setStore(b, 'disk'); assert.equal(storeOf(b), 'disk'); assert.ok(runLab('B', b).pass);
 });

@@ -1,6 +1,6 @@
 // 盤面の描画と指の動き。視点と倍率はここだけが持ち、試験の判定には渡さない。
 import { tr } from './lang.js';
-import { baseBox } from './sim/base.js';
+import { baseBoxes } from './sim/base.js';
 import * as T from '../vendor/three.module.js';
 import { COLS, ROWS, list, subtree, rootOf, canPlace, freeCell, area, at as cellAt } from './sim/board.js';
 import { sizeOf } from './sim/parts.js';
@@ -209,8 +209,9 @@ export class BoardView {
     const g = this.layers.mark;
     this.clear(g);
     if (this.state.zones && !this.ui.fold) for (const z of this.state.zones.areas) { this.rect(g, z.x, z.y, z.w, z.h, 0x3a1f5c, 0.001, 0.7); this.frame(g, z.x, z.y, z.w, z.h, COLOR.yellow, 0.003, 0.04, 0.3); }   // 建物や部屋
-    const b0 = this.ui.fold ? null : baseBox(this.state, this.L);   // 応用編の基本システム
-    if (b0) { this.rect(g, b0.x, b0.y, b0.w, b0.h, 0x151060, 0.002, 0.85); this.frame(g, b0.x, b0.y, b0.w, b0.h, COLOR.mint, 0.003, 0.04, 0.3); }
+    for (const b0 of this.ui.fold ? [] : baseBoxes(this.state, this.L)) {   // 基本システム。比較の机では、店の中とAWS
+      this.rect(g, b0.x, b0.y, b0.w, b0.h, b0.color === 'mint' ? 0x151060 : 0x3a1f5c, 0.002, 0.85); this.frame(g, b0.x, b0.y, b0.w, b0.h, COLOR[b0.color], 0.003, 0.04, 0.3);
+    }
     for (const b of this.L.blocks) {
       const c = [b.x + b.n / 2, b.y + b.n / 2], put = (geo, mat, y, dx = 0, dz = 0) => { const m = new T.Mesh(geo, mat); m.userData.keep = true; m.position.set(c[0] + dx, y, c[1] + dz); g.add(m); };
       put(GEO[b.n].shadow, MAT.shadow, 0.03, 0.05, 0.12);
